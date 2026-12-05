@@ -47,6 +47,14 @@ test('a tag without a name is its id in words', () => {
   assert.equal(tagName(language, 'country'), 'Country');
 });
 
+test('a dash that parts no two words is a minus and stays', () => {
+  const language = readLanguage(blog({}), 'en');
+
+  assert.equal(tagName(language, 't-grade/t6-'), 'T6-');
+  assert.equal(tagName(language, 't-grade/t6'), 'T6');
+  assert.equal(tagName(language, 'temperature/-5'), '-5');
+});
+
 test('a text fills in its values', () => {
   const language = readLanguage(blog({}), 'en');
 

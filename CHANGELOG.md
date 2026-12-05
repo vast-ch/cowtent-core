@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.15.4 - 2026-12-05
+
+- **A minus in a tag stays a minus.** A tag's name splits its id into
+  words only at a dash between two words: one at the start or end of a
+  word is kept, so `t-grade/t6-` reads "T6-", apart from `t-grade/t6`
+  ("T6"), in the post, the sidebar's filters and the feed. Before, every
+  dash became a space and "T6-" came out as "T6 ". `trail-running` is still
+  "Trail Running" (`lib/tag-name.mjs`). A name in the blog's
+  `languages/*.yaml` still wins for any tag.
+
 ## v0.15.3 - 2026-11-28
 
 - **An app installed on a phone updates itself after a deploy.** The site
