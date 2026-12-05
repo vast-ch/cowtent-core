@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.16.0 - 2026-12-05
+
+- **Tables that sort and filter.** A comment on the line above a table in
+  a post turns it on, per table: `<!-- sort -->`, `<!-- filter -->` or
+  `<!-- sort filter -->` (`lib/table.mjs`). Obsidian, GitHub and the feed
+  don't show it, and a table without one stays as it is. The table is
+  Frontile's Table (`app/components/smart-table.gts`). With `sort`, a click
+  on a column's name sorts by it, the highest first, again the other way,
+  a third time back as written: dates (2026-12-05, 5.12.2026, 5 December
+  2026) as dates, numbers (CHF 1,249, 2'548 m, 3.5, 2,5, 5:36) as numbers,
+  anything else alphabetically, "Item 2" before "Item 10", empty cells
+  and dashes last. With `filter`, a **Filter** button shows, one line per
+  column, the values of the columns where they repeat (✅, ❌,
+  "Everyone"), to click: several in a column show the rows with any of
+  them, several columns the rows that match each, "3 of 7" and "Show all"
+  while filtering. A footnote mark is not part of a value (❓¹ is ❓). A
+  row stays on one line, a wide table scrolls sideways
+  (`app/content/smart-table.ts`).
+
 ## v0.15.4 - 2026-12-05
 
 - **A minus in a tag stays a minus.** A tag's name splits its id into

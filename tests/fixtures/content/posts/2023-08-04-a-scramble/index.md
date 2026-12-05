@@ -57,3 +57,29 @@ The settings that made it work:
 ```yaml title="gear.yaml"
 spikes: true
 ```
+
+## The passes
+
+<!-- sort filter -->
+
+| Pass          | Skiing | Price     | From       |
+| ------------- | ------ | --------- | ---------- |
+| Season pass   | ✅     | CHF 1,249 | 01.11.2026 |
+| Winter pass   | ❌     | CHF 449   | 01.12.2026 |
+| Day pass      | ✅     | CHF 79    | 19.12.2026 |
+| Sledging pass | ❌¹    | CHF 61    | 21.11.2026 |
+| Locals' pass  | ✅     | CHF 570   | 01.09.2026 |
+
+¹ Not on the pistes.
+
+| A short | table    |
+| ------- | -------- |
+| stays   | as it is |
+
+<!-- sort filter -->
+
+| Hut         | Altitude |
+| ----------- | -------- |
+| Glecksten   | 2,317 m  |
+| Bäregg      | 1,775 m  |
+| Schreckhorn | 2,529 m  |

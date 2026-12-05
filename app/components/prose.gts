@@ -1,10 +1,15 @@
+import Component from '@glimmer/component';
+import { tracked } from '@glimmer/tracking';
+import { hash } from '@ember/helper';
 import { htmlSafe } from '@ember/template';
 
 import { modifier } from 'ember-modifier';
+import { t } from 'ember-intl';
 
 import { routeMap } from '../content/route-map.ts';
+import { SmartTable } from './smart-table.gts';
 
-import type { TOC } from '@ember/component/template-only';
+import type { TableData } from './smart-table.gts';
 
 // The GPX embedded in the text on maps, only their tracks: the post's
 // points and photos are on its own route's map (app/components/route.gts)
@@ -18,20 +23,115 @@ const routeMaps = modifier((element: HTMLElement) => {
   };
 });
 
+interface Mounted {
+  into: HTMLElement;
+  data: TableData;
+  sort: boolean;
+  filter: boolean;
+}
+
+/**
+ * A rendered Markdown table read back: its column names and its cells, as
+ * HTML (links and bold stay) and as text. Undefined in the prerender, whose
+ * DOM has no rows to read.
+ */
+function readTable(table: HTMLTableElement): TableData | undefined {
+  const parts = table as Partial<HTMLTableElement>;
+
+  if (!parts.tBodies?.length || !parts.tHead?.rows?.length) return;
+
+  const rows = [...table.tBodies[0]!.rows];
+  const headers = [...table.tHead!.rows[0]!.cells].map(
+    (cell) => cell.textContent?.trim() ?? '',
+  );
+
+  if (!rows.length || !headers.length) return;
+
+  return {
+    headers,
+    rows: rows.map((row) => ({
+      html: [...row.cells].map((cell) => cell.innerHTML),
+      text: [...row.cells].map((cell) => cell.textContent ?? ''),
+    })),
+  };
+}
+
 /**
  * Markdown rendered at build time (lib/markdown.mjs), styled by
  * @tailwindcss/typography with the blog's fonts and colour. A GPX embedded
- * in it becomes a map (app/content/route-map.ts).
+ * in it becomes a map (app/content/route-map.ts), a table marked `sort` or
+ * `filter` (lib/table.mjs) Frontile's Table (app/components/smart-table.gts).
  */
-export const Prose: TOC<{
+export class Prose extends Component<{
   Element: HTMLDivElement;
   Args: { html: string };
-}> = <template>
-  <div
-    class="prose prose-lg max-w-none prose-stone prose-headings:scroll-mt-8 prose-headings:font-display prose-headings:font-semibold prose-a:text-colour-1-700 prose-a:decoration-colour-1-300 prose-a:underline-offset-4 hover:prose-a:decoration-colour-1-700 prose-table:text-base prose-img:rounded-2xl"
-    {{routeMaps}}
-    ...attributes
-  >
-    {{htmlSafe @html}}
-  </div>
-</template>;
+}> {
+  @tracked tables: Mounted[] = [];
+
+  // Each marked table gives its place to a SmartTable; again when the HTML
+  // is another post's
+  smartTables = modifier(
+    (element: HTMLElement, [, html]: [unknown, string]) => {
+      void html;
+
+      const mounted = [
+        ...element.querySelectorAll<HTMLTableElement>(
+          'table[data-sort], table[data-filter]',
+        ),
+      ].flatMap((table) => {
+        const data = readTable(table);
+
+        if (!data) return [];
+
+        const into = document.createElement('div');
+
+        table.before(into);
+        table.hidden = true;
+
+        return [
+          {
+            into,
+            data,
+            sort: table.hasAttribute('data-sort'),
+            filter: table.hasAttribute('data-filter'),
+          },
+        ];
+      });
+
+      this.tables = mounted;
+
+      return () => {
+        for (const { into } of mounted) {
+          into.nextElementSibling?.removeAttribute('hidden');
+          into.remove();
+        }
+      };
+    },
+  );
+
+  <template>
+    <div
+      class="prose prose-lg max-w-none prose-stone prose-headings:scroll-mt-8 prose-headings:font-display prose-headings:font-semibold prose-a:text-colour-1-700 prose-a:decoration-colour-1-300 prose-a:underline-offset-4 hover:prose-a:decoration-colour-1-700 prose-table:text-base prose-img:rounded-2xl"
+      {{routeMaps}}
+      {{this.smartTables this @html}}
+      ...attributes
+    >
+      {{htmlSafe @html}}
+    </div>
+    {{#each this.tables as |table|}}
+      {{#in-element table.into insertBefore=null}}
+        <SmartTable
+          @data={{table.data}}
+          @sort={{table.sort}}
+          @filter={{table.filter}}
+          @words={{hash
+            filter=(t "post.table.filter")
+            clear=(t "post.table.clear")
+            empty=(t "post.table.empty")
+            count=(t "post.table.count" shown="{shown}" all="{all}")
+          }}
+        />
+      {{/in-element}}
+    {{/each}}
+  </template>
+}

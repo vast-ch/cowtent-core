@@ -832,4 +832,112 @@ module('Acceptance | blog', function (hooks) {
 
     assert.dom('[data-test-not-found]').exists();
   });
+
+  test('a marked table sorts and filters by its columns', async function (assert) {
+    await visit(SCRAMBLE);
+
+    const table = () =>
+      [...document.querySelectorAll('.smart-table')].find((t) =>
+        t.textContent.includes('Season pass'),
+      )!;
+    const passes = () =>
+      [...table().querySelectorAll('tbody tr')].map((row) =>
+        row.querySelector('td')!.textContent.trim(),
+      );
+    const header = (name: string) =>
+      [...table().querySelectorAll('th')].find((th) =>
+        th.textContent.includes(name),
+      )!;
+
+    assert
+      .dom('.smart-table')
+      .exists({ count: 2 }, 'the unmarked one stays as it is');
+    assert
+      .dom('table[hidden]')
+      .exists({ count: 2 }, 'each marked table is there once, for the feed');
+    assert.deepEqual(passes(), [
+      'Season pass',
+      'Winter pass',
+      'Day pass',
+      'Sledging pass',
+      "Locals' pass",
+    ]);
+
+    await click(header('Price').querySelector('button')!);
+    assert.deepEqual(
+      passes(),
+      [
+        'Season pass',
+        "Locals' pass",
+        'Winter pass',
+        'Day pass',
+        'Sledging pass',
+      ],
+      'by price, as numbers, the most expensive first',
+    );
+
+    await click(header('Price').querySelector('button')!);
+    assert.strictEqual(passes()[0], 'Sledging pass', 'then the cheapest first');
+
+    await click(header('From').querySelector('button')!);
+    assert.deepEqual(
+      passes(),
+      [
+        'Day pass',
+        'Winter pass',
+        'Sledging pass',
+        'Season pass',
+        "Locals' pass",
+      ],
+      'by date, the latest first',
+    );
+
+    await click('.smart-table-toggle');
+    assert.dom('.smart-table-filters').isVisible();
+
+    const skiing = '.smart-table-filter[data-column="1"] .smart-table-choice';
+
+    assert.deepEqual(
+      [...document.querySelectorAll(skiing)].map((c) => c.textContent.trim()),
+      ['✅', '❌'],
+      'the footnote mark is not a value of its own',
+    );
+
+    await click(`${skiing}:first-of-type`);
+    assert.deepEqual(passes(), ['Day pass', 'Season pass', "Locals' pass"]);
+    assert.dom('.smart-table-count').hasText('3 of 5');
+
+    await click('.smart-table-clear');
+    assert.strictEqual(passes().length, 5, 'show all');
+  });
+
+  test('a table without values that repeat only sorts', async function (assert) {
+    await visit(SCRAMBLE);
+
+    const huts = [...document.querySelectorAll('.smart-table')].find((t) =>
+      t.textContent.includes('Glecksten'),
+    )!;
+
+    assert.dom('.smart-table-toggle', huts).doesNotExist('no Filter button');
+    assert.dom('th button', huts).exists({ count: 2 }, 'every column sorts');
+
+    await click(huts.querySelector('th:nth-child(2) button')!);
+    assert.deepEqual(
+      [...huts.querySelectorAll('tbody tr td:first-child')].map((td) =>
+        td.textContent.trim(),
+      ),
+      ['Schreckhorn', 'Glecksten', 'Bäregg'],
+      'by altitude, the highest first',
+    );
+  });
+
+  test('a marked table comes back once after another page', async function (assert) {
+    await visit(SCRAMBLE);
+    await visit('/page/about');
+    assert.dom('.smart-table').doesNotExist();
+
+    await visit(SCRAMBLE);
+    assert.dom('.smart-table').exists({ count: 2 });
+    assert.dom('.smart-table-toggle').exists({ count: 1 });
+  });
 });

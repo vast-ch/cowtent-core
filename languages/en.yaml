@@ -118,6 +118,14 @@ post:
     close: Close
 
   # The photos at the end (the post's gallery folder) and the full-screen view
+  # A table in the text with 4 or more rows: sorted by a click on a
+  # column's name, filtered by its values
+  table:
+    filter: Filter
+    clear: Show all
+    empty: No row matches the filter.
+    count: "{shown} of {all}"
+
   gallery:
     heading: Photo gallery
     close: Close

@@ -119,6 +119,14 @@ post:
     close: Schliessen
 
   # Die Fotos am Ende (der Ordner gallery des Beitrags) und die Vollbildansicht
+  # Eine Tabelle im Text mit 4 oder mehr Zeilen: sortiert per Klick auf
+  # den Spaltennamen, gefiltert nach ihren Werten
+  table:
+    filter: Filtern
+    clear: Alle zeigen
+    empty: Keine Zeile passt zum Filter.
+    count: "{shown} von {all}"
+
   gallery:
     heading: Fotogalerie
     close: Schliessen
