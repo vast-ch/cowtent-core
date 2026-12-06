@@ -24,6 +24,12 @@ test('the theme switcher is off unless site.yaml turns it on', () => {
   assert.equal(site('theme-switcher: true').themeSwitcher, true);
 });
 
+test('"Show the source" is off unless site.yaml turns it on', () => {
+  assert.equal(site('').showSource, false);
+  assert.equal(site('show-source: yes please').showSource, false);
+  assert.equal(site('show-source: true').showSource, true);
+});
+
 function withEnv(env, run) {
   const saved = Object.fromEntries(
     Object.keys(env).map((name) => [name, process.env[name]]),

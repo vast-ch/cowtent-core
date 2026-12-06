@@ -25,3 +25,26 @@ test('links to posts and pages written as files are their URLs', async () => {
   assert.match(html, /href="\/blog\/2020-05-01-first-munro#the-top"/);
   assert.match(html, /href="\/blog\/page\/about-me"/);
 });
+
+test('with show-source, each block knows its line of the Markdown', async () => {
+  const markdown =
+    '---\ntitle: A trip\n---\n\nA paragraph\n\n## A heading\n\n- a\n- b\n\n| A | B |\n|---|---|\n| 1 | 2 |\n';
+  const options = {
+    resolveAsset: (url) => url,
+    link: (path) => path,
+    language: { t: (key) => key },
+    readAsset: () => '',
+  };
+  const html = await renderPage(markdown, { ...options, sourceLines: true });
+
+  assert.match(html, /<p data-source-line="5">A paragraph/);
+  assert.match(html, /<h2 id="a-heading" data-source-line="7">/);
+  assert.match(html, /<ul data-source-line="9">/);
+  assert.match(html, /<table data-source-line="12">/);
+  assert.match(html, /<li>a<\/li>/, 'only the blocks, not what is in them');
+  assert.doesNotMatch(
+    await renderPage(markdown, options),
+    /data-source-line/,
+    'without it, nothing',
+  );
+});

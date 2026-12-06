@@ -120,6 +120,11 @@ post:
   # The photos at the end (the post's gallery folder) and the full-screen view
   # A table in the text with 4 or more rows: sorted by a click on a
   # column's name, filtered by its values
+  source:
+    show: Show the source
+    close: Close
+    loading: Loading the Markdown…
+
   table:
     filter: Filter
     clear: Show all

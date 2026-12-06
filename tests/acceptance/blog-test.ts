@@ -6,6 +6,7 @@ import {
   triggerEvent,
   triggerKeyEvent,
   visit,
+  waitFor,
   waitUntil,
 } from '@ember/test-helpers';
 
@@ -939,5 +940,35 @@ module('Acceptance | blog', function (hooks) {
     await visit(SCRAMBLE);
     assert.dom('.smart-table').exists({ count: 2 });
     assert.dom('.smart-table-toggle').exists({ count: 1 });
+  });
+
+  test('show the source: the Markdown next to the post, scrolled together', async function (assert) {
+    await visit(SCRAMBLE);
+    assert.dom('[data-test-show-source]').hasText('Show the source');
+
+    await click('[data-test-show-source]');
+    await waitFor('[data-test-source] pre');
+
+    assert.dom('[data-test-lightbox-label]').hasText('T6: A scramble');
+    assert
+      .dom('[data-test-source] pre')
+      .includesText('## The passes', 'the Markdown as written')
+      .includesText('<!-- sort filter -->');
+    assert
+      .dom('[data-test-source-post] h2')
+      .exists('and the post it makes, next to it');
+    assert
+      .dom('[data-test-source-post] [data-source-line]')
+      .exists('its blocks know their lines');
+
+    const markdown = find('[data-test-source]') as HTMLElement;
+    const post = find('[data-test-source-post]') as HTMLElement;
+
+    markdown.scrollTop = markdown.scrollHeight;
+    await waitUntil(() => post.scrollTop > 0, { timeout: 2000 });
+    assert.true(post.scrollTop > 0, 'the post follows the Markdown');
+
+    await click('[data-test-lightbox-close]');
+    assert.dom('[data-test-source]').doesNotExist();
   });
 });

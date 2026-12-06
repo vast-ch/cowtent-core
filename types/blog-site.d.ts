@@ -15,6 +15,8 @@ declare module 'virtual:blog-site' {
     theme: string;
     themes: string[];
     themeSwitcher: boolean;
+    // show-source: true, "Show the source" on posts
+    showSource: boolean;
   };
   export default site;
 

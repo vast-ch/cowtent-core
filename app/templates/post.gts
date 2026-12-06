@@ -14,6 +14,7 @@ import { FormattedDate } from '../components/formatted-date.gts';
 import { Gallery } from '../components/gallery.gts';
 import { Head } from '../components/head.gts';
 import { NotFound } from '../components/not-found.gts';
+import { PostSource } from '../components/post-source.gts';
 import { Prose } from '../components/prose.gts';
 import { Route } from '../components/route.gts';
 import { postCover } from '../content/covers.ts';
@@ -99,6 +100,10 @@ const Neighbour: TOC<{
               </li>
             {{/each}}
           </ul>
+        {{/if}}
+
+        {{#if site.showSource}}
+          <PostSource @post={{post}} @routes={{@model.routes}} />
         {{/if}}
 
         {{#let (postCover post.id) as |cover|}}

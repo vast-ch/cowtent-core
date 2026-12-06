@@ -121,6 +121,11 @@ post:
   # Die Fotos am Ende (der Ordner gallery des Beitrags) und die Vollbildansicht
   # Eine Tabelle im Text mit 4 oder mehr Zeilen: sortiert per Klick auf
   # den Spaltennamen, gefiltert nach ihren Werten
+  source:
+    show: Quelltext zeigen
+    close: Schliessen
+    loading: Das Markdown lädt…
+
   table:
     filter: Filtern
     clear: Alle zeigen

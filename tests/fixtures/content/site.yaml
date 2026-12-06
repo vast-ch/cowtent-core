@@ -9,3 +9,4 @@ menu:
     page: about
 language: en
 theme-switcher: true
+show-source: true

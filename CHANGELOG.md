@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.17.0 - 2026-12-06
+
+- **Show the source.** With `show-source: true` in site.yaml (off by
+  default), a post has a **Show the source** button under its tags: it
+  opens the post's Markdown as written, front matter included, next to
+  the post it makes (its facts and its story), full screen like a photo,
+  one above the other on a phone (`app/components/post-source.gts`). The
+  Markdown is coloured by Shiki, the highlighter of VS Code, with its
+  GitHub dark colours (`app/content/source.ts`). Both sides scroll
+  together: each block of the story knows the line of the Markdown it
+  starts on (`data-source-line`, `lib/markdown.mjs`), and either side
+  scrolled, the other follows to the same place. Shiki and a post's
+  Markdown load only when a reader opens it; without the setting, neither
+  the Markdown nor the line numbers are in the build.
+
 ## v0.16.0 - 2026-12-05
 
 - **Tables that sort and filter.** A comment on the line above a table in
