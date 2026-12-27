@@ -138,12 +138,12 @@ view: all
   table (`as: table`, the default): full width, the groups along the
   bottom (the years), each bar the group's total by the column's
   `total:` (`sum` adds up, `avg` the mean, `min`, `max`, `count`), its
-  unit in brackets in the title (`Distance [km]`). It's written as the grouped table at build time,
-  marked `data-graph` (what the feed and a reader without scripts get),
-  and the browser draws it with Chart.js (`app/content/table-graph.ts`,
-  loaded only on a page with a graph) each chart in the next of the theme's colours (colour-1, colour-2...);
-  the table
-  stays for screen readers, and each chart says its values in its label.
+  unit in brackets in the title (`Distance [km]`). The build writes no
+  table, only the charts' data in `data-graph` (titles, what each says to
+  a screen reader, the bars' numbers), and the browser draws them with
+  Chart.js (`app/content/table-graph.ts`, loaded only on a page with a
+  graph), each chart in the next of the theme's colours (colour-1,
+  colour-2...).
   The races template's `years` view is one: races, distance and ascent.
 - `tabs:` puts a tab per value of a column above the table, like the
   sheets of a spreadsheet (`tabs: year`, the oldest first; `-year` the newest). The column

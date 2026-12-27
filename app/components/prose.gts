@@ -24,21 +24,15 @@ const routeMaps = modifier((element: HTMLElement) => {
   };
 });
 
-// A table of posts with as: graph (lib/data-table.mjs): a bar chart a
-// column instead (app/content/table-graph.ts)
+// A table of posts with as: graph (lib/data-table.mjs): the bars drawn in
+// the charts' frames the build wrote (app/content/table-graph.ts)
 const tableGraphs = modifier(
   (element: HTMLElement, [, html]: [unknown, string]) => {
     void html;
 
     const graphs = [
-      ...element.querySelectorAll<HTMLTableElement>('table[data-graph]'),
-    ]
-      // Not in the prerender, whose DOM has no rows to read (readTable)
-      .filter(
-        (table) =>
-          (table as Partial<HTMLTableElement>).tBodies?.[0]?.rows?.length,
-      )
-      .map((table) => tableGraph(table));
+      ...element.querySelectorAll<HTMLElement>('[data-graph]'),
+    ].map((graph) => tableGraph(graph));
 
     return () => {
       for (const graph of graphs) void graph.then((remove) => remove());

@@ -1170,19 +1170,12 @@ module('Acceptance | blog', function (hooks) {
         'Distance [km]: 2024 100.0 km, 2027 42.0 km',
         'a year without a distance is left out',
       );
-    assert
-      .dom('.sr-only > table')
-      .exists(
-        'a copy of the table, for screen readers, in a div that hides it',
-      );
-    assert
-      .dom('table[data-graph]')
-      .hasClass('hidden', 'the table itself stays');
+    assert.dom('table[data-graph]').doesNotExist('no table to replace');
 
-    // Away from it: the graph cleared, the page's HTML as Glimmer left it
+    // Away from it: the graph cleared with the page
     await click('[data-test-explore] a[href="/page/about"]');
     assert.strictEqual(currentURL(), '/page/about');
-    assert.dom('table[data-graph]').doesNotExist();
+    assert.dom('.table-graph').doesNotExist();
   });
 
   test('show the source: the Markdown next to the post, scrolled together', async function (assert) {

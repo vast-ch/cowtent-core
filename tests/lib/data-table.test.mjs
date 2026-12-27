@@ -295,7 +295,7 @@ test('a view grouped by a column has a row a value, with the totals', () => {
   assert.match(html, /<td>250 CHF<\/td><\/tr><\/tfoot>/);
 });
 
-test('as: graph is the grouped table, marked to be drawn as bar charts', () => {
+test("as: graph is the charts' data, no table", () => {
   const html = renderTable(
     readSpec(
       'template: races\nview: years\nwhere: { type: [Sky race, Ultra] }',
@@ -305,16 +305,23 @@ test('as: graph is the grouped table, marked to be drawn as bar charts', () => {
     { posts, language, link: String },
   );
 
-  assert.match(
-    html,
-    /^<table data-graph="" data-locale="en-GB" data-table="races">/,
-    'marked for the graphs, not to sort or filter',
+  assert.doesNotMatch(html, /<table/, 'nothing drawn to be replaced');
+
+  const { labels, charts } = JSON.parse(
+    html
+      .match(/data-graph="([^"]*)"/)[1]
+      .replaceAll('&quot;', '"')
+      .replaceAll('&amp;', '&'),
   );
 
-  const rows = html.match(/<tbody>.*<\/tbody>/)[0].match(/<tr>.*?<\/tr>/g);
-
-  assert.match(rows[0], /^<tr><td data-value="2024">2024</, 'the oldest first');
-  assert.match(rows[1], /2025/);
+  assert.deepEqual(labels.slice(0, 2), ['2024', '2025'], 'the oldest first');
+  assert.strictEqual(charts[0].values.length, labels.length);
+  assert.strictEqual(charts[1].title, 'Distance [km]', 'its unit in brackets');
+  assert.match(
+    charts[1].label,
+    /^Distance \[km\]: 2024 /,
+    'what it says to a screen reader',
+  );
   assert.throws(
     () => readSpec('template: races\nview: all\nas: graph', templates, fail),
     /as: graph draws a group:/,

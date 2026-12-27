@@ -110,10 +110,10 @@ for (const { id, title, source } of readAll(root, 'pages')) {
 
     assert.equal(titleOf(html), escape(`${title} - ${site.title}`));
 
-    // Each ```table block is a table of posts in the prerender
-    // (lib/data-table.mjs)
+    // Each ```table block is a table of posts in the prerender, or a
+    // graph's data (lib/data-table.mjs)
     assert.equal(
-      html.match(/<table [^>]*data-table=/g)?.length ?? 0,
+      html.match(/<table [^>]*data-table=|<div [^>]*data-graph=/g)?.length ?? 0,
       source.match(/^```table\s*$/gm)?.length ?? 0,
       'tables of posts',
     );

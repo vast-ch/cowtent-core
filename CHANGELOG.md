@@ -18,8 +18,8 @@
   the column's `total:` (a sum, an average...), its unit in brackets in
   the title (`Distance [km]`).
   Chart.js draws them in the browser, loaded only on a page with a graph,
-  each chart in the next of the theme's colours; the grouped table is what's written at build
-  time, what the feed has, and stays for screen readers. The races
+  each chart in the next of the theme's colours, from the charts' data
+  written at build time: no table is drawn first and replaced. The races
   template's `years` view is one: races, distance and ascent a year, the
   oldest first.
 - **Colour scales.** `scale: up` on a number column colours it like a
