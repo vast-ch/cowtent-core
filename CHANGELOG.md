@@ -1,5 +1,31 @@
 # Changelog
 
+## Unreleased
+
+- **Tabs.** A table of posts can have a tab a value of a column, like the
+  sheets of a spreadsheet: `tabs: -year` (the newest first) in a view or
+  a ` ```table ` block. The column leaves the table; the filter, the count
+  and the totals are the tab's. `tab: current` opens on this year's,
+  `tab: all` on every row, else the first; `tabs: null` in a block takes
+  a view's away. The races template's `all`, `done` and `declined` views
+  have a tab a year.
+- **Colour scales.** `scale: up` on a number column colours it like a
+  spreadsheet's conditional formatting: green its lowest value over every
+  post of the template, whatever the filter, red its highest, the rest
+  in between (`down` the other way round). By default Frontile's green,
+  yellow and red, so right in every theme; `scale-colours:` in site.yaml
+  puts two or more of the blog's own in their place, spread evenly. The
+  races template's distance, ascent, gradient, effort, time, pace and
+  top have one.
+- **Numbers align right.** Every column of numbers or dates aligns right,
+  its heading and total too, text left; no setting.
+- **A table's words are in the language files.** Under
+  `tables.<template>` in `languages/<language>.yaml`: a column's heading,
+  a choice's values, a grouped view's count. A blog's own language file
+  rewords them; without words, a column's `label:`, else its id. The
+  races template's moved there, its choices' `values:` a list.
+- The races template's views have no note column.
+
 ## v0.18.0 - 2026-12-27
 
 - **Tables of posts.** A post can be a row of a table: races, with what's

@@ -13,14 +13,11 @@ import {
   rowsOf,
   valuesOf,
 } from '../../lib/data-table.mjs';
+import { readLanguage } from '../../lib/language.mjs';
 import { renderPage } from '../../lib/markdown.mjs';
 import { formatNumber, totalOf } from '../../lib/table-format.mjs';
 
-const language = {
-  language: 'en',
-  locale: 'en-GB',
-  t: (key) => ({ 'post.table.total': 'Total' })[key] ?? key,
-};
+const language = readLanguage('/nowhere', 'en');
 const templates = readTemplates('/nowhere');
 const races = templates.get('races');
 const fail = (message) => {
@@ -151,7 +148,7 @@ test('a view picks its rows and sorts them', () => {
 
 test('a table block is a table to sort and filter, with its totals', () => {
   const html = renderTable(
-    readSpec('template: races\nview: done', templates, fail),
+    readSpec('template: races\nview: done\ntabs: null', templates, fail),
     { posts, language, link: (id) => `/blog/${id}` },
   );
 
@@ -164,11 +161,7 @@ test('a table block is a table to sort and filter, with its totals', () => {
     html,
     /<th data-kind="number" data-format="number" data-unit="km" data-decimals="1" data-total="sum">Distance<\/th>/,
   );
-  assert.match(
-    html,
-    /<th data-kind="number" data-format="plain" data-filter="choices">Year<\/th>/,
-  );
-  assert.match(html, /<td data-value="360">6:00:00<\/td>/);
+  assert.match(html, /<td data-value="360"[^>]*>6:00:00<\/td>/);
   assert.match(html, /<td data-value="2025-08-22">22 Aug 2025<\/td>/);
   assert.match(html, /<tfoot><tr><td>Total<\/td>/);
   assert.match(
@@ -177,6 +170,36 @@ test('a table block is a table to sort and filter, with its totals', () => {
     'the totals of the rows',
   );
   assert.match(html, /<td>16:00:00<\/td>/, 'the time, summed');
+});
+
+test('a view with tabs: a tab a value of a column, which leaves the table', () => {
+  const html = renderTable(
+    readSpec('template: races\nview: done', templates, fail),
+    { posts, language, link: String },
+  );
+
+  assert.match(
+    html,
+    /^<table data-sort="" data-filter="" data-table="races" data-tabs="\[&quot;2025&quot;,&quot;2024&quot;\]" data-tab-label="Year" data-tab-default="current">/,
+    'the newest first, opening on this year',
+  );
+  assert.match(html, /<tr data-tab="2025"><td data-value="Sky">/);
+  assert.match(html, /<tr data-tab="2024"><td data-value="Ultra">/);
+  assert.doesNotMatch(html, />Year<\/th>/, 'no column of its own');
+
+  const byStatus = renderTable(
+    readSpec('template: races\ntabs: status', templates, fail),
+    { posts, language, link: String },
+  );
+
+  assert.match(
+    byStatus,
+    /data-tabs="\[&quot;Done&quot;,&quot;Planned&quot;\]"/,
+  );
+  assert.throws(
+    () => readSpec('template: races\ntab: 2025', templates, fail),
+    /tab: is the tab it opens on, it needs tabs:/,
+  );
 });
 
 test('a view grouped by a column has a row a value, with the totals', () => {
@@ -189,7 +212,7 @@ test('a view grouped by a column has a row a value, with the totals', () => {
   assert.equal(rows.length, 2);
   assert.match(
     rows[0],
-    /^<tr><td data-value="2025">2025<\/td><td data-value="1">1<\/td><td data-value="27">27.0 km<\/td>/,
+    /^<tr><td data-value="2025">2025<\/td><td data-value="1">1<\/td><td data-value="27"[^>]*>27.0 km<\/td>/,
   );
   assert.match(rows[1], /2024/);
   assert.match(
@@ -375,4 +398,126 @@ test('prices in several currencies have no total', () => {
     'each price in its own',
   );
   assert.doesNotMatch(html, /<tfoot>/);
+});
+
+test('a column with scale: is coloured between the lowest and the highest of every row', () => {
+  const html = renderTable(
+    readSpec(
+      'template: races\nwhere: { status: done }\ncolumns: [name, distance, ascent, price]',
+      templates,
+      fail,
+    ),
+    { posts, language, link: String },
+  );
+
+  assert.match(
+    html,
+    /<td data-value="27" data-scale="0.00">27.0 km<\/td>/,
+    'the shortest of every race',
+  );
+  assert.match(html, /<td data-value="50" data-scale="1.00">50.0 km<\/td>/);
+  assert.match(
+    html,
+    /<td data-value="3000" data-scale="1.00">/,
+    'its own column',
+  );
+  assert.match(
+    html,
+    /<td data-value="2500" data-scale="0.62">/,
+    'the planned race counts too, whatever where: picks',
+  );
+  assert.doesNotMatch(
+    html,
+    /data-value="150" data-scale/,
+    'no scale: no colour',
+  );
+
+  const down = readTemplate('t', {
+    from: 'race',
+    columns: [
+      { id: 'name', key: 'title', type: 'title' },
+      { id: 'position', key: 'race.position', scale: 'down' },
+    ],
+  });
+
+  assert.match(
+    renderTable(
+      { template: down, settings: {} },
+      {
+        posts: [
+          { id: 'a', path: 'a.md', title: 'A', race: { position: 50 } },
+          { id: 'b', path: 'b.md', title: 'B', race: { position: 100 } },
+        ],
+        language,
+        link: String,
+      },
+    ),
+    /<td data-value="50" data-scale="1.00">50<\/td>/,
+    'down: the lower, the darker',
+  );
+  assert.throws(
+    () =>
+      readTemplate('t', {
+        from: 'race',
+        columns: [{ id: 'a', key: 'x', scale: 'sideways' }],
+      }),
+    /scale: is up \(the lowest green, the highest red\) or down/,
+  );
+  assert.throws(
+    () =>
+      readTemplate('t', {
+        from: 'race',
+        columns: [{ id: 'a', key: 'x', type: 'text', scale: 'up' }],
+      }),
+    /only numbers have a scale:/,
+  );
+});
+
+test("a table's words come from the language files, a blog's own first", () => {
+  const blog = mkdtempSync(join(tmpdir(), 'words-'));
+
+  mkdirSync(join(blog, 'languages'));
+  writeFileSync(
+    join(blog, 'languages', 'de.yaml'),
+    'tables:\n  races:\n    columns:\n      ascent: Höhenmeter\n',
+  );
+
+  const german = readLanguage(blog, 'de');
+  const html = renderTable(
+    readSpec(
+      'template: races\ncolumns: [name, status, distance, ascent]',
+      templates,
+      fail,
+    ),
+    { posts, language: german, link: String },
+  );
+
+  assert.match(html, />Lauf<\/th>/, "the core's German");
+  assert.match(html, />Distanz<\/th>/);
+  assert.match(html, />Höhenmeter<\/th>/, "the blog's own word");
+  assert.match(html, />Gelaufen<\/td>/, "a choice's value");
+
+  const own = readTemplate('trips', {
+    from: 'trip',
+    columns: [
+      { id: 'name', key: 'title', type: 'title' },
+      { id: 'km', key: 'trip.km', label: 'Kilometres' },
+      { id: 'kind', key: 'trip.kind', type: 'choice', values: ['hut', 'tent'] },
+    ],
+  });
+
+  assert.match(
+    renderTable(
+      { template: own, settings: {} },
+      {
+        posts: [
+          { id: 'a', path: 'a.md', title: 'A', trip: { km: 3, kind: 'hut' } },
+        ],
+        language,
+        link: String,
+      },
+    ),
+    />name<\/th><th[^>]*>Kilometres<\/th>.*>hut<\/td>/,
+    'no words: its label:, else its id or value',
+  );
 });

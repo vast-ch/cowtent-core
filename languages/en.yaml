@@ -130,6 +130,10 @@ post:
     clear: Show all
     empty: No row matches the filter.
     count: "{shown} of {all}"
+    # The tab of a table of posts with every row
+    all: All
+    # The count of a grouped view, if its table has no count: words
+    rows: Count
     # The footer of a table of posts, under the totals
     total: Total
 
@@ -158,3 +162,51 @@ themes:
   alps: Alps
   basecamp: Basecamp
   night: Night
+
+# The words of the tables of posts (tables/*.yaml): a table's label, the
+# count of a grouped view, each column's heading, each choice's values. A
+# blog's own languages/<language>.yaml can reword them, and has its own
+# tables' words.
+tables:
+  races:
+    label: Races
+    count: Races
+    columns:
+      name: Race
+      date: Date
+      year: Year
+      status: Status
+      type: Type
+      interest: Interest
+      location: Where
+      distance: Distance
+      ascent: Ascent
+      gradient: Gradient
+      effort: Effort
+      price: Price
+      time: Time
+      pace: Pace
+      vertical: Vertical
+      winner: Winner
+      behind: Behind the winner
+      position: Position
+      starters: Starters
+      percentile: Top
+      category: Category
+      category-position: Cat. position
+      category-starters: Cat. starters
+      category-percentile: Cat. top
+      finishers: Finishers
+      finished: Finished
+      url: Site
+      registration: Registration
+      note: Note
+    values:
+      status:
+        planned: Planned
+        signed-up: Signed up
+        done: Done
+        dnf: DNF
+        dns: DNS
+        cancelled: Cancelled
+        declined: Declined

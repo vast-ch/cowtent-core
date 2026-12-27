@@ -8,6 +8,7 @@ Every race:
 ```table
 template: races
 view: all
+tab: all
 ```
 
 What I'm signed up for:

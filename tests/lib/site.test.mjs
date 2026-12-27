@@ -99,3 +99,19 @@ test("a blog's own colours over the theme's: a list of at most seven", () => {
   assert.throws(() => site(`colours: [${'"#000000",'.repeat(8)}]`), /seven/);
   assert.throws(() => site('colour: "#ff1493"'), /colours:/);
 });
+
+test('the colour scale of tables: two or more colours, the lowest first', () => {
+  assert.deepEqual(site('').scaleColours, []);
+  assert.deepEqual(
+    site('scale-colours: ["#bbf7d0", "#fde68a", "#f87171"]').scaleColours,
+    ['#bbf7d0', '#fde68a', '#f87171'],
+  );
+  assert.throws(
+    () => site('scale-colours: ["#bbf7d0"]'),
+    /scale-colours must be two or more/,
+  );
+  assert.throws(
+    () => site('scale-colours: [green, red]'),
+    /scale-colours must be two or more/,
+  );
+});

@@ -970,11 +970,35 @@ module('Acceptance | blog', function (hooks) {
       .includesText('25 %', 'top 25 %: 50th of 200');
   });
 
+  test('a table of posts with tabs: a tab a year, the newest first', async function (assert) {
+    await visit('/page/races');
+
+    // What I ran: done races, tabs: -year (tables/races.yaml)
+    const table = () => document.querySelectorAll('.smart-table')[2]!;
+    const tabs = () =>
+      [...table().querySelectorAll('.smart-table-tab')].map((tab) =>
+        tab.textContent.trim(),
+      );
+
+    assert.deepEqual(tabs(), ['2022', 'All'], 'a tab a year, then every row');
+    assert.dom('th', table()).doesNotIncludeText('Year');
+
+    const all = document.querySelectorAll('.smart-table')[0]!;
+
+    assert.deepEqual(
+      [...all.querySelectorAll('.smart-table-tab')].map((tab) =>
+        tab.textContent.trim(),
+      ),
+      ['2027', '2024', '2022', 'All'],
+    );
+  });
+
   test('a table of posts sorts, filters and totals the rows shown', async function (assert) {
     await visit('/page/races');
 
     assert.dom('.smart-table').exists({ count: 4 }, 'a table a block');
 
+    // Every race: the all view, opening on its All tab (tab: all)
     const table = () => document.querySelectorAll('.smart-table')[0]!;
     const names = () =>
       [...table().querySelectorAll('tbody tr')].map((row) =>
@@ -984,19 +1008,55 @@ module('Acceptance | blog', function (hooks) {
       [...table().querySelectorAll('th')].find(
         (th) => th.textContent.trim() === name,
       )!;
-    // Distance is the 6th column of the "all" view (tables/races.yaml)
+    // Distance is the 7th column of the "all" view (tables/races.yaml)
     const distance = () =>
-      table().querySelector('tfoot [data-key="c5"]')!.textContent.trim();
+      table().querySelector('tfoot [data-key="c6"]')!.textContent.trim();
 
     assert.deepEqual(
       names(),
-      ['A planned trail', 'A declined ultra', 'A big skyrace'],
-      'the newest first, as the view sorts them',
+      ['A big skyrace', 'A declined ultra', 'A planned trail'],
+      'the oldest first, as the view sorts them',
     );
     assert
-      .dom('tbody tr:first-child td a', table())
+      .dom('tbody tr:last-child td a', table())
       .hasAttribute('href', '/2027-06-12-a-planned-trail');
     assert.strictEqual(distance(), '142.0 km', 'the total of every row');
+    const align = (selector: string) =>
+      getComputedStyle(table().querySelector(selector)!).textAlign;
+
+    assert.strictEqual(align('thead [data-key="c0"]'), 'left', 'text, left');
+    assert.strictEqual(
+      align('thead [data-key="c6"]'),
+      'right',
+      'numbers, right',
+    );
+    assert.strictEqual(align('tbody [data-column="c6"]'), 'right');
+    assert.strictEqual(
+      align('tfoot [data-key="c6"]'),
+      'right',
+      'their total too',
+    );
+    assert.strictEqual(align('tbody [data-column="c1"]'), 'right', 'dates too');
+
+    const scale = (row: number) =>
+      table()
+        .querySelector(
+          `tbody tr:nth-child(${row}) td[data-column="c6"] .smart-table-scale`,
+        )!
+        .getAttribute('style');
+
+    assert.ok(
+      scale(3)!.includes(
+        'var(--color-warning-mild) 0%, var(--color-success-mild)',
+      ),
+      'the shortest race, all green',
+    );
+    assert.ok(
+      scale(2)!.includes(
+        'var(--color-danger-mild) 100%, var(--color-warning-mild)',
+      ),
+      'the longest, all red',
+    );
 
     await click(header('Distance').querySelector('button')!);
     assert.deepEqual(
@@ -1009,7 +1069,7 @@ module('Acceptance | blog', function (hooks) {
 
     const status = [
       ...table().querySelectorAll(
-        '.smart-table-filter[data-column="3"] .smart-table-choice',
+        '.smart-table-filter[data-column="2"] .smart-table-choice',
       ),
     ];
 
@@ -1021,6 +1081,22 @@ module('Acceptance | blog', function (hooks) {
     await click(status[0]!);
     assert.deepEqual(names(), ['A declined ultra']);
     assert.strictEqual(distance(), '100.0 km', 'the total of the rows shown');
+
+    const tab = (name: string) =>
+      [...table().querySelectorAll('.smart-table-tab')].find(
+        (t) => t.textContent.trim() === name,
+      )!;
+
+    await click(tab('2027'));
+    assert.deepEqual(
+      names(),
+      ['No row matches the filter.'],
+      'the filter stays, in the tab picked',
+    );
+
+    await click(table().querySelector('.smart-table-clear')!);
+    assert.deepEqual(names(), ['A planned trail'], 'only its year');
+    assert.strictEqual(distance(), '42.0 km', 'the total of its year');
   });
 
   test('a page as wide as its width:, the theme making room', async function (assert) {

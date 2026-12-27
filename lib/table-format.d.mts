@@ -16,3 +16,7 @@ export function totalOf(
 ): number | undefined;
 
 export const TOTALS: string[];
+
+export const SCALE_COLOURS: string[];
+
+export function scaleColour(where: number, colours?: string[]): string;

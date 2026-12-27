@@ -17,6 +17,8 @@ declare module 'virtual:blog-site' {
     themeSwitcher: boolean;
     // show-source: true, "Show the source" on posts
     showSource: boolean;
+    /** The colour scale of tables, two or more, lowest first; [] the default */
+    scaleColours: string[];
   };
   export default site;
 

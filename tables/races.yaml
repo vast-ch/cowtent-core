@@ -25,62 +25,50 @@
 #     registration: https://…
 #     note: Too close to the other one
 #
+# A column with scale: up is coloured like a spreadsheet's conditional
+# formatting: green its lowest value, red its highest, and in between by
+# where it is between them, over every race (down: the other way).
+#
 # A blog can have its own tables/races.yaml instead of this one, or
 # tables/<name>.yaml for something else.
 
-label: { en: Races, de: Läufe }
 from: race
-count: { en: Races, de: Läufe }
 
 columns:
   - id: name
     key: title
     type: title
-    label: { en: Race, de: Lauf }
 
   - id: date
     key: [facts.date, date]
     type: date
-    label: { en: Date, de: Datum }
 
   - id: year
     compute: year(date)
     type: year
-    label: { en: Year, de: Jahr }
     filter: true
 
   - id: status
     key: race.status
     type: choice
-    label: { en: Status, de: Status }
     filter: true
     fact: true
-    values:
-      planned: { en: Planned, de: Geplant }
-      signed-up: { en: Signed up, de: Angemeldet }
-      done: { en: Done, de: Gelaufen }
-      dnf: { en: DNF, de: DNF }
-      dns: { en: DNS, de: DNS }
-      cancelled: { en: Cancelled, de: Abgesagt vom Veranstalter }
-      declined: { en: Declined, de: Nicht angemeldet }
+    values: [planned, signed-up, done, dnf, dns, cancelled, declined]
 
   - id: type
     key: race.type
     type: text
-    label: { en: Type, de: Art }
     filter: true
     fact: true
 
   - id: interest
     key: race.interest
     type: stars
-    label: { en: Interest, de: Lust }
     filter: true
 
   - id: location
     key: facts.location
     type: text
-    label: { en: Where, de: Wo }
 
   - id: distance
     key: facts.distance
@@ -88,41 +76,40 @@ columns:
     unit: km
     decimals: 1
     total: sum
-    label: { en: Distance, de: Distanz }
+    scale: up
 
   - id: ascent
     key: facts.ascent
     type: number
     unit: m
     total: sum
-    label: { en: Ascent, de: Aufstieg }
+    scale: up
 
   - id: gradient
     compute: ascent / (distance * 10)
     unit: "%"
     decimals: 1
     total: avg
-    label: { en: Gradient, de: Steigung }
+    scale: up
 
   - id: effort
     compute: distance + ascent / 100
     unit: km
     decimals: 1
     total: sum
-    label: { en: Effort, de: Leistungs-km }
+    scale: up
 
   - id: price
     key: race.price
     type: money
     total: sum
     fact: true
-    label: { en: Price, de: Preis }
 
   - id: time
     key: facts.duration
     type: duration
     total: sum
-    label: { en: Time, de: Zeit }
+    scale: up
 
   - id: pace
     compute: time / distance
@@ -130,7 +117,7 @@ columns:
     unit: /km
     total: avg
     fact: true
-    label: { en: Pace, de: Pace }
+    scale: up
 
   - id: vertical
     compute: ascent / time
@@ -138,31 +125,26 @@ columns:
     decimals: 1
     total: avg
     fact: true
-    label: { en: Vertical, de: Vertikal }
 
   - id: winner
     key: race.winner
     type: duration
-    label: { en: Winner, de: Sieger }
 
   - id: behind
     compute: time - winner
     type: duration
     total: avg
     fact: true
-    label: { en: Behind the winner, de: Rückstand }
 
   - id: position
     key: race.position
     type: number
     fact: true
-    label: { en: Position, de: Rang }
 
   - id: starters
     key: race.starters
     type: number
     fact: true
-    label: { en: Starters, de: Gestartet }
 
   - id: percentile
     compute: position / starters * 100
@@ -170,75 +152,77 @@ columns:
     decimals: 0
     total: avg
     fact: true
-    label: { en: Top, de: Top }
+    scale: up
 
   - id: category
     key: race.category
     type: text
     fact: true
-    label: { en: Category, de: Kategorie }
 
   - id: category-position
     key: race.category-position
     type: number
     fact: true
-    label: { en: Cat. position, de: Kat.-Rang }
 
   - id: category-starters
     key: race.category-starters
     type: number
-    label: { en: Cat. starters, de: Kat. gestartet }
 
   - id: category-percentile
     compute: category-position / category-starters * 100
     unit: "%"
     decimals: 0
     total: avg
-    label: { en: Cat. top, de: Kat. Top }
+    scale: up
 
   - id: finishers
     key: race.finishers
     type: number
     fact: true
-    label: { en: Finishers, de: Im Ziel }
 
   - id: finished
     compute: finishers / starters * 100
     unit: "%"
     decimals: 0
-    label: { en: Finished, de: Angekommen }
 
   - id: url
     key: race.url
     type: url
     fact: true
-    label: { en: Site, de: Website }
 
   - id: registration
     key: race.registration
     type: url
     fact: true
-    label: { en: Registration, de: Anmeldung }
 
   - id: note
     key: race.note
     type: text
     fact: true
-    label: { en: Note, de: Notiz }
 
+# A view picks rows (where), sorts them (sort, - for the other way), picks
+# columns, puts a tab per value of a column above them (tabs, the newest
+# first with -; tab: the one it opens on, current for this year's, all for
+# the one with every row), or makes
+# a row a value of a column with the others' totals (group).
 views:
+  # Every race of a year, a tab a year like the sheets of a spreadsheet
   all:
-    sort: -date
+    sort: date
+    tabs: -year
+    tab: current
     columns:
       [
         name,
         date,
-        year,
         status,
+        interest,
         type,
+        location,
         distance,
         ascent,
         gradient,
+        price,
         time,
         pace,
         percentile,
@@ -260,17 +244,17 @@ views:
         gradient,
         price,
         registration,
-        note,
       ]
 
   done:
     where: { status: [done, dnf] }
     sort: -date
+    tabs: -year
+    tab: current
     columns:
       [
         name,
         date,
-        year,
         status,
         type,
         distance,
@@ -292,7 +276,9 @@ views:
   declined:
     where: { status: [declined, dns, cancelled] }
     sort: -date
-    columns: [name, date, year, status, interest, type, distance, ascent, note]
+    tabs: -year
+    tab: current
+    columns: [name, date, status, interest, type, distance, ascent]
 
   years:
     where: { status: [done, dnf] }

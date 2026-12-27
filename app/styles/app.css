@@ -31,6 +31,19 @@
 @source "package:frontile";
 @source "package:@frontile/theme";
 
+/*
+ * A table's columns of numbers and dates align right, its text left: the
+ * smart table names each column it aligns right on itself (alignOf in
+ * app/components/smart-table.gts), the header's and footer's cells by
+ * data-key, the body's by data-column; a header's sort button turned
+ * round, the arrow left of the name. Built there, so listed here.
+ */
+@source inline("[&_[data-key=c{0..49}]]:text-right");
+@source inline("[&_[data-column=c{0..49}]]:text-right");
+@source inline(
+  "[&_[data-key=c{0..49}]_[data-part=sort-button]]:flex-row-reverse"
+);
+
 @theme {
   --font-display: "Fraunces Variable", ui-serif, georgia, serif;
   --font-sans:

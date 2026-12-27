@@ -4,9 +4,10 @@ import { fn, hash } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { htmlSafe } from '@ember/template';
 
-import { Table, ToggleButton } from 'frontile';
+import { Table, Tabs, ToggleButton } from 'frontile';
+import site from 'virtual:blog-site';
 
-import { formatNumber, totalOf } from '../../lib/table-format.mjs';
+import { formatNumber, scaleColour, totalOf } from '../../lib/table-format.mjs';
 import {
   filterOf,
   kindOf,
@@ -39,10 +40,24 @@ export interface TableData {
   headers: string[];
   columns?: ColumnData[];
   /**
+   * A tab a value of a column, like a spreadsheet's sheets (a table of
+   * posts with tabs:): their order, the column's name, the one it opens on
+   * (`current` is this year's, `all` the one with every row)
+   */
+  tabs?: { values: string[]; label: string; initial?: string };
+  /**
    * Each row's cells: as HTML to show, as text to filter, and as the value
    * to sort and total by when it has one (a table of posts)
    */
-  rows: { html: string[]; text: string[]; values?: (string | undefined)[] }[];
+  rows: {
+    html: string[];
+    text: string[];
+    values?: (string | undefined)[];
+    /** The tab it's in */
+    tab?: string;
+    /** Where each cell is on its column's colour scale, 0 to 1 (scale:) */
+    scales?: (number | undefined)[];
+  }[];
 }
 
 export interface TableWords {
@@ -53,12 +68,33 @@ export interface TableWords {
   count: string;
   /** The footer, under the totals */
   total: string;
+  /** The tab with every row */
+  all: string;
   locale: string;
 }
 
 type Item = Record<string, string> & { key: string; index: string };
 
 const keyOf = (column: number) => `c${column}`;
+
+// Numbers and dates align right, text left: the classes of the columns
+// aligned right, header, body and footer (listed in app/styles/app.css,
+// up to 50 columns)
+const alignOf = (kinds: Kind[]) =>
+  kinds
+    .flatMap((kind, column) =>
+      kind === 'text'
+        ? []
+        : [
+            `[&_[data-key=${keyOf(column)}]]:text-right`,
+            `[&_[data-column=${keyOf(column)}]]:text-right`,
+            `[&_[data-key=${keyOf(column)}]_[data-part=sort-button]]:flex-row-reverse`,
+          ],
+    )
+    .join(' ');
+
+// The tab with every row, which no value of a column is
+const ALL = '\u0000all';
 
 /**
  * A Markdown table in a post, on Frontile's Table. Marked `sort`, every
@@ -71,6 +107,47 @@ export class SmartTable extends Component<{
 }> {
   @tracked picked = new Map<number, Picked>();
   @tracked isOpen = false;
+  @tracked pickedTab?: string;
+
+  /** The tabs, then the one with every row */
+  get tabs() {
+    const tabs = this.args.data.tabs;
+
+    return tabs ? [...tabs.values, ALL] : undefined;
+  }
+
+  /** The tab shown: the one clicked, else the one it opens on */
+  get tab() {
+    const tabs = this.args.data.tabs;
+
+    if (!tabs) return ALL;
+    if (this.pickedTab !== undefined) return this.pickedTab;
+    if (tabs.initial === 'all') return ALL;
+
+    const wanted =
+      tabs.initial === 'current'
+        ? String(new Date().getFullYear())
+        : tabs.initial;
+
+    return wanted !== undefined && tabs.values.includes(wanted)
+      ? wanted
+      : (tabs.values[0] ?? ALL);
+  }
+
+  pickTab = (tab: string) => {
+    this.pickedTab = tab;
+  };
+
+  tabName = (tab: string) => (tab === ALL ? this.args.words.all : tab);
+
+  /** Whether a row is in the tab shown */
+  inTab = (index: number) =>
+    this.tab === ALL || this.args.data.rows[index]?.tab === this.tab;
+
+  /** How many rows the tab has, before the filter */
+  get tabCount() {
+    return this.args.data.rows.filter((_, index) => this.inTab(index)).length;
+  }
 
   get texts() {
     return this.args.data.rows.map((row) => row.text);
@@ -121,12 +198,15 @@ export class SmartTable extends Component<{
 
   get items(): Item[] {
     return this.args.data.rows.flatMap((row, index) =>
-      matches(row.text, this.picked)
+      this.inTab(index) && matches(row.text, this.picked)
         ? [
             Object.fromEntries([
               ['key', String(index)],
               ['index', String(index)],
               ...row.html.map((html, column) => [keyOf(column), html]),
+              ...(row.scales ?? []).flatMap((scale, column) =>
+                scale === undefined ? [] : [[`s${column}`, String(scale)]],
+              ),
             ]) as Item,
           ]
         : [],
@@ -136,11 +216,11 @@ export class SmartTable extends Component<{
   get count() {
     return this.args.words.count
       .replace('{shown}', String(this.items.length))
-      .replace('{all}', String(this.texts.length));
+      .replace('{all}', String(this.tabCount));
   }
 
   get isFiltered() {
-    return this.items.length < this.texts.length;
+    return this.items.length < this.tabCount;
   }
 
   sort = (items: Item[], sort: SortItem<Item>): Item[] => {
@@ -220,7 +300,29 @@ export class SmartTable extends Component<{
   };
 
   <template>
-    <div class="smart-table not-prose my-8">
+    <div
+      class="smart-table not-prose my-8 [&_[data-part=sort-button]]:flex
+        {{alignOf this.kinds}}"
+    >
+      {{#if this.tabs}}
+        <Tabs
+          @value={{this.tab}}
+          @onChange={{this.pickTab}}
+          @variant="underline"
+          @size="sm"
+          class="smart-table-tabs mb-3 [scrollbar-width:none] overflow-x-auto"
+          aria-label={{@data.tabs.label}}
+          as |t|
+        >
+          <t.List>
+            {{#each this.tabs as |tab|}}
+              <t.Tab @value={{tab}} class="smart-table-tab">{{this.tabName
+                  tab
+                }}</t.Tab>
+            {{/each}}
+          </t.List>
+        </Tabs>
+      {{/if}}
       {{#if this.canFilter}}
         <div class="flex flex-wrap items-center gap-3 text-sm">
           <ToggleButton
@@ -289,7 +391,20 @@ export class SmartTable extends Component<{
           tfoot="smart-table-totals font-semibold whitespace-nowrap"
         }}
       >
-        <:cell as |c|>{{cellOf c.row c.column}}</:cell>
+        <:cell as |c|>
+          {{#let (scaleOf c.row c.column) as |scale|}}
+            {{#if scale}}
+              {{! The colour scale: green the lowest of its column, red the
+                highest (lib/data-table.mjs) }}
+              <span
+                class="smart-table-scale -mx-1.5 rounded-md px-1.5 py-0.5 text-stone-900"
+                style={{scale}}
+              >{{cellOf c.row c.column}}</span>
+            {{else}}
+              {{cellOf c.row c.column}}
+            {{/if}}
+          {{/let}}
+        </:cell>
       </Table>
     </div>
   </template>
@@ -297,5 +412,19 @@ export class SmartTable extends Component<{
 
 const valuesOf = (filter: Filter) =>
   filter.type === 'choices' ? filter.values : [];
+// A cell's colour on its column's scale: green the lowest, red the
+// highest, or the blog's scale-colours: (lib/table-format.mjs)
+const scaleOf = (row: { data: Item }, column: { key: string }) => {
+  const scale = row.data[`s${column.key.slice(1)}`];
+
+  return scale === undefined
+    ? undefined
+    : htmlSafe(
+        `background-color: ${scaleColour(
+          Number(scale),
+          site.scaleColours.length > 0 ? site.scaleColours : undefined,
+        )}`,
+      );
+};
 const cellOf = (row: { data: Item }, column: { key: string }) =>
   htmlSafe(row.data[column.key] ?? '');

@@ -110,10 +110,26 @@ view: planned
   `total` (sum, avg, min, max, count) for the footer, `filter: true` to
   filter by its values however many, `fact: true` to show it in the post's
   fact box too. A view picks rows (`where: { status: [done, dnf] }`),
-  sorts them (`sort: -date`), picks columns, or makes a row a value of a
-  column with the others' totals (`group: year`).
+  sorts them (`sort: -date`), picks columns, puts a tab per value of a
+  column above them like the sheets of a spreadsheet (`tabs: -year`, the
+  newest first; the column leaves the table, and the filter and the totals
+  are the tab's; `tab: current` opens on this year's, `tab: all` on every
+  row, `tabs: null` in a block takes a view's away), or makes a row a
+  value of a column with the others' totals (`group: year`).
 - A blog's own `tables/<name>.yaml` adds a template, or takes the place of
   core's of the same name.
+- A table's words are in the language files, not in its template, under
+  `tables.<template>`: `columns.<column>` the heading, `values.<column>.<value>`
+  a choice's value (its `values:` a list), `count` the count of a grouped
+  view. Core's are in `languages/en.yaml` and `de.yaml`; a blog's own
+  `languages/<language>.yaml` rewords them (`tables.races.columns.ascent:
+Höhenmeter`) and has its own tables'. Without words, a column's
+  `label:`, else its id.
+- Numbers and dates align right, text left; `scale: up` colours a number
+  column from green at its lowest value of every post to red at its
+  highest (`down` the other way round). `scale-colours:` in site.yaml
+  puts two or more colours in their place, the lowest's first, spread
+  evenly.
 - Every value is checked at build time against its column, and a mistake
   says which post and key: `race.postion is not a column of the races
 table`.

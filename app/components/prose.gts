@@ -50,12 +50,29 @@ function readTable(table: HTMLTableElement): TableData | undefined {
   // each cell's value
   const isOfPosts = table.dataset.table !== undefined;
 
+  const { tabs, tabLabel, tabDefault } = table.dataset;
+
   return {
     headers,
     columns: isOfPosts ? cells.map(columnOf) : undefined,
+    tabs: tabs
+      ? {
+          values: JSON.parse(tabs) as string[],
+          label: tabLabel ?? '',
+          initial: tabDefault,
+        }
+      : undefined,
     rows: rows.map((row) => ({
+      tab: row.dataset.tab,
       html: [...row.cells].map((cell) => cell.innerHTML),
       text: [...row.cells].map((cell) => cell.textContent ?? ''),
+      scales: isOfPosts
+        ? [...row.cells].map((cell) =>
+            cell.dataset.scale === undefined
+              ? undefined
+              : Number(cell.dataset.scale),
+          )
+        : undefined,
       values: isOfPosts
         ? [...row.cells].map((cell) => cell.dataset.value)
         : undefined,
@@ -150,6 +167,7 @@ export class Prose extends Component<{
             empty=(t "post.table.empty")
             count=(t "post.table.count" shown="{shown}" all="{all}")
             total=(t "post.table.total")
+            all=(t "post.table.all")
             locale=(t "locale")
           }}
         />

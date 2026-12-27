@@ -131,6 +131,9 @@ post:
     clear: Alle zeigen
     empty: Keine Zeile passt zum Filter.
     count: "{shown} von {all}"
+    # The tab of a table of posts with every row
+    all: Alle
+    rows: Anzahl
     # The footer of a table of posts, under the totals
     total: Total
 
@@ -160,3 +163,51 @@ themes:
   alps: Alpen
   basecamp: Basislager
   night: Nacht
+
+# Die Wörter der Tabellen von Beiträgen (tables/*.yaml): der Name einer
+# Tabelle, die Anzahl einer gruppierten Ansicht, die Überschrift jeder
+# Spalte, die Werte einer Auswahl. Die eigene languages/<language>.yaml
+# eines Blogs kann sie umformulieren, und hat die seiner eigenen Tabellen.
+tables:
+  races:
+    label: Läufe
+    count: Läufe
+    columns:
+      name: Lauf
+      date: Datum
+      year: Jahr
+      status: Status
+      type: Art
+      interest: Lust
+      location: Wo
+      distance: Distanz
+      ascent: Aufstieg
+      gradient: Steigung
+      effort: Leistungs-km
+      price: Preis
+      time: Zeit
+      pace: Pace
+      vertical: Vertikal
+      winner: Sieger
+      behind: Rückstand
+      position: Rang
+      starters: Gestartet
+      percentile: Top
+      category: Kategorie
+      category-position: Kat.-Rang
+      category-starters: Kat. gestartet
+      category-percentile: Kat. Top
+      finishers: Im Ziel
+      finished: Angekommen
+      url: Website
+      registration: Anmeldung
+      note: Notiz
+    values:
+      status:
+        planned: Geplant
+        signed-up: Angemeldet
+        done: Gelaufen
+        dnf: DNF
+        dns: DNS
+        cancelled: Abgesagt vom Veranstalter
+        declined: Nicht angemeldet
