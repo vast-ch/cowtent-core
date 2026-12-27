@@ -1,13 +1,15 @@
 # The races a runner plans, signs up for, runs and declines: each a post
 # with a `race:` block in its front matter (README, "Tables of posts").
+# A column is read by its id from the race: block (status is
+# race.status), else from the post's own front matter (title). The
+# post's facts: are its article's, the race: block the table's.
 #
-#   facts:                      the post's fact box, as on any post
-#     date: 2025-08-22          the day of the race, if not the post's date
+#   race:
+#     date: 2025-08-22          the day of the race
 #     location: Zermatt
 #     distance: 27.1            km
 #     ascent: 3011              m
-#     duration: "6:45:49"       the time, h:mm:ss
-#   race:
+#     time: "6:45:49"           h:mm:ss
 #     status: done              planned, signed-up, done, dnf, dns
 #                               (signed up, didn't start), cancelled
 #                               (by the race) or declined
@@ -24,6 +26,9 @@
 #     url: https://…            the race's site
 #     registration: https://…
 #
+# A column is a number unless its type: says otherwise; a text's values
+# can be worded in the language files (status done is Done).
+#
 # A column with scale: up is coloured like a spreadsheet's conditional
 # formatting: green its lowest value, red its highest, and in between by
 # where it is between them, over every race (down: the other way).
@@ -34,165 +39,120 @@
 from: race
 
 columns:
-  - id: name
-    key: title
+  title:
     type: title
 
-  - id: date
-    key: [facts.date, date]
+  date:
     type: date
 
-  - id: year
+  year:
     compute: year(date)
-    type: year
     filter: true
 
-  - id: status
-    key: race.status
-    type: choice
-    filter: true
-    fact: true
-    values: [planned, signed-up, done, dnf, dns, cancelled, declined]
-
-  - id: type
-    key: race.type
+  status:
     type: text
     filter: true
-    fact: true
 
-  - id: interest
-    key: race.interest
+  type:
+    type: text
+    filter: true
+
+  interest:
     type: stars
     filter: true
 
-  - id: location
-    key: facts.location
+  location:
     type: text
 
-  - id: distance
-    key: facts.distance
-    type: number
+  distance:
     unit: km
     decimals: 1
     total: sum
     scale: up
 
-  - id: ascent
-    key: facts.ascent
-    type: number
+  ascent:
     unit: m
     total: sum
     scale: up
 
-  - id: gradient
+  gradient:
     compute: ascent / (distance * 10)
     unit: "%"
     decimals: 1
     total: avg
     scale: up
 
-  - id: effort
+  effort:
     compute: distance + ascent / 100
     unit: km
     decimals: 1
     total: sum
     scale: up
 
-  - id: price
-    key: race.price
+  price:
     type: money
     total: sum
-    fact: true
 
-  - id: time
-    key: facts.duration
+  time:
     type: duration
     total: sum
     scale: up
 
-  - id: pace
+  pace:
     compute: time / distance
     type: pace
     unit: /km
     total: avg
-    fact: true
     scale: up
 
-  - id: vertical
+  vertical:
     compute: ascent / time
     unit: m/min
     decimals: 1
     total: avg
-    fact: true
 
-  - id: winner
-    key: race.winner
+  winner:
     type: duration
 
-  - id: behind
+  behind:
     compute: time - winner
     type: duration
     total: avg
-    fact: true
 
-  - id: position
-    key: race.position
-    type: number
-    fact: true
+  position:
 
-  - id: starters
-    key: race.starters
-    type: number
-    fact: true
+  starters:
 
-  - id: percentile
+  percentile:
     compute: position / starters * 100
     unit: "%"
-    decimals: 0
     total: avg
-    fact: true
     scale: up
 
-  - id: category
-    key: race.category
+  category:
     type: text
-    fact: true
 
-  - id: category-position
-    key: race.category-position
-    type: number
-    fact: true
+  category-position:
 
-  - id: category-starters
-    key: race.category-starters
-    type: number
+  category-starters:
 
-  - id: category-percentile
+  category-percentile:
     compute: category-position / category-starters * 100
     unit: "%"
-    decimals: 0
     total: avg
     scale: up
 
-  - id: finishers
-    key: race.finishers
-    type: number
-    fact: true
+  finishers:
 
-  - id: finished
+  finished:
     compute: finishers / starters * 100
     unit: "%"
-    decimals: 0
 
-  - id: url
-    key: race.url
+  url:
     type: url
-    fact: true
 
-  - id: registration
-    key: race.registration
+  registration:
     type: url
-    fact: true
 
 # A view picks rows (where), sorts them (sort, - for the other way), picks
 # columns, puts a tab per value of a column above them (tabs, the newest
@@ -207,7 +167,7 @@ views:
     tab: current
     columns:
       [
-        name,
+        title,
         date,
         status,
         interest,
@@ -227,7 +187,7 @@ views:
     sort: date
     columns:
       [
-        name,
+        title,
         date,
         status,
         interest,
@@ -247,7 +207,7 @@ views:
     tab: current
     columns:
       [
-        name,
+        title,
         date,
         status,
         type,
@@ -272,7 +232,7 @@ views:
     sort: -date
     tabs: -year
     tab: current
-    columns: [name, date, status, interest, type, distance, ascent]
+    columns: [title, date, status, interest, type, distance, ascent]
 
   years:
     where: { status: [done, dnf] }

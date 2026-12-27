@@ -5,7 +5,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  factRowsOf,
   readSpec,
   readTemplate,
   readTemplates,
@@ -29,9 +28,13 @@ const posts = [
     id: 'sky',
     path: 'posts/sky/index.md',
     title: 'Sky',
-    date: '2025-08-22T10:00:00.000Z',
-    facts: { distance: 27, ascent: 3000, duration: '6:00:00' },
+    // Written three days after the race
+    date: '2025-08-25T10:00:00.000Z',
     race: {
+      date: '2025-08-22',
+      distance: 27,
+      ascent: 3000,
+      time: '6:00:00',
       status: 'done',
       type: 'Sky race',
       price: 'CHF 150',
@@ -45,16 +48,29 @@ const posts = [
     path: 'posts/ultra/index.md',
     title: 'Ultra',
     date: '2024-06-07T10:00:00.000Z',
-    facts: { distance: 50, ascent: 2500, duration: '10:00:00' },
-    race: { status: 'done', type: 'Ultra', price: 'CHF 100' },
+    race: {
+      date: '2024-06-07',
+      distance: 50,
+      ascent: 2500,
+      time: '10:00:00',
+      status: 'done',
+      type: 'Ultra',
+      price: 'CHF 100',
+    },
   },
   {
     id: 'plan',
     path: 'posts/plan/index.md',
     title: 'Plan',
     date: '2027-05-08T10:00:00.000Z',
-    facts: { distance: 42, ascent: 1700 },
-    race: { status: 'planned', type: 'Trail', interest: 4 },
+    race: {
+      date: '2027-05-08',
+      distance: 42,
+      ascent: 1700,
+      status: 'planned',
+      type: 'Trail',
+      interest: 4,
+    },
   },
   {
     id: 'hike',
@@ -67,7 +83,7 @@ const posts = [
 test('a post has its values, read and worked out', () => {
   const values = valuesOf(races, posts[0]);
 
-  assert.equal(values.date, '2025-08-22');
+  assert.equal(values.date, '2025-08-22', "the race's date, not the post's");
   assert.equal(values.year, 2025);
   assert.equal(values.status, 'done');
   assert.equal(values.time, 360);
@@ -94,9 +110,10 @@ test('a wrong value in the block says which and why', () => {
     () => valuesOf(races, post({ postion: 3 })),
     /race.postion is not a column of the races table/,
   );
-  assert.throws(
-    () => valuesOf(races, post({ status: 'maybe' })),
-    /race.status must be one of planned, signed-up/,
+  assert.equal(
+    valuesOf(races, post({ status: 'maybe' })).status,
+    'maybe',
+    'a text takes any value: a typo is one more in the filter',
   );
   assert.throws(
     () => valuesOf(races, post({ position: 'third' })),
@@ -166,7 +183,7 @@ test('a table block is a table to sort and filter, with its totals', () => {
   assert.match(html, /<tfoot><tr><td>Total<\/td>/);
   assert.match(
     html,
-    /<td>77.0 km<\/td><td>5,500 m<\/td>/,
+    /<td>77.0 km<\/td><td>5500 m<\/td>/,
     'the totals of the rows',
   );
   assert.match(html, /<td>16:00:00<\/td>/, 'the time, summed');
@@ -242,68 +259,61 @@ test('a mistake in a table block says what it is', () => {
   );
 });
 
-test('a post of a table has the columns marked fact: in its fact box', () => {
-  const rows = factRowsOf(races, posts[0], language, 'sky');
-
-  assert.deepEqual(
-    rows.slice(0, 3).map(({ label, html }) => `${label}: ${html}`),
-    ['Status: Done', 'Type: Sky race', 'Price: 150 CHF'],
-  );
-  assert.ok(
-    rows.some(
-      (row) => row.label === 'Behind the winner' && row.html === '2:30:00',
-    ),
-  );
-});
-
 test('a mistake in a template says where', () => {
   const template = (raw) =>
     readTemplate('t', { from: 'thing', ...raw }, 'tables/t.yaml');
 
   assert.throws(
-    () => template({ columns: [] }),
-    /tables\/t.yaml: columns: must be a list/,
+    () => template({ columns: {} }),
+    /tables\/t.yaml: columns: must be a map, each column under its id/,
   );
   assert.throws(
-    () => template({ from: 'facts', columns: [{ id: 'a', key: 'facts.a' }] }),
+    () => template({ columns: [{ key: 'x' }] }),
+    /columns: must be a map, each column under its id/,
+  );
+  assert.throws(
+    () => template({ columns: { a: { key: 'x', label: { en: 'A' } } } }),
+    /columns: a: label: is text/,
+  );
+  assert.equal(
+    template({ columns: { a: null } }).columns[0].type,
+    'number',
+    'a column with nothing under it is a number',
+  );
+  assert.throws(
+    () =>
+      template({
+        columns: { a: { key: 'x', type: 'text', values: ['b'] } },
+      }),
+    /columns: a has unknown values/,
+  );
+  assert.throws(
+    () => template({ from: 'facts', columns: { a: { key: 'facts.a' } } }),
     /from: facts is a key of every post/,
   );
   assert.throws(
-    () => template({ columns: [{ id: 'a' }] }),
-    /a needs either key: or compute:/,
+    () => template({ columns: { a: { key: 'x', compute: '1' } } }),
+    /a has key: or compute:, not both/,
   );
   assert.throws(
-    () => template({ columns: [{ id: 'a', key: 'x', type: 'colour' }] }),
+    () => template({ columns: { a: { key: 'x', type: 'colour' } } }),
     /type: colour is not one of/,
   );
   assert.throws(
     () =>
       template({
-        columns: [
-          { id: 'a', compute: 'b + 1' },
-          { id: 'b', compute: 'a + 1' },
-        ],
+        columns: { a: { compute: 'b + 1' }, b: { compute: 'a + 1' } },
       }),
     /needs itself/,
   );
   assert.throws(
-    () => template({ columns: [{ id: 'a', compute: 'c * 2' }] }),
+    () => template({ columns: { a: { compute: 'c * 2' } } }),
     /no column c/,
   );
   assert.throws(
     () =>
       template({
-        columns: [
-          { id: 'a', key: 'x' },
-          { id: 'a', key: 'y' },
-        ],
-      }),
-    /a is there twice/,
-  );
-  assert.throws(
-    () =>
-      template({
-        columns: [{ id: 'a', key: 'x' }],
+        columns: { a: { key: 'x' } },
         views: { v: { group: 'b' } },
       }),
     /views.v: group: there is no column b/,
@@ -316,11 +326,11 @@ test("a blog's own template takes the place of core's", () => {
   mkdirSync(join(blog, 'tables'));
   writeFileSync(
     join(blog, 'tables', 'races.yaml'),
-    'from: run\ncolumns:\n  - { id: name, key: title, type: title }\n',
+    'from: run\ncolumns:\n  name: { key: title, type: title }\n',
   );
   writeFileSync(
     join(blog, 'tables', 'huts.yaml'),
-    'from: hut\ncolumns:\n  - { id: name, key: title, type: title }\n  - { id: beds, key: hut.beds, total: sum }\n',
+    'from: hut\ncolumns:\n  name: { key: title, type: title }\n  beds: { key: hut.beds, total: sum }\n',
   );
 
   const own = readTemplates(blog);
@@ -355,8 +365,8 @@ test('a ```table block in the Markdown becomes the table', async () => {
 
 test('numbers read the same in the build and in the browser', () => {
   assert.equal(
-    formatNumber(1234.5, { unit: 'km', decimals: 1 }, 'en-GB'),
-    '1,234.5 km',
+    formatNumber(12345.5, { unit: 'km', decimals: 1 }, 'en-GB'),
+    '12,345.5 km',
   );
   assert.equal(
     formatNumber(405.82, { format: 'duration' }, 'en-GB'),
@@ -366,7 +376,14 @@ test('numbers read the same in the build and in the browser', () => {
     formatNumber(14.97, { format: 'pace', unit: '/km' }, 'en-GB'),
     '14:58 /km',
   );
-  assert.equal(formatNumber(2025, { format: 'plain' }, 'en-GB'), '2025');
+  assert.equal(formatNumber(2025, {}, 'en-GB'), '2025', 'a year');
+  assert.equal(formatNumber(4020, { unit: 'm' }, 'en-GB'), '4020 m');
+  assert.equal(formatNumber(12345, {}, 'en-GB'), '12,345');
+  assert.equal(
+    formatNumber(4.98, { unit: 'km' }, 'en-GB'),
+    '5 km',
+    'no decimals unless the column asks',
+  );
   assert.equal(formatNumber(3, { format: 'stars' }, 'en-GB'), '★★★☆☆');
   assert.equal(formatNumber(undefined, {}, 'en-GB'), '');
   assert.equal(totalOf('sum', [1, 2, undefined]), 3);
@@ -387,7 +404,7 @@ test('prices in several currencies have no total', () => {
     },
   ];
   const html = renderTable(
-    readSpec('template: races\ncolumns: [name, price]', templates, fail),
+    readSpec('template: races\ncolumns: [title, price]', templates, fail),
     { posts: mixed, language, link: String },
   );
 
@@ -403,7 +420,7 @@ test('prices in several currencies have no total', () => {
 test('a column with scale: is coloured between the lowest and the highest of every row', () => {
   const html = renderTable(
     readSpec(
-      'template: races\nwhere: { status: done }\ncolumns: [name, distance, ascent, price]',
+      'template: races\nwhere: { status: done }\ncolumns: [title, distance, ascent, price]',
       templates,
       fail,
     ),
@@ -434,10 +451,10 @@ test('a column with scale: is coloured between the lowest and the highest of eve
 
   const down = readTemplate('t', {
     from: 'race',
-    columns: [
-      { id: 'name', key: 'title', type: 'title' },
-      { id: 'position', key: 'race.position', scale: 'down' },
-    ],
+    columns: {
+      name: { key: 'title', type: 'title' },
+      position: { key: 'race.position', scale: 'down' },
+    },
   });
 
   assert.match(
@@ -459,7 +476,7 @@ test('a column with scale: is coloured between the lowest and the highest of eve
     () =>
       readTemplate('t', {
         from: 'race',
-        columns: [{ id: 'a', key: 'x', scale: 'sideways' }],
+        columns: { a: { key: 'x', scale: 'sideways' } },
       }),
     /scale: is up \(the lowest green, the highest red\) or down/,
   );
@@ -467,7 +484,7 @@ test('a column with scale: is coloured between the lowest and the highest of eve
     () =>
       readTemplate('t', {
         from: 'race',
-        columns: [{ id: 'a', key: 'x', type: 'text', scale: 'up' }],
+        columns: { a: { key: 'x', type: 'text', scale: 'up' } },
       }),
     /only numbers have a scale:/,
   );
@@ -485,7 +502,7 @@ test("a table's words come from the language files, a blog's own first", () => {
   const german = readLanguage(blog, 'de');
   const html = renderTable(
     readSpec(
-      'template: races\ncolumns: [name, status, distance, ascent]',
+      'template: races\ncolumns: [title, status, distance, ascent]',
       templates,
       fail,
     ),
@@ -495,15 +512,15 @@ test("a table's words come from the language files, a blog's own first", () => {
   assert.match(html, />Lauf<\/th>/, "the core's German");
   assert.match(html, />Distanz<\/th>/);
   assert.match(html, />Höhenmeter<\/th>/, "the blog's own word");
-  assert.match(html, />Gelaufen<\/td>/, "a choice's value");
+  assert.match(html, />Gelaufen<\/td>/, "a text's value, worded");
 
   const own = readTemplate('trips', {
     from: 'trip',
-    columns: [
-      { id: 'name', key: 'title', type: 'title' },
-      { id: 'km', key: 'trip.km', label: 'Kilometres' },
-      { id: 'kind', key: 'trip.kind', type: 'choice', values: ['hut', 'tent'] },
-    ],
+    columns: {
+      name: { key: 'title', type: 'title' },
+      km: { key: 'trip.km', label: 'Kilometres' },
+      kind: { key: 'trip.kind', type: 'text' },
+    },
   });
 
   assert.match(
@@ -519,5 +536,37 @@ test("a table's words come from the language files, a blog's own first", () => {
     ),
     />name<\/th><th[^>]*>Kilometres<\/th>.*>hut<\/td>/,
     'no words: its label:, else its id or value',
+  );
+});
+
+test('a column without key: is its name in the block, else in the front matter', () => {
+  const huts = readTemplate('huts', {
+    from: 'hut',
+    columns: {
+      title: { type: 'title' },
+      beds: { total: 'sum' },
+      altitude: { key: 'facts.altitude' },
+    },
+  });
+
+  assert.deepEqual(
+    huts.columns.map((column) => column.keys),
+    [['hut.title', 'title'], ['hut.beds', 'beds'], ['facts.altitude']],
+  );
+  assert.deepEqual(
+    valuesOf(
+      huts,
+      {
+        title: 'Glecksteinhütte',
+        facts: { altitude: 2317 },
+        hut: { beds: 72 },
+      },
+      'g.md',
+    ),
+    { title: 'Glecksteinhütte', beds: 72, altitude: 2317 },
+  );
+  assert.throws(
+    () => valuesOf(huts, { title: 'X', hut: { bed: 3 } }, 'x.md'),
+    /hut.bed is not a column of the huts table, only title, beds/,
   );
 });

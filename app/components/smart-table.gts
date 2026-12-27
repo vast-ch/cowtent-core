@@ -149,6 +149,10 @@ export class SmartTable extends Component<{
     return this.args.data.rows.filter((_, index) => this.inTab(index)).length;
   }
 
+  get hasValues() {
+    return this.args.data.rows.some((row) => row.values !== undefined);
+  }
+
   get texts() {
     return this.args.data.rows.map((row) => row.text);
   }
@@ -176,9 +180,15 @@ export class SmartTable extends Component<{
         column,
         filter: filterOf(
           this.texts.map((row) => row[column] ?? ''),
-          // The values to click are text, a column of numbers too
-          this.kinds[column] === 'date' ? 'text' : this.kinds[column],
+          // A table of posts sorts its values by their data-value (4 for
+          // ★★★★☆, 2025-08-22 for a date); a written one's dates by text
+          this.hasValues || this.kinds[column] !== 'date'
+            ? this.kinds[column]
+            : 'text',
           this.args.data.columns?.[column]?.filter,
+          this.hasValues
+            ? this.args.data.rows.map((row) => row.values?.[column])
+            : undefined,
         ),
       }))
       .filter(({ filter }) => filter.type === 'choices');

@@ -11,7 +11,6 @@ import assert from 'node:assert/strict';
 
 import { isListed, readAll } from '../../lib/content.mjs';
 import { photosOf } from '../../lib/cover.mjs';
-import { readTemplates, templatesOf } from '../../lib/data-table.mjs';
 import { routesOf } from '../../lib/route.mjs';
 import { readSite } from '../../lib/site.mjs';
 
@@ -42,7 +41,6 @@ function titleOf(html) {
 const posts = readAll(root, 'posts');
 // listed: false has its page, but isn't on the front page or in the feed
 const listed = posts.filter((post) => isListed(post, post.path));
-const templates = readTemplates(root);
 
 test('the index lists every post but the unlisted ones', () => {
   const html = page('/');
@@ -71,11 +69,10 @@ for (const post of posts) {
     }
     assert.match(html, /<meta property="og:title"/);
 
-    // The facts: front matter, as a table before the story, with the
-    // columns of its table of posts marked fact: true (lib/data-table.mjs)
+    // The facts: front matter, as a table before the story
     assert.equal(
       /data-test-facts/.test(html),
-      post.facts !== undefined || templatesOf(templates, post).length > 0,
+      post.facts !== undefined,
       'facts table',
     );
 

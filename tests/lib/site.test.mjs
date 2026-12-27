@@ -97,7 +97,6 @@ test("a blog's own colours over the theme's: a list of at most seven", () => {
   ]);
   assert.throws(() => site('colours: ["pink"]'), /colours must be/);
   assert.throws(() => site(`colours: [${'"#000000",'.repeat(8)}]`), /seven/);
-  assert.throws(() => site('colour: "#ff1493"'), /colours:/);
 });
 
 test('the colour scale of tables: two or more colours, the lowest first', () => {

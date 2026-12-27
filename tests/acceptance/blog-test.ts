@@ -954,20 +954,9 @@ module('Acceptance | blog', function (hooks) {
     await visit('/2027-06-12-a-planned-trail');
 
     assert.dom('h1').hasText('A planned trail');
-    assert.dom('[data-test-facts]').includesText('Signed up');
-    assert.dom('[data-test-facts]').includesText('Trail');
-    assert.dom('[data-test-facts]').includesText('95 CHF');
-    assert.dom('[data-test-facts] a[href="https://race.example.com"]').exists();
-  });
-
-  test('a race report has its race in its fact box', async function (assert) {
-    await visit('/2022-07-03-big-skyrace');
-
-    assert.dom('[data-test-facts]').includesText('Done');
-    assert.dom('[data-test-facts]').includesText('Sky race');
     assert
       .dom('[data-test-facts]')
-      .includesText('25 %', 'top 25 %: 50th of 200');
+      .doesNotExist('its race: block is for the tables, not a fact box');
   });
 
   test('a table of posts with tabs: a tab a year, the newest first', async function (assert) {
@@ -1126,8 +1115,8 @@ module('Acceptance | blog', function (hooks) {
         [...row.querySelectorAll('td')].map((td) => td.textContent.trim()),
       ),
       [
-        ['2022', '1', '', '2,500 m'],
-        ['2024', '1', '100.0 km', '4,000 m'],
+        ['2022', '1', '', '2500 m'],
+        ['2024', '1', '100.0 km', '4000 m'],
       ],
     );
   });

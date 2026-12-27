@@ -4,11 +4,11 @@ date: 2027-06-12
 listed: false
 tags:
   - race
-facts:
+race:
+  date: 2027-06-12
   location: Somewhere in the hills
   distance: 42
   ascent: 1700
-race:
   status: signed-up
   type: Trail
   interest: 4

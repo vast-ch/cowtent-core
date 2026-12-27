@@ -5,10 +5,10 @@ listed: false
 tags:
   - race
   - country/norway
-facts:
+race:
+  date: 2024-09-21
   distance: 100
   ascent: 4000
-race:
   status: declined
   type: Ultra
   interest: 3

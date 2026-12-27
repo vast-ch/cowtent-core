@@ -144,6 +144,23 @@ module('Unit | smart table', function () {
     );
   });
 
+  test("a table of posts' filter sorts its values by theirs: stars by number", function (assert) {
+    assert.deepEqual(
+      filterOf(['★★★★☆', '★★☆☆☆', '★★★★★', '★★☆☆☆'], 'number', 'choices', [
+        '4',
+        '2',
+        '5',
+        '2',
+      ]),
+      { type: 'choices', values: ['★★☆☆☆', '★★★★☆', '★★★★★'] },
+    );
+    assert.deepEqual(
+      filterOf(['10', '9', '10', '9'], 'number', 'choices'),
+      { type: 'choices', values: ['9', '10'] },
+      'numbers by number, not as text',
+    );
+  });
+
   test('a column of few values filters by them, a single emoji too', function (assert) {
     const filter = filterOf(['✅', '❌', '✅', '❓¹', '❓²', '✅']);
 

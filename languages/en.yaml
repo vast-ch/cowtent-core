@@ -172,7 +172,7 @@ tables:
     label: Races
     count: Races
     columns:
-      name: Race
+      title: Race
       date: Date
       year: Year
       status: Status

@@ -173,7 +173,7 @@ tables:
     label: Läufe
     count: Läufe
     columns:
-      name: Lauf
+      title: Lauf
       date: Datum
       year: Jahr
       status: Status

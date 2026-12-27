@@ -77,11 +77,12 @@ filters and adds up the rows shown. Core has one, `tables/races.yaml`,
 with every field in its comment:
 
 ```yaml
-facts: # the post's fact box, as on any post
+race:
+  date: 2025-08-22
+  location: Zermatt
   distance: 27.1
   ascent: 3011
-  duration: "6:45:49"
-race:
+  time: "6:45:49"
   status: done # planned, signed-up, done, dnf, dns, cancelled, declined
   type: Sky race
   price: CHF 149
@@ -101,15 +102,24 @@ view: planned
 ````
 
 - A template (`tables/<name>.yaml`) names the block of its posts
-  (`from: race`), its columns and its views. A column is read from the
-  front matter (`key: facts.distance`) or worked out from the others
+  (`from: race`), its columns and its views. A post with that block is a
+  row, and every key in the block must be a column. `columns:` is a map,
+  each column under its id, in the order of the table. A column is read
+  from the front matter: by its id, from the block (`status` is
+  `race.status`) or else the post's own (`title`), or from where its
+  `key:` says (`time: { key: race.duration }`, a list
+  for the first that's there); or it's worked out from the others
   (`compute: ascent / (distance * 10)`: numbers, the other columns,
   `+ - * /`, parentheses, `year()`, `min()`, `max()`, `round()`,
-  `lib/expression.mjs`). It has a `type` (text, title, choice, date, year,
-  number, stars, money, duration, pace, url), a `unit`, `decimals`, a
+  `lib/expression.mjs`). A column with nothing under it (`position:`) is
+  a number read by its id. It has a `type` (number, the default, or text,
+  title, date, stars, money, duration, pace, url), a `unit`, `decimals`
+  (none by default: `decimals: 1` for 4.9 km; a year is a plain number,
+  2025), a
   `total` (sum, avg, min, max, count) for the footer, `filter: true` to
-  filter by its values however many, `fact: true` to show it in the post's
-  fact box too. A view picks rows (`where: { status: [done, dnf] }`),
+  filter by its values however many, and `scale:`. The block is the
+  tables', a post's `facts:` its article's: the fact box shows only those.
+  A view picks rows (`where: { status: [done, dnf] }`),
   sorts them (`sort: -date`), picks columns, puts a tab per value of a
   column above them like the sheets of a spreadsheet (`tabs: -year`, the
   newest first; the column leaves the table, and the filter and the totals
@@ -120,11 +130,14 @@ view: planned
   core's of the same name.
 - A table's words are in the language files, not in its template, under
   `tables.<template>`: `columns.<column>` the heading, `values.<column>.<value>`
-  a choice's value (its `values:` a list), `count` the count of a grouped
+  a text's value (`status: done` is Done; any value its posts have, a
+  typo one more in the filter), `count` the count of a grouped
   view. Core's are in `languages/en.yaml` and `de.yaml`; a blog's own
   `languages/<language>.yaml` rewords them (`tables.races.columns.ascent:
 Höhenmeter`) and has its own tables'. Without words, a column's
   `label:`, else its id.
+- A filter's values are in the column's order, by the cells' values:
+  ★☆☆☆☆ to ★★★★★, numbers by number, dates by date, text by text.
 - Numbers and dates align right, text left; `scale: up` colours a number
   column from green at its lowest value of every post to red at its
   highest (`down` the other way round). `scale-colours:` in site.yaml

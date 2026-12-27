@@ -208,8 +208,10 @@ export function sortedOrder(
 export type Filter = { type: 'choices'; values: string[] } | { type: 'none' };
 
 /**
- * A column's filter: its different values to click, in the column's order.
- * Only when they repeat, at most half as many values as rows (✅ and ❌,
+ * A column's filter: its different values to click, in the column's order:
+ * numbers by number, dates by date, text by text. A table of posts gives
+ * each cell's value (`keys`, its data-value: 4 for ★★★★☆), the values
+ * sort by that. Only when they repeat, at most half as many values as rows (✅ and ❌,
  * "Everyone"): a column where nearly every row is different (names,
  * prices) is to read, not to filter by.
  */
@@ -217,10 +219,19 @@ export function filterOf(
   cells: string[],
   kind: Kind = kindOf(cells),
   wanted?: 'choices' | 'none',
+  keys?: (string | undefined)[],
 ): Filter {
   const values = [
     ...new Set(cells.map(normalise).filter((value) => value !== '')),
   ];
+  // What a value sorts by: its cell's value, else its text
+  const keyOfValue = new Map<string, string>();
+
+  cells.forEach((cell, index) => {
+    const value = normalise(cell);
+
+    if (!keyOfValue.has(value)) keyOfValue.set(value, keys?.[index] ?? value);
+  });
 
   // A table of posts says which of its columns filter (lib/data-table.mjs)
   if (wanted === 'none') return { type: 'none' };
@@ -233,7 +244,9 @@ export function filterOf(
 
   return {
     type: 'choices',
-    values: values.sort((a, b) => compare(kind, a, b)),
+    values: values.sort((a, b) =>
+      compare(kind, keyOfValue.get(a) ?? a, keyOfValue.get(b) ?? b),
+    ),
   };
 }
 

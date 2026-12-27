@@ -10,6 +10,8 @@ facts:
   rating: 5
   ascent: 2500
 race:
+  date: 2022-07-03
+  ascent: 2500
   status: done
   type: Sky race
   price: 120
