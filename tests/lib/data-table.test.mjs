@@ -35,7 +35,6 @@ const posts = [
       distance: 27,
       ascent: 3000,
       time: '6:00:00',
-      status: 'done',
       type: 'Sky race',
       price: 'CHF 150',
       winner: '3:30:00',
@@ -53,7 +52,6 @@ const posts = [
       distance: 50,
       ascent: 2500,
       time: '10:00:00',
-      status: 'done',
       type: 'Ultra',
       price: 'CHF 100',
     },
@@ -67,9 +65,8 @@ const posts = [
       date: '2027-05-08',
       distance: 42,
       ascent: 1700,
-      status: 'planned',
       type: 'Trail',
-      interest: 4,
+      rating: 4,
     },
   },
   {
@@ -85,14 +82,12 @@ test('a post has its values, read and worked out', () => {
 
   assert.equal(values.date, '2025-08-22', "the race's date, not the post's");
   assert.equal(values.year, 2025);
-  assert.equal(values.status, 'done');
+  assert.equal(values.type, 'Sky race');
   assert.equal(values.time, 360);
   assert.equal(values.pace, 360 / 27);
-  assert.equal(values.behind, 150);
   assert.equal(values.percentile, 25);
   assert.deepEqual(values.price, { amount: 150, currency: 'CHF' });
   assert.ok(Math.abs(values.gradient - 3000 / 270) < 1e-9);
-  assert.equal(values.vertical, 3000 / 360);
   assert.equal(values.winner, 210);
   assert.equal(valuesOf(races, posts[2]).pace, undefined, 'no time, no pace');
 });
@@ -111,8 +106,8 @@ test('a wrong value in the block says which and why', () => {
     /race.postion is not a column of the races table/,
   );
   assert.equal(
-    valuesOf(races, post({ status: 'maybe' })).status,
-    'maybe',
+    valuesOf(races, post({ type: 'Sky rce' })).type,
+    'Sky rce',
     'a text takes any value: a typo is one more in the filter',
   );
   assert.throws(
@@ -124,8 +119,8 @@ test('a wrong value in the block says which and why', () => {
     /race.winner must be h:mm or h:mm:ss/,
   );
   assert.throws(
-    () => valuesOf(races, post({ interest: 6 })),
-    /race.interest must be 1, 2, 3, 4 or 5/,
+    () => valuesOf(races, post({ rating: 6 })),
+    /race.rating must be 1, 2, 3, 4 or 5/,
   );
   const links = readTemplate('links', {
     from: 'race',
@@ -149,12 +144,29 @@ test('a view picks its rows and sorts them', () => {
 
   assert.deepEqual(
     ids({}),
-    ['sky', 'ultra', 'plan'],
-    'only the posts with a race: block',
+    ['ultra', 'sky', 'plan'],
+    'only the posts with a race: block, by date without sort:',
   );
-  assert.deepEqual(ids(races.views.done), ['sky', 'ultra']);
-  assert.deepEqual(ids(races.views.planned), ['plan']);
-  assert.deepEqual(ids({ sort: 'date' }), ['ultra', 'sky', 'plan']);
+  assert.deepEqual(
+    rowsOf(
+      readTemplate('huts', {
+        from: 'hut',
+        columns: { name: { key: 'title', type: 'title' }, beds: {} },
+      }),
+      [
+        { id: 'b', path: 'b.md', title: 'Blüemlisalp', hut: { beds: 9 } },
+        { id: 'a', path: 'a.md', title: 'Almagell', hut: { beds: 4 } },
+      ],
+    ).map((row) => row.post.id),
+    ['a', 'b'],
+    'without a date, by title',
+  );
+  assert.deepEqual(ids({ where: { type: 'Trail' } }), ['plan']);
+  assert.deepEqual(ids({ where: { type: ['Sky race', 'Ultra'] } }), [
+    'ultra',
+    'sky',
+  ]);
+  assert.deepEqual(ids({ sort: '-date' }), ['plan', 'sky', 'ultra']);
   assert.deepEqual(ids({ where: { year: 2024 } }), ['ultra']);
   assert.deepEqual(
     ids({ where: { date: '2025-08' } }),
@@ -170,7 +182,11 @@ test('a view picks its rows and sorts them', () => {
 
 test('a table block is a table to sort and filter, with its totals', () => {
   const html = renderTable(
-    readSpec('template: races\nview: done\ntabs: null', templates, fail),
+    readSpec(
+      'template: races\nwhere: { type: [Sky race, Ultra] }\ncolumns: [title, date, distance, ascent, time]',
+      templates,
+      fail,
+    ),
     { posts, language, link: (id) => `/blog/${id}` },
   );
 
@@ -196,27 +212,31 @@ test('a table block is a table to sort and filter, with its totals', () => {
 
 test('a view with tabs: a tab a value of a column, which leaves the table', () => {
   const html = renderTable(
-    readSpec('template: races\nview: done', templates, fail),
+    readSpec(
+      'template: races\nview: all\nwhere: { type: [Sky race, Ultra] }',
+      templates,
+      fail,
+    ),
     { posts, language, link: String },
   );
 
   assert.match(
     html,
-    /^<table data-sort="" data-filter="" data-table="races" data-tabs="\[&quot;2025&quot;,&quot;2024&quot;\]" data-tab-label="Year" data-tab-default="year\(today\(\)\)">/,
-    'the newest first, opening on this year',
+    /^<table data-sort="" data-filter="" data-table="races" data-tabs="\[&quot;2024&quot;,&quot;2025&quot;\]" data-tab-label="Year" data-tab-default="year\(today\(\)\)">/,
+    'the oldest first, as the graphs, opening on this year',
   );
   assert.match(html, /<tr data-tab="2025"><td data-value="Sky">/);
   assert.match(html, /<tr data-tab="2024"><td data-value="Ultra">/);
   assert.doesNotMatch(html, />Year<\/th>/, 'no column of its own');
 
-  const byStatus = renderTable(
-    readSpec('template: races\ntabs: status', templates, fail),
+  const byType = renderTable(
+    readSpec('template: races\ntabs: type', templates, fail),
     { posts, language, link: String },
   );
 
   assert.match(
-    byStatus,
-    /data-tabs="\[&quot;Done&quot;,&quot;Planned&quot;\]"/,
+    byType,
+    /data-tabs="\[&quot;Sky race&quot;,&quot;Trail&quot;,&quot;Ultra&quot;\]"/,
   );
   assert.throws(
     () => readSpec('template: races\ntab: 2025', templates, fail),
@@ -224,11 +244,7 @@ test('a view with tabs: a tab a value of a column, which leaves the table', () =
   );
   assert.throws(
     () =>
-      readSpec(
-        'template: races\nview: done\ntab: year(now())',
-        templates,
-        fail,
-      ),
+      readSpec('template: races\nview: all\ntab: year(now())', templates, fail),
     /tab: there is no function now\(\)/,
   );
 });
@@ -236,7 +252,7 @@ test('a view with tabs: a tab a value of a column, which leaves the table', () =
 test('a view grouped by a column has a row a value, with the totals', () => {
   const html = renderTable(
     readSpec(
-      'template: races\nview: years\nas: table\nsort: -year',
+      'template: races\nview: years\nas: table\nsort: -year\nwhere: { type: [Sky race, Ultra] }\ncolumns: [races, distance, ascent, price]',
       templates,
       fail,
     ),
@@ -250,6 +266,18 @@ test('a view grouped by a column has a row a value, with the totals', () => {
     /^<tr><td data-value="2025">2025<\/td><td data-value="1">1<\/td><td data-value="27"[^>]*>27.0 km<\/td>/,
   );
   assert.match(rows[1], /2024/);
+  assert.doesNotMatch(
+    renderTable(
+      readSpec(
+        'template: races\nview: years\nas: table\ncolumns: [distance]',
+        templates,
+        fail,
+      ),
+      { posts, language, link: String },
+    ),
+    />Races<\/th>/,
+    'no count unless its columns have races',
+  );
   assert.match(
     html,
     /<th data-kind="number" data-format="number" data-unit="CHF" data-total="sum">Price<\/th>/,
@@ -260,7 +288,11 @@ test('a view grouped by a column has a row a value, with the totals', () => {
 
 test('as: graph is the grouped table, marked to be drawn as bar charts', () => {
   const html = renderTable(
-    readSpec('template: races\nview: years', templates, fail),
+    readSpec(
+      'template: races\nview: years\nwhere: { type: [Sky race, Ultra] }',
+      templates,
+      fail,
+    ),
     { posts, language, link: String },
   );
 
@@ -275,7 +307,7 @@ test('as: graph is the grouped table, marked to be drawn as bar charts', () => {
   assert.match(rows[0], /^<tr><td data-value="2024">2024</, 'the oldest first');
   assert.match(rows[1], /2025/);
   assert.throws(
-    () => readSpec('template: races\nview: done\nas: graph', templates, fail),
+    () => readSpec('template: races\nview: all\nas: graph', templates, fail),
     /as: graph draws a group:/,
   );
   assert.throws(
@@ -291,7 +323,7 @@ test('a mistake in a table block says what it is', () => {
   );
   assert.throws(
     () => readSpec('template: races\nview: soon', templates, fail),
-    /no view soon, only all, planned/,
+    /no view soon, only all, years/,
   );
   assert.throws(
     () => readSpec('template: races\nsort: speed', templates, fail),
@@ -388,7 +420,7 @@ test("a blog's own template takes the place of core's", () => {
 
 test('a ```table block in the Markdown becomes the table', async () => {
   const html = await renderPage(
-    'Mine:\n\n```table\ntemplate: races\nview: planned\n```\n',
+    'Mine:\n\n```table\ntemplate: races\ncolumns: [title, rating]\n```\n',
     {
       resolveAsset: (url) => url,
       link: (id) => id,
@@ -444,7 +476,7 @@ test('prices in several currencies have no total', () => {
       path: 'posts/uk/index.md',
       title: 'UK',
       date: '2019-09-21T10:00:00.000Z',
-      race: { status: 'done', price: 'GBP 99' },
+      race: { price: 'GBP 99' },
     },
   ];
   const html = renderTable(
@@ -464,7 +496,7 @@ test('prices in several currencies have no total', () => {
 test('a column with scale: is coloured between the lowest and the highest of every row', () => {
   const html = renderTable(
     readSpec(
-      'template: races\nwhere: { status: done }\ncolumns: [title, distance, ascent, price]',
+      'template: races\nwhere: { type: [Sky race, Ultra] }\ncolumns: [title, distance, ascent, price]',
       templates,
       fail,
     ),
@@ -540,13 +572,13 @@ test("a table's words come from the language files, a blog's own first", () => {
   mkdirSync(join(blog, 'languages'));
   writeFileSync(
     join(blog, 'languages', 'de.yaml'),
-    'tables:\n  races:\n    columns:\n      ascent: Höhenmeter\n',
+    'tables:\n  races:\n    columns:\n      ascent: Höhenmeter\n    values:\n      type:\n        Ultra: Ultralauf\n',
   );
 
   const german = readLanguage(blog, 'de');
   const html = renderTable(
     readSpec(
-      'template: races\ncolumns: [title, status, distance, ascent]',
+      'template: races\ncolumns: [title, type, distance, ascent]',
       templates,
       fail,
     ),
@@ -556,7 +588,8 @@ test("a table's words come from the language files, a blog's own first", () => {
   assert.match(html, />Lauf<\/th>/, "the core's German");
   assert.match(html, />Distanz<\/th>/);
   assert.match(html, />Höhenmeter<\/th>/, "the blog's own word");
-  assert.match(html, />Gelaufen<\/td>/, "a text's value, worded");
+  assert.match(html, />Ultralauf<\/td>/, "a text's value, worded");
+  assert.match(html, />Sky race<\/td>/, 'else as it is');
 
   const own = readTemplate('trips', {
     from: 'trip',

@@ -22,7 +22,7 @@ layout:
 sidebar:
   explore: Explore
   theme: Theme
-  all-posts: All adventures
+  all-posts: Adventures
   rss-feed: RSS feed
   tags: Tags
   filters: Filters
@@ -132,8 +132,6 @@ post:
     count: "{shown} of {all}"
     # The tab of a table of posts with every row
     all: All
-    # The count of a grouped view, if its table has no count: words
-    rows: Count
     # The footer of a table of posts, under the totals
     total: Total
 
@@ -170,40 +168,24 @@ themes:
 tables:
   races:
     label: Races
-    count: Races
     columns:
       title: Race
       date: Date
       year: Year
-      status: Status
+      races: Races
       type: Type
-      interest: Interest
+      rating: Rating
       location: Where
       distance: Distance
       ascent: Ascent
       gradient: Gradient
-      effort: Effort
       price: Price
       time: Time
       pace: Pace
-      vertical: Vertical
       winner: Winner
-      behind: Behind the winner
       position: Position
       starters: Starters
       percentile: Top
-      category: Category
       category-position: Cat. position
       category-starters: Cat. starters
-      category-percentile: Cat. top
       finishers: Finishers
-      finished: Finished
-    values:
-      status:
-        planned: Planned
-        signed-up: Signed up
-        done: Done
-        dnf: DNF
-        dns: DNS
-        cancelled: Cancelled
-        declined: Declined

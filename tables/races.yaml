@@ -1,8 +1,8 @@
-# The races a runner plans, signs up for, runs and declines: each a post
-# with a `race:` block in its front matter (README, "Tables of posts").
-# A column is read by its id from the race: block (status is
-# race.status), else from the post's own front matter (title). The
-# post's facts: are its article's, the race: block the table's.
+# The races a runner runs or signs up for: each a post with a `race:`
+# block in its front matter (README, "Tables of posts"). A column is read
+# by its id from the race: block (distance is race.distance), else from
+# the post's own front matter (title). The post's facts: are its
+# article's, the race: block the table's.
 #
 #   race:
 #     date: 2025-08-22          the day of the race
@@ -10,22 +10,18 @@
 #     distance: 27.1            km
 #     ascent: 3011              m
 #     time: "6:45:49"           h:mm:ss
-#     status: done              planned, signed-up, done, dnf, dns
-#                               (signed up, didn't start), cancelled
-#                               (by the race) or declined
 #     type: Sky race
-#     interest: 5               how much I want it, 1 to 5
+#     rating: 5                 how much I want it, 1 to 5 stars
 #     price: CHF 149
 #     winner: "3:25:06"         the winner's time
 #     position: 128             overall, of the starters
 #     starters: 230
 #     finishers: 190
-#     category: M35
 #     category-position: 49
 #     category-starters: 70
 #
 # A column is a number unless its type: says otherwise; a text's values
-# can be worded in the language files (status done is Done).
+# can be worded in the language files (values.<column>.<value>).
 #
 # A column with scale: up is coloured like a spreadsheet's conditional
 # formatting: green its lowest value, red its highest, and in between by
@@ -45,17 +41,17 @@ columns:
 
   year:
     compute: year(date)
-    filter: true
 
-  status:
-    type: text
-    filter: true
+  # One a race: a group's total is its number of races
+  races:
+    compute: count()
+    total: sum
 
   type:
     type: text
     filter: true
 
-  interest:
+  rating:
     type: stars
     filter: true
 
@@ -80,13 +76,6 @@ columns:
     total: avg
     scale: up
 
-  effort:
-    compute: distance + ascent / 100
-    unit: km
-    decimals: 1
-    total: sum
-    scale: up
-
   price:
     type: money
     total: sum
@@ -103,19 +92,8 @@ columns:
     total: avg
     scale: up
 
-  vertical:
-    compute: ascent / time
-    unit: m/min
-    decimals: 1
-    total: avg
-
   winner:
     type: duration
-
-  behind:
-    compute: time - winner
-    type: duration
-    total: avg
 
   position:
 
@@ -127,44 +105,30 @@ columns:
     total: avg
     scale: up
 
-  category:
-    type: text
-
   category-position:
 
   category-starters:
 
-  category-percentile:
-    compute: category-position / category-starters * 100
-    unit: "%"
-    total: avg
-    scale: up
-
   finishers:
 
-  finished:
-    compute: finishers / starters * 100
-    unit: "%"
-
-# A view picks rows (where), sorts them (sort, - for the other way), picks
-# columns, puts a tab per value of a column above them (tabs, the newest
-# first with -; tab: the one it opens on: its name, all for the one with
-# every row, or an expression like a computed column's, worked out in the
-# reader's browser: year(today()) is this year's), or makes a row a value
-# of a column with the others' totals (group), drawn as a table (as:
-# table, the default) or as a bar chart a column (as: graph).
+# A view picks rows (where), sorts them (sort, - for the other way; by
+# date without it, else by title), picks columns, puts a tab per value of
+# a column above them (tabs, the oldest first, the newest with -; tab:
+# the one it opens on: its name, all for the one with every row, or an
+# expression like a computed column's, worked out in the reader's
+# browser: year(today()) is this year's), or makes a row a value of a
+# column with the others' totals (group), drawn as a table (as: table,
+# the default) or a bar chart a column (as: graph).
 views:
   # Every race of a year, a tab a year like the sheets of a spreadsheet
   all:
-    sort: date
-    tabs: -year
+    tabs: year
     tab: year(today())
     columns:
       [
         title,
         date,
-        status,
-        interest,
+        rating,
         type,
         location,
         distance,
@@ -176,61 +140,9 @@ views:
         percentile,
       ]
 
-  planned:
-    where: { status: [planned, signed-up] }
-    sort: date
-    columns:
-      [
-        title,
-        date,
-        status,
-        interest,
-        type,
-        location,
-        distance,
-        ascent,
-        gradient,
-        price,
-      ]
-
-  done:
-    where: { status: [done, dnf] }
-    sort: -date
-    tabs: -year
-    tab: year(today())
-    columns:
-      [
-        title,
-        date,
-        status,
-        type,
-        distance,
-        ascent,
-        gradient,
-        effort,
-        time,
-        pace,
-        vertical,
-        behind,
-        position,
-        starters,
-        percentile,
-        category-percentile,
-        finished,
-      ]
-
-  # Every race not run: declined, didn't start, cancelled
-  declined:
-    where: { status: [declined, dns, cancelled] }
-    sort: -date
-    tabs: -year
-    tab: year(today())
-    columns: [title, date, status, interest, type, distance, ascent]
-
-  # A bar chart a column, a bar a year: what I ran, year by year
+  # A bar chart a column, a bar a year: races, kilometres and metres
   years:
-    where: { status: [done, dnf] }
     group: year
     sort: year
     as: graph
-    columns: [distance, ascent, effort, time, price]
+    columns: [races, distance, ascent]

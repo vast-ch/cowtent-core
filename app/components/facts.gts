@@ -3,6 +3,7 @@ import { htmlSafe } from '@ember/template';
 import { t } from 'ember-intl';
 
 import { routeClasses } from '../content/route-colours.ts';
+import { Stars } from './stars.gts';
 
 import type { TOC } from '@ember/component/template-only';
 
@@ -37,7 +38,9 @@ export const Facts: TOC<{
         {{#each @facts.rows as |row|}}
           <tr data-test-fact={{row.label}}>
             <th scope="row" class={{TH}}>{{row.label}}</th>
-            <td class={{TD}}>{{htmlSafe row.html}}</td>
+            <td class={{TD}}>{{#if row.rating}}<a href={{row.href}}><Stars
+                    @rating={{row.rating}}
+                  /></a>{{else}}{{htmlSafe row.html}}{{/if}}</td>
           </tr>
         {{/each}}
         {{#if @routes.length}}

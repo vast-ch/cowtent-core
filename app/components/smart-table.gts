@@ -8,6 +8,7 @@ import { Table, Tabs, ToggleButton } from 'frontile';
 import site from 'virtual:blog-site';
 
 import { tabOf } from '../../lib/expression.mjs';
+import { Stars } from './stars.gts';
 import { formatNumber, scaleColour, totalOf } from '../../lib/table-format.mjs';
 import {
   filterOf,
@@ -217,6 +218,13 @@ export class SmartTable extends Component<{
               ...(row.scales ?? []).flatMap((scale, column) =>
                 scale === undefined ? [] : [[`s${column}`, String(scale)]],
               ),
+              // A rating, drawn by Stars: its value, 1 to 5
+              ...(row.values ?? []).flatMap((value, column) =>
+                this.args.data.columns?.[column]?.format === 'stars' &&
+                value !== undefined
+                  ? [[`r${column}`, value]]
+                  : [],
+              ),
             ]) as Item,
           ]
         : [],
@@ -402,8 +410,13 @@ export class SmartTable extends Component<{
         }}
       >
         <:cell as |c|>
-          {{#let (scaleOf c.row c.column) as |scale|}}
-            {{#if scale}}
+          {{#let
+            (scaleOf c.row c.column) (ratingOf c.row c.column)
+            as |scale rating|
+          }}
+            {{#if rating}}
+              <Stars @rating={{rating}} />
+            {{else if scale}}
               {{! The colour scale: green the lowest of its column, red the
                 highest (lib/data-table.mjs) }}
               <span
@@ -435,6 +448,12 @@ const scaleOf = (row: { data: Item }, column: { key: string }) => {
           site.scaleColours.length > 0 ? site.scaleColours : undefined,
         )}`,
       );
+};
+// A rating's stars, 1 to 5, else undefined
+const ratingOf = (row: { data: Item }, column: { key: string }) => {
+  const rating = row.data[`r${column.key.slice(1)}`];
+
+  return rating === undefined ? undefined : Number(rating);
 };
 const cellOf = (row: { data: Item }, column: { key: string }) =>
   htmlSafe(row.data[column.key] ?? '');

@@ -40,6 +40,9 @@ const TITLE = [
   '[&>article>h1]:[--into-band-gap:0.5rem] lg:[&>article>h1]:[--into-band-gap:0.75rem]',
   // text-4xl to text-2xl, text-5xl to text-2xl, and on lg to text-3xl
   '[&>article>h1]:[--into-band-scale:0.667] sm:[&>article>h1]:[--into-band-scale:0.5] lg:[&>article>h1]:[--into-band-scale:0.625]',
+  // A page's title the same as the section's name in the band (Races):
+  // the band says it already, so only for screen readers
+  '[&>article>h1[data-section-name]]:sr-only',
 ].join(' ');
 
 /*

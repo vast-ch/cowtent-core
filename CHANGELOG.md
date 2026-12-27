@@ -3,35 +3,37 @@
 ## Unreleased
 
 - **Tabs.** A table of posts can have a tab per value of a column, like
-  the sheets of a spreadsheet: `tabs: -year` (the newest first) in a view
+  the sheets of a spreadsheet: `tabs: year` (the oldest first, `-year` the newest) in a view
   or a ` ```table ` block. The column leaves the table; the filter, the
   count and the totals are the tab's. `tab:` is the one it opens on: its
   name (`2025`), `all` for every row, or an expression like a computed
   column's, worked out in the reader's browser: `year(today())` is this
   year's (`today()` is new in the expressions). Without it, the first;
   `tabs: null` in a block takes a view's away. The races template's
-  `all`, `done` and `declined` views have a tab a year, opening on this
-  year's.
+  `all` view has a tab a year, the oldest first like its graph's years,
+  opening on this year's.
 - **Graphs.** `as: graph` in a view or a block draws a grouped view as
-  bar charts instead of a table: a chart a column, full width, the groups
-  along the bottom and the column's values up the side, its unit in the
-  title, each bar's value on hover. Chart.js draws it in the browser,
-  loaded only on a page with a graph, the bars in the theme's colour-1;
-  the grouped table is what's written at build time, what the feed has,
-  and stays for screen readers. `as: table` is the default; the races
-  template's `years` view is a graph, the oldest year first.
+  a bar chart a column instead of a table (`as: table`, the default):
+  full width, the groups along the bottom, each bar the group's total by
+  the column's `total:` (a sum, an average...), its unit in brackets in
+  the title (`Distance [km]`).
+  Chart.js draws them in the browser, loaded only on a page with a graph,
+  each chart in the next of the theme's colours; the grouped table is what's written at build
+  time, what the feed has, and stays for screen readers. The races
+  template's `years` view is one: races, distance and ascent a year, the
+  oldest first.
 - **Colour scales.** `scale: up` on a number column colours it like a
   spreadsheet's conditional formatting: green its lowest value over every
   post of the template, whatever the filter, red its highest, the rest
   in between (`down` the other way round). By default Frontile's green,
   yellow and red, so right in every theme; `scale-colours:` in site.yaml
   puts two or more of the blog's own in their place, spread evenly. The
-  races template's distance, ascent, gradient, effort, time, pace and
-  top have one.
+  races template's distance, ascent, gradient, time, pace and top have
+  one.
 - **Simpler columns.** A template's `columns:` is a map, each column
   under its id, in the order of the table; without `key:` or `compute:`
-  a column is read by its id from the template's block (`status` is
-  `race.status`), else from the post's own front matter (`title`). A
+  a column is read by its id from the template's block (`distance` is
+  `race.distance`), else from the post's own front matter (`title`). A
   column is a number unless its `type:` says otherwise, and one with
   nothing under it (`position:`) is a number read by its id. The types
   `choice` and `year` and a column's `values:` are gone: a text column
@@ -43,19 +45,51 @@
   too, text left.
 - **A table's words are in the language files.** Under
   `tables.<template>` in `languages/<language>.yaml`: a column's heading,
-  a text column's values (`status: done` reads Done), a grouped view's
-  count. A blog's own language file rewords them; without words, a
+  a text column's values (`type: Ultra` as Ultralauf). A blog's own language file rewords them; without words, a
   column's `label:`, else its id.
+- **A count is a column.** `count()` in a computed column is one a row,
+  so with `total: sum` it counts the rows: a group's in a grouped view,
+  the footer's in a table. A grouped view has no count of its own any
+  more, nor a template its `count:` words: the races template's `races`
+  column counts the races, and the `years` view lists it with distance
+  and ascent.
+- **A table sorts by its date by default.** Without `sort:`, a table's
+  rows are in the order of its date column, the oldest first, else of
+  its title column.
 - **A filter's values sort by their values.** The values to click are in
-  the column's order, by what's in the cells: interest ★☆☆☆☆ to ★★★★★,
+  the column's order, by what's in the cells: rating ★☆☆☆☆ to ★★★★★,
   numbers by number, dates by date, text by text.
 - **A race's data is in its race block.** The races template reads all of
   it from `race:`: its date, location, distance, ascent and time too. A
   post's `facts:` are its article's, and its fact box shows only them.
   The template's `name` column is `title`.
-- The races template has no note, `url` or `registration` column: a
-  race's notes and links belong in its post's text. The `url` type stays,
+- The races template has no `status`, note, `url` or `registration`
+  column: a race in the blog is one run or signed up for, and its notes
+  and links belong in its post's text. Its views are `all` and `years`;
+  `planned`, `done` and `declined` are gone. The `url` type stays,
   for a blog's own templates.
+- The races template has only the columns its views show or work out
+  from: effort, vertical, behind the winner, category, the category's
+  top and finished are gone, and the year has no filter (its tabs do
+  that).
+- The sidebar's link to every post reads Adventures (Abenteuer), not
+  All adventures.
+- **Stars, one component.** A rating's stars are the `Stars` component
+  (`app/components/stars.gts`) in the theme's colour-1: in the fact box,
+  in a table of posts (the races' rating) and, its group in the
+  sidebar, colour-1 too. The build still writes them as plain ★★★★☆ for
+  the feed and a reader without scripts.
+
+- **A page's title isn't said twice.** In the alps theme, a page titled
+  as the band over it names it (Races, under Races) has its title only
+  for screen readers; one with a title of its own (Michal Bryxí, under
+  About me) shows it, and it rises into the band as before.
+
+### Fixes
+
+- The sidebar's tags and filter groups are in the theme's seven colours,
+  not fixed sky, amber, rose and violet, so each theme and a blog's own
+  `colours:` reach them too, and their chips on a post.
 
 ## v0.18.0 - 2026-12-27
 

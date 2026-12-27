@@ -9,9 +9,8 @@ race:
   location: Somewhere in the hills
   distance: 42
   ascent: 1700
-  status: signed-up
   type: Trail
-  interest: 4
+  rating: 4
   price: CHF 95
 ---
 

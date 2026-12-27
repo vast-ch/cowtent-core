@@ -13,28 +13,37 @@ const POSTS = import.meta.glob<PostMeta | null>('@content/posts/*/index.md', {
 // Smallest to biggest
 const SIZES = ['text-xs', 'text-sm', 'text-base', 'text-lg', 'text-xl'];
 
-// The accents of the section headings: dark enough to read as text in the
-// sidebar, and as a chip on a post (the classes in full, for Tailwind)
+// The accents of the section headings: the theme's seven colours, dark
+// enough to read as text in the sidebar, and as a chip on a post (the
+// classes in full, for Tailwind)
 const COLOURS = [
   {
     text: 'text-colour-1-600',
     chip: 'bg-colour-1-50 text-colour-1-800 has-[a:hover]:bg-colour-1-100',
   },
   {
-    text: 'text-sky-600',
-    chip: 'bg-sky-50 text-sky-800 has-[a:hover]:bg-sky-100',
+    text: 'text-colour-2-600',
+    chip: 'bg-colour-2-50 text-colour-2-800 has-[a:hover]:bg-colour-2-100',
   },
   {
-    text: 'text-amber-600',
-    chip: 'bg-amber-50 text-amber-800 has-[a:hover]:bg-amber-100',
+    text: 'text-colour-3-600',
+    chip: 'bg-colour-3-50 text-colour-3-800 has-[a:hover]:bg-colour-3-100',
   },
   {
-    text: 'text-rose-600',
-    chip: 'bg-rose-50 text-rose-800 has-[a:hover]:bg-rose-100',
+    text: 'text-colour-4-600',
+    chip: 'bg-colour-4-50 text-colour-4-800 has-[a:hover]:bg-colour-4-100',
   },
   {
-    text: 'text-violet-600',
-    chip: 'bg-violet-50 text-violet-800 has-[a:hover]:bg-violet-100',
+    text: 'text-colour-5-600',
+    chip: 'bg-colour-5-50 text-colour-5-800 has-[a:hover]:bg-colour-5-100',
+  },
+  {
+    text: 'text-colour-6-600',
+    chip: 'bg-colour-6-50 text-colour-6-800 has-[a:hover]:bg-colour-6-100',
+  },
+  {
+    text: 'text-colour-7-600',
+    chip: 'bg-colour-7-50 text-colour-7-800 has-[a:hover]:bg-colour-7-100',
   },
 ];
 
@@ -147,6 +156,11 @@ const byValue = (a: string, b: string) => {
   return a.localeCompare(b, 'en', { numeric: true });
 };
 
+// A group's colour: the next one each, the rating's colour-1, as its
+// stars are everywhere else (app/components/stars.gts)
+const colourOf = (parent: string, index: number) =>
+  parent === 'rating' ? COLOURS[0]! : COLOURS[(index + 2) % COLOURS.length]!;
+
 const groupsOf = (parents: string[]): TagGroup[] =>
   parents.map((parent, index) => ({
     id: parent,
@@ -157,8 +171,8 @@ const groupsOf = (parents: string[]): TagGroup[] =>
         id,
         count: counts.get(id)!,
         size: 'text-sm',
-        colour: COLOURS[(index + 2) % COLOURS.length]!.text,
-        chip: COLOURS[(index + 2) % COLOURS.length]!.chip,
+        colour: colourOf(parent, index).text,
+        chip: colourOf(parent, index).chip,
       })),
   }));
 

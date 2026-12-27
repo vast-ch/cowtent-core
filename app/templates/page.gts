@@ -1,5 +1,6 @@
 import { ResponsiveImage } from '@responsive-image/ember';
 import { pageTitle } from 'ember-page-title';
+import site from 'virtual:blog-site';
 
 import { Head } from '../components/head.gts';
 import { NotFound } from '../components/not-found.gts';
@@ -12,6 +13,12 @@ import type { Page } from '../content/schemas.ts';
 import { wideOf, widthClass } from '../content/width.ts';
 
 const path = (id: string) => `/page/${id}`;
+
+// Whether the page's title is the name the menu gives it, which a theme
+// may show over the page already (the alps band, SectionName)
+const isSectionName = (page: Page) =>
+  (site.navigation.find((item) => item.id === page.id)?.label ?? page.title) ===
+  page.title;
 
 const previewImage = (id: string) => {
   const cover = pageCover(id);
@@ -38,6 +45,7 @@ const previewImage = (id: string) => {
       >
         <h1
           class="font-display text-4xl font-semibold text-stone-900 sm:text-5xl"
+          data-section-name={{if (isSectionName page) ""}}
         >
           {{page.title}}
         </h1>

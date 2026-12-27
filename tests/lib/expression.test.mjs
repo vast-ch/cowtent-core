@@ -21,6 +21,10 @@ test('an expression works out a value from the columns', () => {
   assert.equal(value('category-position * 2', { 'category-position': 4 }), 8);
 });
 
+test('count() is one a row, so its total is the rows', () => {
+  assert.equal(evaluate(parse('count()', []), {}), 1);
+});
+
 test('a column without a value, or a division by zero, leaves it empty', () => {
   assert.equal(value('ascent / distance', { ascent: 300 }), undefined);
   assert.equal(

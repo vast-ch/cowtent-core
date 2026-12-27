@@ -83,7 +83,6 @@ race:
   distance: 27.1
   ascent: 3011
   time: "6:45:49"
-  status: done # planned, signed-up, done, dnf, dns, cancelled, declined
   type: Sky race
   price: CHF 149
   winner: "3:25:06"
@@ -97,7 +96,7 @@ A page shows it with a block, a view of the template or its own settings
 ````md
 ```table
 template: races
-view: planned
+view: all
 ```
 ````
 
@@ -105,13 +104,16 @@ view: planned
   (`from: race`), its columns and its views. A post with that block is a
   row, and every key in the block must be a column.
 - `columns:` is a map, each column under its id, in the order of the
-  table. A column is read by its id from the block (`status` is
-  `race.status`), else from the post's own front matter (`title`), or
+  table. A column is read by its id from the block (`distance` is
+  `race.distance`), else from the post's own front matter (`title`), or
   from where its `key:` says (`time: { key: race.duration }`, a list for
   the first that's there). Or it's worked out from the others:
   `compute: ascent / (distance * 10)`, with numbers, the other columns,
-  `+ - * /`, parentheses and the functions `year()`, `today()`, `min()`,
-  `max()`, `round()` (`lib/expression.mjs`).
+  `+ - * /`, parentheses and the functions `year()`, `today()`,
+  `count()`, `min()`, `max()`, `round()` (`lib/expression.mjs`).
+  `count()` is one a row: with `total: sum` it counts the rows, a
+  group's in a grouped view (the races template's `races`, races a year)
+  and the footer's.
 - A column is a number unless its `type:` says otherwise: text, title,
   date, stars, money, duration, pace or url. One with nothing under it
   (`position:`) is a number read by its id. A number shows `decimals:`
@@ -120,26 +122,28 @@ view: planned
   `total:` (sum, avg, min, max, count) for the footer, `filter: true` to
   filter by its values however many, and `scale:`.
 - A text column takes any value its posts have; a typo is one more value
-  in the filter. Its values can be worded in the language files (below):
-  `status: done` reads Done.
+  in the filter. Its values can be worded in the language files (below).
 - The block is the table's; a post's `facts:` are its article's, and the
   fact box shows only those.
-- A view picks rows (`where: { status: [done, dnf] }`), sorts them
-  (`sort: -date`), picks columns, or makes a row a value of a column with
-  the others' totals (`group: year`). A block can say the same, over its
+- A view picks rows (`where: { type: [Trail, Ultra] }`), sorts them
+  (`sort: -date`; without it by the date column, the oldest first, else
+  by the title), picks columns, or makes a row a value of a column with
+  the others' totals (`group: year`; a count only if its columns have
+  one, like `races`). A block can say the same, over its
   view's or instead of one.
-- `as: graph` draws a grouped view as bar charts instead of a table: a
-  chart a column, full width, the groups along the bottom (the years)
-  and the column's values up the side, its unit in the title, each bar's
-  value on hover. It's written as the grouped table at build time, marked
-  `data-graph` (what the feed and a reader without scripts get), and the
-  browser draws it with Chart.js (`app/content/table-graph.ts`, loaded
-  only on a page with a graph), the bars in the theme's colour-1; the
-  table stays for screen readers, and each chart says its values in its
-  label. `as: table` is the default. The races template's `years` view
-  is a graph.
+- `as: graph` draws a grouped view as a bar chart a column instead of a
+  table (`as: table`, the default): full width, the groups along the
+  bottom (the years), each bar the group's total by the column's
+  `total:` (`sum` adds up, `avg` the mean, `min`, `max`, `count`), its
+  unit in brackets in the title (`Distance [km]`). It's written as the grouped table at build time,
+  marked `data-graph` (what the feed and a reader without scripts get),
+  and the browser draws it with Chart.js (`app/content/table-graph.ts`,
+  loaded only on a page with a graph) each chart in the next of the theme's colours (colour-1, colour-2...);
+  the table
+  stays for screen readers, and each chart says its values in its label.
+  The races template's `years` view is one: races, distance and ascent.
 - `tabs:` puts a tab per value of a column above the table, like the
-  sheets of a spreadsheet (`tabs: -year`, the newest first). The column
+  sheets of a spreadsheet (`tabs: year`, the oldest first; `-year` the newest). The column
   leaves the table, and the filter and the totals are the tab's.
   `tab:` is the one it opens on: its name (`2025`), `all` for every row,
   or an expression, worked out in the reader's browser, so a site built
@@ -187,8 +191,8 @@ views:
   core's of the same name.
 - A table's words are in the language files, not in its template, under
   `tables.<template>`: `columns.<column>` the heading,
-  `values.<column>.<value>` a text column's value (`status: done` is
-  Done), `count` the count of a grouped view. Core's are in `languages/en.yaml` and `de.yaml`; a blog's own
+  `values.<column>.<value>` a text column's value (`type: Ultra` as
+  Ultralauf). Core's are in `languages/en.yaml` and `de.yaml`; a blog's own
   `languages/<language>.yaml` rewords them (`tables.races.columns.ascent:
 Höhenmeter`) and has its own tables'. Without words, a column's
   `label:`, else its id.
@@ -207,8 +211,7 @@ table`.
   filters (`app/components/smart-table.gts`), its footer the totals of the
   rows the filter leaves.
 - A post with `listed: false` has its page and is in the tables, but not
-  on the front page, in the feed or in the tags: a race only planned, or
-  declined.
+  on the front page, in the feed or in the tags: a race not run yet, say.
 
 ## Wider pages
 

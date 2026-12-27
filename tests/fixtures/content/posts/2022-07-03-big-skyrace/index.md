@@ -12,7 +12,6 @@ facts:
 race:
   date: 2022-07-03
   ascent: 2500
-  status: done
   type: Sky race
   price: 120
   winner: "3:01:00"

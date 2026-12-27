@@ -1,5 +1,5 @@
 ---
-title: A declined ultra
+title: An unlisted ultra
 date: 2024-09-21
 listed: false
 tags:
@@ -9,10 +9,9 @@ race:
   date: 2024-09-21
   distance: 100
   ascent: 4000
-  status: declined
   type: Ultra
-  interest: 3
+  rating: 3
 ---
 
-A dummy race for the tests that I said no to: too close to
+A dummy race for the tests, not on the front page: a short note, linking
 [the big skyrace](https://blog.example.com/trips/2022-07-03-big-skyrace).

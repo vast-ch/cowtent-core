@@ -68,7 +68,8 @@ export interface Facts {
   duration?: string;
   movingTime?: string;
   /** The table to show: labels are text, values HTML */
-  rows: { label: string; html: string }[];
+  // A rating's row has its stars and the link to its posts, for Stars
+  rows: { label: string; html: string; rating?: number; href?: string }[];
 }
 
 export interface Post {

@@ -137,9 +137,10 @@ html:root {
 }
 
 @utility band-section-out {
-  /* Only where there's a title to take its place */
+  /* Only where there's a title to take its place: not one the same as
+     the name, only there for screen readers (app/templates/page.gts) */
   @supports (animation-timeline: scroll()) {
-    :root:has(main article > h1) & {
+    :root:has(main article > h1:not([data-section-name])) & {
       animation: band-section-out linear both;
       animation-timeline: scroll(root);
       animation-range: 4.75rem 7.75rem;

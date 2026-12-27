@@ -6,12 +6,13 @@ import type { NumberFormat } from '../../lib/table-format.mjs';
  * A grouped view of a table of posts drawn as graphs (`as: graph`,
  * lib/data-table.mjs): the table it's written as at build time becomes a
  * bar chart a column with Chart.js, the group's values along the bottom
- * (the years), the column's up the side, its unit in the title. The table
+ * (the years), the column's up the side, its unit in brackets in the title. The table
  * stays in the page, hidden, for screen readers and for the feed; each
  * chart's canvas says its values in its label too.
  *
- * Chart.js is loaded when a page has a graph, not with the app. The bars
- * are the theme's colour-1, the text the page's.
+ * Chart.js is loaded when a page has a graph, not with the app. Each chart's
+ * bars are the next of the theme's colours (colour-1, colour-2...), the
+ * text the page's.
  */
 export async function tableGraph(table: HTMLTableElement) {
   const [
@@ -31,8 +32,10 @@ export async function tableGraph(table: HTMLTableElement) {
   const rows = [...table.tBodies[0]!.rows];
   const groups = rows.map((row) => row.cells[0]!.textContent?.trim() ?? '');
   const style = getComputedStyle(table.parentElement ?? table);
-  const bar =
-    style.getPropertyValue('--color-colour-1-500').trim() || 'currentColor';
+  // A chart a theme colour in turn: colour-1, colour-2... colour-7, again
+  const colour = (index: number) =>
+    style.getPropertyValue(`--color-colour-${(index % 7) + 1}-500`).trim() ||
+    'currentColor';
   const text = style.color;
   // The text's colour, faint: the browser mixes it (a theme's colours are
   // oklch, a canvas doesn't read color-mix() itself)
@@ -48,8 +51,18 @@ export async function tableGraph(table: HTMLTableElement) {
   const container = document.createElement('div');
 
   container.className = 'table-graph not-prose my-6 grid gap-8';
-  table.before(container);
-  table.classList.add('sr-only');
+  // For screen readers, a copy of the table in a div: a table itself
+  // ignores sr-only's width and overflow, and would widen the page. The
+  // table stays where it is, hidden: it's the rendered HTML's, which
+  // Glimmer clears node by node when the page changes
+  const hidden = document.createElement('div');
+  const copy = table.cloneNode(true) as HTMLTableElement;
+
+  copy.removeAttribute('data-graph');
+  hidden.className = 'sr-only';
+  hidden.append(copy);
+  table.before(container, hidden);
+  table.classList.add('hidden');
 
   const charts = heads.slice(1).map((head, index) => {
     const column = index + 1;
@@ -74,7 +87,8 @@ export async function tableGraph(table: HTMLTableElement) {
         : formatNumber(hours ? value / 60 : value, { decimals: 0 }, locale);
     const axisUnit = hours ? 'h' : kind === 'pace' ? undefined : unit;
     const name = head.textContent?.trim() ?? '';
-    const title = axisUnit ? `${name}, ${axisUnit}` : name;
+    // The unit in brackets, as charts have it in Europe: Distance [km]
+    const title = axisUnit ? `${name} [${axisUnit}]` : name;
 
     const figure = document.createElement('figure');
     const caption = document.createElement('figcaption');
@@ -107,7 +121,7 @@ export async function tableGraph(table: HTMLTableElement) {
           {
             label: title,
             data: values,
-            backgroundColor: bar,
+            backgroundColor: colour(index),
             borderRadius: 4,
           },
         ],
@@ -147,6 +161,7 @@ export async function tableGraph(table: HTMLTableElement) {
   return () => {
     for (const chart of charts) chart.destroy();
     container.remove();
-    table.classList.remove('sr-only');
+    hidden.remove();
+    table.classList.remove('hidden');
   };
 }

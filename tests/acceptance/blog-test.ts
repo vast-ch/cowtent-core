@@ -297,7 +297,7 @@ module('Acceptance | blog', function (hooks) {
     assert.dom('h1').hasText('Test Writer');
   });
 
-  test('All adventures in Explore lists every post, without the filter', async function (assert) {
+  test('Adventures in Explore lists every post, without the filter', async function (assert) {
     await visit('/?tags=munro');
     await click('[data-test-explore] [data-test-all-adventures]');
 
@@ -943,7 +943,7 @@ module('Acceptance | blog', function (hooks) {
     assert.dom('.smart-table-toggle').exists({ count: 1 });
   });
 
-  test('a race only planned or declined has its page, but not on the front page', async function (assert) {
+  test('a race unlisted has its page, but not on the front page', async function (assert) {
     await visit('/');
 
     assert.dom('[data-test-post="2027-06-12-a-planned-trail"]').doesNotExist();
@@ -959,33 +959,26 @@ module('Acceptance | blog', function (hooks) {
       .doesNotExist('its race: block is for the tables, not a fact box');
   });
 
-  test('a table of posts with tabs: a tab a year, the newest first', async function (assert) {
+  test('a table of posts with tabs: a tab a year, the oldest first', async function (assert) {
     await visit('/page/races');
 
-    // What I ran: done races, tabs: -year (tables/races.yaml)
-    const table = () => document.querySelectorAll('.smart-table')[2]!;
-    const tabs = () =>
-      [...table().querySelectorAll('.smart-table-tab')].map((tab) =>
-        tab.textContent.trim(),
-      );
-
-    assert.deepEqual(tabs(), ['2022', 'All'], 'a tab a year, then every row');
-    assert.dom('th', table()).doesNotIncludeText('Year');
-
+    // Every race, tabs: year (tables/races.yaml)
     const all = document.querySelectorAll('.smart-table')[0]!;
 
     assert.deepEqual(
       [...all.querySelectorAll('.smart-table-tab')].map((tab) =>
         tab.textContent.trim(),
       ),
-      ['2027', '2024', '2022', 'All'],
+      ['2022', '2024', '2027', 'All'],
+      'a tab a year, then every row',
     );
+    assert.dom('th', all).doesNotIncludeText('Year');
   });
 
   test('a table of posts sorts, filters and totals the rows shown', async function (assert) {
     await visit('/page/races');
 
-    assert.dom('.smart-table').exists({ count: 4 }, 'a table a block');
+    assert.dom('.smart-table').exists({ count: 2 }, 'a table a block');
 
     // Every race: the all view, opening on its All tab (tab: all)
     const table = () => document.querySelectorAll('.smart-table')[0]!;
@@ -997,13 +990,13 @@ module('Acceptance | blog', function (hooks) {
       [...table().querySelectorAll('th')].find(
         (th) => th.textContent.trim() === name,
       )!;
-    // Distance is the 7th column of the "all" view (tables/races.yaml)
+    // Distance is the 6th column of the "all" view (tables/races.yaml)
     const distance = () =>
-      table().querySelector('tfoot [data-key="c6"]')!.textContent.trim();
+      table().querySelector('tfoot [data-key="c5"]')!.textContent.trim();
 
     assert.deepEqual(
       names(),
-      ['A big skyrace', 'A declined ultra', 'A planned trail'],
+      ['A big skyrace', 'An unlisted ultra', 'A planned trail'],
       'the oldest first, as the view sorts them',
     );
     assert
@@ -1015,13 +1008,13 @@ module('Acceptance | blog', function (hooks) {
 
     assert.strictEqual(align('thead [data-key="c0"]'), 'left', 'text, left');
     assert.strictEqual(
-      align('thead [data-key="c6"]'),
+      align('thead [data-key="c5"]'),
       'right',
       'numbers, right',
     );
-    assert.strictEqual(align('tbody [data-column="c6"]'), 'right');
+    assert.strictEqual(align('tbody [data-column="c5"]'), 'right');
     assert.strictEqual(
-      align('tfoot [data-key="c6"]'),
+      align('tfoot [data-key="c5"]'),
       'right',
       'their total too',
     );
@@ -1030,7 +1023,7 @@ module('Acceptance | blog', function (hooks) {
     const scale = (row: number) =>
       table()
         .querySelector(
-          `tbody tr:nth-child(${row}) td[data-column="c6"] .smart-table-scale`,
+          `tbody tr:nth-child(${row}) td[data-column="c5"] .smart-table-scale`,
         )!
         .getAttribute('style');
 
@@ -1050,25 +1043,25 @@ module('Acceptance | blog', function (hooks) {
     await click(header('Distance').querySelector('button')!);
     assert.deepEqual(
       names(),
-      ['A declined ultra', 'A planned trail', 'A big skyrace'],
+      ['An unlisted ultra', 'A planned trail', 'A big skyrace'],
       'by distance, the longest first, the one without last',
     );
 
     await click(table().querySelector('.smart-table-toggle')!);
 
-    const status = [
+    const type = [
       ...table().querySelectorAll(
-        '.smart-table-filter[data-column="2"] .smart-table-choice',
+        '.smart-table-filter[data-column="3"] .smart-table-choice',
       ),
     ];
 
     assert.deepEqual(
-      status.map((choice) => choice.textContent.trim()),
-      ['Declined', 'Done', 'Signed up'],
+      type.map((choice) => choice.textContent.trim()),
+      ['Sky race', 'Trail', 'Ultra'],
     );
 
-    await click(status[0]!);
-    assert.deepEqual(names(), ['A declined ultra']);
+    await click(type[2]!);
+    assert.deepEqual(names(), ['An unlisted ultra']);
     assert.strictEqual(distance(), '100.0 km', 'the total of the rows shown');
 
     const tab = (name: string) =>
@@ -1086,6 +1079,24 @@ module('Acceptance | blog', function (hooks) {
     await click(table().querySelector('.smart-table-clear')!);
     assert.deepEqual(names(), ['A planned trail'], 'only its year');
     assert.strictEqual(distance(), '42.0 km', 'the total of its year');
+  });
+
+  test('a page titled as the band names it has its title only for screen readers', async function (assert) {
+    await visit('/page/about');
+    assert
+      .dom('article > h1')
+      .doesNotHaveAttribute('data-section-name', 'Test Writer, under About me');
+
+    await visit('/page/races');
+    assert
+      .dom('article > h1')
+      .hasAttribute('data-section-name')
+      .hasText('Races');
+    assert.strictEqual(
+      (find('article > h1') as HTMLElement).offsetWidth,
+      1,
+      'out of sight, the band says it',
+    );
   });
 
   test('a page as wide as its width:, the theme making room', async function (assert) {
@@ -1108,7 +1119,7 @@ module('Acceptance | blog', function (hooks) {
   test('a table of posts grouped by year has a row a year', async function (assert) {
     await visit('/page/races');
 
-    const years = document.querySelectorAll('.smart-table')[3]!;
+    const years = document.querySelectorAll('.smart-table')[1]!;
 
     assert.deepEqual(
       [...years.querySelectorAll('tbody tr')].map((row) =>
@@ -1117,6 +1128,7 @@ module('Acceptance | blog', function (hooks) {
       [
         ['2022', '1', '', '2500 m'],
         ['2024', '1', '100.0 km', '4000 m'],
+        ['2027', '1', '42.0 km', '1700 m'],
       ],
     );
   });
@@ -1131,8 +1143,8 @@ module('Acceptance | blog', function (hooks) {
       [...graph.querySelectorAll('figcaption')].map((caption) =>
         caption.textContent.trim(),
       ),
-      ['Races', 'Distance, km', 'Ascent, m'],
-      'a chart a column, its unit in its title',
+      ['Races', 'Distance [km]', 'Ascent [m]'],
+      'a chart a column, its unit in brackets in its title',
     );
     assert.strictEqual(graph.querySelectorAll('canvas').length, 3);
     assert
@@ -1140,12 +1152,22 @@ module('Acceptance | blog', function (hooks) {
       .hasAttribute('role', 'img')
       .hasAttribute(
         'aria-label',
-        'Distance, km: 2024 100.0 km',
+        'Distance [km]: 2024 100.0 km, 2027 42.0 km',
         'a year without a distance is left out',
       );
     assert
+      .dom('.sr-only > table')
+      .exists(
+        'a copy of the table, for screen readers, in a div that hides it',
+      );
+    assert
       .dom('table[data-graph]')
-      .hasClass('sr-only', 'the table stays, for screen readers');
+      .hasClass('hidden', 'the table itself stays');
+
+    // Away from it: the graph cleared, the page's HTML as Glimmer left it
+    await click('[data-test-explore] a[href="/page/about"]');
+    assert.strictEqual(currentURL(), '/page/about');
+    assert.dom('table[data-graph]').doesNotExist();
   });
 
   test('show the source: the Markdown next to the post, scrolled together', async function (assert) {

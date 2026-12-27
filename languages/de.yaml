@@ -24,7 +24,7 @@ layout:
 sidebar:
   explore: Entdecken
   theme: Aussehen
-  all-posts: Alle Abenteuer
+  all-posts: Abenteuer
   rss-feed: RSS-Feed
   tags: Tags
   filters: Filter
@@ -133,7 +133,6 @@ post:
     count: "{shown} von {all}"
     # The tab of a table of posts with every row
     all: Alle
-    rows: Anzahl
     # The footer of a table of posts, under the totals
     total: Total
 
@@ -171,40 +170,24 @@ themes:
 tables:
   races:
     label: Läufe
-    count: Läufe
     columns:
       title: Lauf
       date: Datum
       year: Jahr
-      status: Status
+      races: Läufe
       type: Art
-      interest: Lust
+      rating: Bewertung
       location: Wo
       distance: Distanz
       ascent: Aufstieg
       gradient: Steigung
-      effort: Leistungs-km
       price: Preis
       time: Zeit
       pace: Pace
-      vertical: Vertikal
       winner: Sieger
-      behind: Rückstand
       position: Rang
       starters: Gestartet
       percentile: Top
-      category: Kategorie
       category-position: Kat.-Rang
       category-starters: Kat. gestartet
-      category-percentile: Kat. Top
       finishers: Im Ziel
-      finished: Angekommen
-    values:
-      status:
-        planned: Geplant
-        signed-up: Angemeldet
-        done: Gelaufen
-        dnf: DNF
-        dns: DNS
-        cancelled: Abgesagt vom Veranstalter
-        declined: Nicht angemeldet
