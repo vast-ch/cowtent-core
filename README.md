@@ -35,8 +35,8 @@ in each theme.
 ## A blog's folder
 
 ```
-site.yaml               title, owner, menu, language, theme, colours
-                        (lib/site.mjs)
+site.yaml               title, owner, menu, home, language, theme,
+                        colours (lib/site.mjs)
 languages/<code>.yaml   tag names, and any of the core's words reworded
 cover.jpg               the sidebar photo
 favicon.svg             optional, the icon of the site and the app
@@ -44,7 +44,8 @@ posts/<slug>/index.md   a post at /<slug>, its photos next to it
 posts/<slug>/cover.jpg  its cover: "cover - The ridge at dawn.jpg", the rest the alt text
 posts/<slug>/gallery/   its gallery: "01 - The view.jpg", the name the caption
 posts/<slug>/route.gpx  its route on the map above the gallery, with its points and photos
-pages/<slug>/index.md   a page at /page/<slug>
+pages/<slug>/index.md   a page at /page/<slug>; the site's address opens
+                        home: (pages/adventures, every post as a list)
 tables/<name>.yaml      optional, a table of posts of its own (see below)
 public/                 optional, copied as is
 ```
@@ -102,7 +103,9 @@ view: all
 
 - A template (`tables/<name>.yaml`) names the block of its posts
   (`from: race`), its columns and its views. A post with that block is a
-  row, and every key in the block must be a column.
+  row, and every key in the block must be a column. Without `from:`,
+  every post on the front page is a row, its columns read from its front
+  matter: core's `adventures` (`title`, `date`, `tags`, `facts.distance`...).
 - `columns:` is a map, each column under its id, in the order of the
   table. A column is read by its id from the block (`distance` is
   `race.distance`), else from the post's own front matter (`title`), or
@@ -122,8 +125,8 @@ view: all
   `total:` (sum, avg, min, max, count) for the footer, `filter: true` to
   filter by its values however many (a number: by up to five ranges of
   it, `< 20 km` … `> 50 km`, worked out at build time from the table's
-  values the same way as the sidebar's filters, `lib/limits.mjs`, and
-  written on its header and cells), and `scale:`.
+  values, `lib/limits.mjs`, and written on its header and cells), and
+  `scale:`. A `type: tags` column is a post's tags, filtered by each.
 - A text column takes any value its posts have; a typo is one more value
   in the filter. Its values can be worded in the language files (below).
 - The block is the table's; a post's `facts:` are its article's, and the
@@ -145,6 +148,12 @@ view: all
   graph), each chart in the next of the theme's colours (colour-1,
   colour-2...).
   The races template's `years` view is one: races, distance and ascent.
+- `as: list` draws the rows as the theme lists posts (its `post-list.gts`),
+  with the view's tabs and filter over them: the adventures template's
+  `all` view, newest first, filtered by tags, rating and ranges of
+  distance, altitude gain, gradient and time. The build writes the table
+  hidden, with each row's post (`data-post`); the browser draws the list
+  from it.
 - `tabs:` puts a tab per value of a column above the table, like the
   sheets of a spreadsheet (`tabs: year`, the oldest first; `-year` the newest). The column
   leaves the table, and the filter and the totals are the tab's.

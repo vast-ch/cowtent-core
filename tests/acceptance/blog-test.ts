@@ -1,4 +1,4 @@
-import { module, test } from 'qunit';
+import { module, skip, test } from 'qunit';
 import {
   click,
   currentURL,
@@ -52,7 +52,9 @@ module('Acceptance | blog', function (hooks) {
     assert.dom('[data-test-owner]').hasAttribute('href', '/page/about');
   });
 
-  test('the sidebar has a tag cloud sized by use', async function (assert) {
+  // The sidebar's filters, off while the filters move into the pages
+  // (as: list): skipped with them
+  skip('the sidebar has a tag cloud sized by use', async function (assert) {
     await visit('/');
 
     const size = (id: string) =>
@@ -82,7 +84,9 @@ module('Acceptance | blog', function (hooks) {
     assert.true(size('munro') > size('shoes'), 'more posts, bigger tag');
   });
 
-  test('a tag without a name shows its id in words', async function (assert) {
+  // The sidebar's filters, off while the filters move into the pages
+  // (as: list): skipped with them
+  skip('a tag without a name shows its id in words', async function (assert) {
     await visit('/');
 
     assert
@@ -103,7 +107,9 @@ module('Acceptance | blog', function (hooks) {
     assert.dom('figure.code-file pre code').hasText('spikes: true');
   });
 
-  test('the rating in the facts is a filter, best first', async function (assert) {
+  // The sidebar's filters, off while the filters move into the pages
+  // (as: list): skipped with them
+  skip('the rating in the facts is a filter, best first', async function (assert) {
     await visit('/');
 
     assert
@@ -150,7 +156,9 @@ module('Acceptance | blog', function (hooks) {
     );
   });
 
-  test('the sidebar tags filter the posts, all of them at once', async function (assert) {
+  // The sidebar's filters, off while the filters move into the pages
+  // (as: list): skipped with them
+  skip('the sidebar tags filter the posts, all of them at once', async function (assert) {
     await visit('/');
     await click('[data-test-cloud-tag="munro"]');
 
@@ -186,35 +194,45 @@ module('Acceptance | blog', function (hooks) {
     assert.dom('[data-test-filter]').doesNotExist();
   });
 
-  test('a post on the front page has its tags, then its filters', async function (assert) {
+  test('the address opens the adventures, a list a tag filters', async function (assert) {
+    await visit('/');
+    assert.strictEqual(currentURL(), '/page/adventures', 'home: in site.yaml');
+
+    await waitFor('[data-test-post]');
+    assert.dom('[data-test-post]').exists({ count: 4 });
+    assert.dom('table').isNotVisible('drawn as a list, not a table');
+
+    await click('.smart-table-toggle');
+
+    const tags = '.smart-table-filter[aria-label="Tags"]';
+
+    assert.dom(tags).exists('a filter for each column of the view');
+    await click(
+      [...document.querySelectorAll(`${tags} .smart-table-choice`)].find(
+        (choice) => choice.textContent.trim() === 'Munro',
+      )!,
+    );
+    assert.dom('[data-test-post]').exists({ count: 3 });
+  });
+
+  test('a post on the front page has its tags, not links', async function (assert) {
     await visit('/');
 
     const card = '[data-test-post="2022-07-03-big-skyrace"]';
-    const chips = [
-      ...document.querySelectorAll(`${card} [data-test-post-tag]`),
-    ];
 
+    await waitFor(card);
     assert.deepEqual(
-      chips.map((chip) => chip.getAttribute('data-test-post-tag')),
-      [
-        'race',
-        'running',
-        'trail-running',
-        'country/norway',
-        'rating/5-stars',
-        'ascent/over-2000m',
-      ],
+      [...document.querySelectorAll(`${card} [data-test-post-tag]`)].map(
+        (chip) => chip.getAttribute('data-test-post-tag'),
+      ),
+      ['race', 'running', 'trail-running', 'country/norway'],
     );
-    assert
-      .dom(`${card} [data-test-post-tag="ascent/over-2000m"]`)
-      .hasText('> 2000 m');
-
-    await click(`${card} [data-test-post-tag="ascent/over-2000m"]`);
-
-    assert.strictEqual(currentURL(), '/?tags=ascent%2Fover-2000m');
+    assert.dom(`${card} [data-test-post-tag] a`).doesNotExist();
   });
 
-  test('the facts filter the posts too, in intervals', async function (assert) {
+  // The sidebar's filters, off while the filters move into the pages
+  // (as: list): skipped with them
+  skip('the facts filter the posts too, in intervals', async function (assert) {
     // The dummy posts have 1100 m, 1750 m and 2500 m of ascent
     await visit('/');
 
@@ -252,20 +270,11 @@ module('Acceptance | blog', function (hooks) {
     await click('[data-test-menu-button]');
 
     assert.dom('[data-test-mobile-nav]').exists();
-    assert.dom('[data-test-show-posts]').hasText('Show 4 adventures');
 
-    await click('[data-test-mobile-nav] [data-test-cloud-tag="munro"]');
+    await click('[data-test-mobile-nav] a[href="/page/about"]');
 
-    assert.strictEqual(currentURL(), '/?tags=munro');
-    assert
-      .dom('[data-test-mobile-nav]')
-      .exists('picking a tag keeps the drawer open');
-    assert.dom('[data-test-show-posts]').hasText('Show 3 adventures');
-
-    await click('[data-test-show-posts]');
-
-    assert.dom('[data-test-mobile-nav]').doesNotExist();
-    assert.dom('[data-test-post]').exists({ count: 3 });
+    assert.strictEqual(currentURL(), '/page/about');
+    assert.dom('[data-test-mobile-nav]').doesNotExist('a link closes it');
   });
 
   test('a tap opens the mobile menu and leaves it open', async function (assert) {
@@ -282,7 +291,9 @@ module('Acceptance | blog', function (hooks) {
     assert.dom('[data-test-mobile-nav]').exists();
   });
 
-  test('a filter nothing matches says so', async function (assert) {
+  // The sidebar's filters, off while the filters move into the pages
+  // (as: list): skipped with them
+  skip('a filter nothing matches says so', async function (assert) {
     await visit('/?tags=munro,rating/5-stars');
 
     assert.dom('[data-test-post]').doesNotExist();
@@ -297,7 +308,9 @@ module('Acceptance | blog', function (hooks) {
     assert.dom('h1').hasText('Test Writer');
   });
 
-  test('Adventures in Explore lists every post, without the filter', async function (assert) {
+  // The sidebar's filters, off while the filters move into the pages
+  // (as: list): skipped with them
+  skip('Adventures in Explore lists every post, without the filter', async function (assert) {
     await visit('/?tags=munro');
     await click('[data-test-explore] [data-test-all-adventures]');
 
@@ -946,10 +959,8 @@ module('Acceptance | blog', function (hooks) {
   test('a race unlisted has its page, but not on the front page', async function (assert) {
     await visit('/');
 
+    await waitFor('[data-test-post]');
     assert.dom('[data-test-post="2027-06-12-a-planned-trail"]').doesNotExist();
-    assert
-      .dom('[data-test-cloud-tag="race"]')
-      .hasAttribute('title', '1 post', 'its tags are not counted');
 
     await visit('/2027-06-12-a-planned-trail');
 

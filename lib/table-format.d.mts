@@ -20,3 +20,4 @@ export const TOTALS: string[];
 export const SCALE_COLOURS: string[];
 
 export function scaleColour(where: number, colours?: string[]): string;
+export const SEPARATOR: string;

@@ -9,7 +9,8 @@ import cover from 'virtual:blog-cover';
 import { Explore } from '../../components/explore.gts';
 import { Footer } from '../../components/footer.gts';
 import { MobileNav } from '../../components/mobile-nav.gts';
-import { TagFilter } from '../../components/tag-filter.gts';
+// The sidebar's filters, off while the filters move into the pages (as: list)
+// import { TagFilter } from '../../components/tag-filter.gts';
 import { ThemeSwitcher } from '../../components/theme-switcher.gts';
 
 import type { TOC } from '@ember/component/template-only';
@@ -128,7 +129,7 @@ export const Layout: TOC<{
         <div
           class="sticky top-26 divide-y divide-stone-200 *:m-0 *:py-6 *:first:pt-0 [&_h2]:font-sans [&_h2]:text-xs [&_h2]:font-semibold [&_h2]:tracking-widest [&_h2]:text-stone-500 [&_h2]:uppercase"
         >
-          <TagFilter />
+          {{! <TagFilter /> }}
           {{#if site.themeSwitcher}}
             <ThemeSwitcher />
           {{/if}}

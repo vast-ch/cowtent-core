@@ -1,0 +1,53 @@
+# Every post on the front page (no from:), read from its front matter:
+# its title, date and tags, and the numbers in its facts:. A page with a
+# `table` block of it, `view: all`, lists them as the theme does, with a
+# Filter by tag, rating and ranges of distance, altitude gain, gradient
+# and time (README, "Tables of posts").
+#
+# A blog can have its own tables/adventures.yaml instead of this one.
+
+label: Adventures
+
+columns:
+  title:
+    type: title
+
+  date:
+    type: date
+
+  tags:
+    type: tags
+    filter: true
+
+  rating:
+    key: facts.rating
+    type: stars
+    filter: true
+
+  distance:
+    key: facts.distance
+    unit: km
+    decimals: 1
+    filter: true
+
+  ascent:
+    key: facts.ascent
+    unit: m
+    filter: true
+
+  gradient:
+    compute: ascent / (distance * 10)
+    unit: "%"
+    decimals: 1
+    filter: true
+
+  time:
+    key: [facts.duration, facts.movingTime]
+    type: duration
+    filter: true
+
+views:
+  # Newest first, as the theme lists them
+  all:
+    as: list
+    sort: -date

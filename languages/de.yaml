@@ -24,7 +24,6 @@ layout:
 sidebar:
   explore: Entdecken
   theme: Aussehen
-  all-posts: Abenteuer
   rss-feed: RSS-Feed
   tags: Tags
   filters: Filter
@@ -52,12 +51,6 @@ filters:
   gradient-over: "> {value} %"
 
 # Die Startseite, mit dem Filter der Tags aus der Seitenleiste
-front-page:
-  filter: Filter
-  only: Nur
-  remove-filter: Diesen Filter entfernen
-  show-all: Alle zeigen
-  no-posts: Kein Abenteuer hat bisher all das.
 
 # Ein Beitrag
 post:
@@ -168,6 +161,17 @@ themes:
 # Spalte, die Werte einer Auswahl. Die eigene languages/<language>.yaml
 # eines Blogs kann sie umformulieren, und hat die seiner eigenen Tabellen.
 tables:
+  adventures:
+    label: Abenteuer
+    columns:
+      title: Abenteuer
+      date: Datum
+      tags: Tags
+      rating: Bewertung
+      distance: Distanz
+      ascent: Höhenmeter
+      gradient: Steigung
+      time: Zeit
   races:
     label: Läufe
     columns:

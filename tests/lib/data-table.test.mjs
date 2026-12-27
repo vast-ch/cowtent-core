@@ -14,7 +14,7 @@ import {
 } from '../../lib/data-table.mjs';
 import { readLanguage } from '../../lib/language.mjs';
 import { renderPage } from '../../lib/markdown.mjs';
-import { formatNumber, totalOf } from '../../lib/table-format.mjs';
+import { formatNumber, SEPARATOR, totalOf } from '../../lib/table-format.mjs';
 
 const language = readLanguage('/nowhere', 'en');
 const templates = readTemplates('/nowhere');
@@ -328,14 +328,14 @@ test("as: graph is the charts' data, no table", () => {
   );
   assert.throws(
     () => readSpec('template: races\nview: years\nas: chart', templates, fail),
-    /as: is table \(the default\) or graph, got "chart"/,
+    /as: is table \(the default\), graph or list, got "chart"/,
   );
 });
 
 test('a mistake in a table block says what it is', () => {
   assert.throws(
     () => readSpec('view: done', templates, fail),
-    /needs a template:, one of races/,
+    /needs a template:, one of adventures, races/,
   );
   assert.throws(
     () => readSpec('template: races\nview: soon', templates, fail),
@@ -664,5 +664,53 @@ test('a column without key: is its name in the block, else in the front matter',
   assert.throws(
     () => valuesOf(huts, { title: 'X', hut: { bed: 3 } }, 'x.md'),
     /hut.bed is not a column of the huts table, only title, beds/,
+  );
+});
+
+test('a template without from: lists every post on the front page', () => {
+  const html = renderTable(
+    readSpec('template: adventures\nview: all', templates, fail),
+    {
+      posts: [
+        {
+          id: 'walk',
+          title: 'A walk',
+          date: '2025-05-01T10:00:00.000Z',
+          tags: ['hiking', 'switzerland'],
+          facts: { distance: 12, ascent: 600, duration: '4:00' },
+        },
+        {
+          id: 'gear',
+          title: 'New shoes',
+          date: '2025-06-01T10:00:00.000Z',
+          tags: ['gear'],
+        },
+        { id: 'race', title: 'A race', date: '2025-07-01', listed: false },
+      ],
+      language,
+      link: String,
+    },
+  );
+
+  assert.match(
+    html,
+    /^<table data-sort="" data-filter="" data-list="" hidden=""/,
+    'drawn as the theme lists posts, not as a table',
+  );
+  assert.deepEqual(
+    [...html.matchAll(/data-post="([^"]*)"/g)].map((match) => match[1]),
+    ['gear', 'walk'],
+    'newest first; one not on the front page left out',
+  );
+  assert.match(
+    html,
+    /<th[^>]*data-multiple=""[^>]*>Tags<\/th>/,
+    'tags: several values a cell',
+  );
+  assert.ok(
+    html.includes(
+      `<td data-value="Hiking${SEPARATOR}Switzerland">Hiking, Switzerland</td>`,
+    ),
+    'filtered by each tag',
   );
 });

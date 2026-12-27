@@ -10,6 +10,8 @@ declare module 'virtual:blog-site' {
     email: string;
     colour: string;
     about?: string;
+    /** The page the site's address opens: / goes to /page/<home> */
+    home: string;
     navigation: { label: string; route: string; id?: string }[];
     language: string;
     theme: string;

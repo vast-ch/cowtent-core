@@ -1,18 +1,13 @@
 import type { Handler, NextFn } from '@warp-drive/core/request';
 import type { RequestContext } from '@warp-drive/core/types/request';
 
-import { tagsOf } from './fact-tags.ts';
 import { schemas } from './schemas.ts';
-
-import type { PostMeta } from './fact-tags.ts';
 
 /**
  * Answers the store's requests from the Markdown under content/,
  * which the build turns into modules (see lib/vite-plugin-blog.mjs).
  *
  *   GET /posts                 all posts, newest first
- *   GET /posts?tag=munro       posts with a tag
- *   GET /posts?tag=a&tag=b     posts with all of the tags
  *   GET /posts/<id>            one post, with its HTML
  *   GET /pages/<id>            one page, with its HTML
  *
@@ -118,22 +113,16 @@ async function findOne(collection: Collection, id: string) {
   };
 }
 
-function findPosts(filters: URLSearchParams) {
-  const tags = filters.getAll('tag');
-
-  const posts = POSTS.filter((post) =>
-    tags.every((tag) => tagsOf(post as PostMeta).includes(tag)),
-  );
-
+function findPosts() {
   return {
-    data: posts.map((post) => resource('posts', post)),
+    data: POSTS.map((post) => resource('posts', post)),
   };
 }
 
 export const ContentHandler: Handler = {
   request<T>(context: RequestContext, next: NextFn<T>) {
     const { url } = context.request;
-    const { pathname, searchParams } = new URL(url ?? '', 'content:/');
+    const { pathname } = new URL(url ?? '', 'content:/');
     const [collection, id] = pathname.split('/').filter(Boolean) as [
       string,
       string?,
@@ -142,8 +131,7 @@ export const ContentHandler: Handler = {
     if (!(collection in META)) return next(context.request);
 
     if (id) return findOne(collection as Collection, id) as Promise<T>;
-    if (collection === 'posts')
-      return Promise.resolve(findPosts(searchParams) as T);
+    if (collection === 'posts') return Promise.resolve(findPosts() as T);
 
     return next(context.request);
   },

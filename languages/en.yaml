@@ -22,7 +22,6 @@ layout:
 sidebar:
   explore: Explore
   theme: Theme
-  all-posts: Adventures
   rss-feed: RSS feed
   tags: Tags
   filters: Filters
@@ -50,12 +49,6 @@ filters:
   gradient-over: "> {value} %"
 
 # The front page, with the filter of the tags picked in the sidebar
-front-page:
-  filter: Filter
-  only: Only
-  remove-filter: Remove this filter
-  show-all: Show all
-  no-posts: No adventure has all of these yet.
 
 # A post
 post:
@@ -166,6 +159,17 @@ themes:
 # blog's own languages/<language>.yaml can reword them, and has its own
 # tables' words.
 tables:
+  adventures:
+    label: Adventures
+    columns:
+      title: Adventure
+      date: Date
+      tags: Tags
+      rating: Rating
+      distance: Distance
+      ascent: Altitude gain
+      gradient: Gradient
+      time: Time
   races:
     label: Races
     columns:

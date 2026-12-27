@@ -5,6 +5,8 @@ url: https://blog.example.com/trips
 email: writer@example.com
 about: about
 menu:
+  - label: Adventures
+    page: adventures
   - label: About me
     page: about
 language: en

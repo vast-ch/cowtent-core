@@ -45,6 +45,7 @@ interface Mounted {
   data: TableData;
   sort: boolean;
   filter: boolean;
+  list: boolean;
 }
 
 /**
@@ -81,6 +82,7 @@ function readTable(table: HTMLTableElement): TableData | undefined {
       : undefined,
     rows: rows.map((row) => ({
       tab: row.dataset.tab,
+      post: row.dataset.post,
       html: [...row.cells].map((cell) => cell.innerHTML),
       text: [...row.cells].map((cell) => cell.textContent ?? ''),
       scales: isOfPosts
@@ -101,7 +103,8 @@ function readTable(table: HTMLTableElement): TableData | undefined {
 }
 
 function columnOf(cell: HTMLTableCellElement): ColumnData {
-  const { kind, filter, total, format, unit, decimals, ranges } = cell.dataset;
+  const { kind, filter, total, format, unit, decimals, ranges, multiple } =
+    cell.dataset;
 
   return {
     kind: kind as ColumnData['kind'],
@@ -111,6 +114,7 @@ function columnOf(cell: HTMLTableCellElement): ColumnData {
     unit,
     decimals: decimals === undefined ? undefined : Number(decimals),
     ranges: ranges === undefined ? undefined : (JSON.parse(ranges) as string[]),
+    multiple: multiple !== undefined,
   };
 }
 
@@ -151,6 +155,7 @@ export class Prose extends Component<{
             into,
             data,
             sort: table.hasAttribute('data-sort'),
+            list: table.hasAttribute('data-list'),
             filter: table.hasAttribute('data-filter'),
           },
         ];
@@ -182,6 +187,7 @@ export class Prose extends Component<{
         <SmartTable
           @data={{table.data}}
           @sort={{table.sort}}
+          @list={{table.list}}
           @filter={{table.filter}}
           @words={{hash
             filter=(t "post.table.filter")

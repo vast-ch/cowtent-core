@@ -11,7 +11,8 @@ import { Explore } from '../../components/explore.gts';
 import { Footer } from '../../components/footer.gts';
 import { MobileNav } from '../../components/mobile-nav.gts';
 import { Owner } from '../../components/owner.gts';
-import { TagFilter } from '../../components/tag-filter.gts';
+// The sidebar's filters, off while the filters move into the pages (as: list)
+// import { TagFilter } from '../../components/tag-filter.gts';
 import { ThemeSwitcher } from '../../components/theme-switcher.gts';
 import { STICKERS } from './sticker.ts';
 
@@ -101,7 +102,7 @@ export const Layout: TOC<{
       <aside class="hidden lg:block">
         <div class="sticky top-8 flex flex-col gap-7 *:m-0 {{STICKERS}}">
           <Explore />
-          <TagFilter />
+          {{! <TagFilter /> }}
           {{#if site.themeSwitcher}}
             <ThemeSwitcher />
           {{/if}}

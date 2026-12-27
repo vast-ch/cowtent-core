@@ -42,14 +42,15 @@ const posts = readAll(root, 'posts');
 // listed: false has its page, but isn't on the front page or in the feed
 const listed = posts.filter((post) => isListed(post, post.path));
 
-test('the index lists every post but the unlisted ones', () => {
+test('the address opens home:, a list of every post but the unlisted ones', () => {
   const html = page('/');
 
-  assert.equal(titleOf(html), escape(site.title));
+  assert.match(titleOf(html), /^Adventures - /, 'pages/adventures');
 
+  // The table the list is drawn from (as: list, lib/data-table.mjs)
   for (const post of posts) {
     assert.equal(
-      new RegExp(`data-test-post="${post.id}"`).test(html),
+      new RegExp(`data-post="${post.id}"`).test(html),
       listed.includes(post),
       post.id,
     );

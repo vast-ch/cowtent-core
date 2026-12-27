@@ -92,10 +92,18 @@
   change while a reader filters, so the page only reads them. Only the
   columns a view shows filter. The races template's distance, ascent,
   gradient and time have it.
-- **The sidebar's filters are worked out at build time.** The limits of
-  altitude gain, distance, time and gradient come with the build
-  (`virtual:blog-limits`), not from every post's facts in the reader's
-  browser.
+- **The adventures are a page with a filter.** The list of every post
+  is a table of posts drawn as the theme lists them, `as: list`, from
+  core's new `adventures` template: a template without `from:` has every
+  post on the front page, and a `type: tags` column filters by each tag.
+  Its Filter picks tags, a rating and ranges of distance, altitude gain,
+  gradient and time. A blog shows it with a `table` block in
+  `pages/adventures/index.md`, and the site's address opens it: `home:`
+  in `site.yaml`, `adventures` by default.
+- **Tags aren't links any more**, and the sidebar's filters are off
+  while they move into the pages: the tag cloud, the facts' ranges and
+  `/?tags=` with them. Explore has no built-in Adventures link; a blog
+  lists its adventures page in `menu:` like any other.
 
 ### Fixes
 

@@ -10,7 +10,8 @@ import { Explore } from '../../components/explore.gts';
 import { MobileNav } from '../../components/mobile-nav.gts';
 import { Owner } from '../../components/owner.gts';
 import { SectionName } from '../../components/section-name.gts';
-import { TagFilter } from '../../components/tag-filter.gts';
+// The sidebar's filters, off while the filters move into the pages (as: list)
+// import { TagFilter } from '../../components/tag-filter.gts';
 import { ThemeSwitcher } from '../../components/theme-switcher.gts';
 
 import type { TOC } from '@ember/component/template-only';
@@ -99,7 +100,7 @@ export const Layout: TOC<{
             {{/if}}
           </div>
           <Explore />
-          <TagFilter />
+          {{! <TagFilter /> }}
           {{#if site.themeSwitcher}}
             <ThemeSwitcher />
           {{/if}}

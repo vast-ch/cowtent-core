@@ -1,3 +1,5 @@
+import { SEPARATOR } from '../../lib/table-format.mjs';
+
 /**
  * The logic of a table in a post's Markdown marked `sort` or `filter`
  * (lib/table.mjs), on Frontile's Table (app/components/smart-table.gts):
@@ -221,16 +223,20 @@ export function filterOf(
   wanted?: 'choices' | 'none',
   keys?: (string | undefined)[],
 ): Filter {
-  const values = [
-    ...new Set(cells.map(normalise).filter((value) => value !== '')),
-  ];
+  // A cell with several values (tags) offers each
+  const parts = cells.map((cell) => cell.split(SEPARATOR).map(normalise));
+  const values = [...new Set(parts.flat().filter((value) => value !== ''))];
   // What a value sorts by: its cell's value, else its text
   const keyOfValue = new Map<string, string>();
 
-  cells.forEach((cell, index) => {
-    const value = normalise(cell);
-
-    if (!keyOfValue.has(value)) keyOfValue.set(value, keys?.[index] ?? value);
+  parts.forEach((cell, index) => {
+    for (const value of cell) {
+      if (!keyOfValue.has(value))
+        keyOfValue.set(
+          value,
+          cell.length > 1 ? value : (keys?.[index] ?? value),
+        );
+    }
   });
 
   // A table of posts says which of its columns filter (lib/data-table.mjs)
@@ -259,7 +265,14 @@ export type Picked = Set<string>;
  */
 export function matches(row: string[], picked: Map<number, Picked>): boolean {
   for (const [column, values] of picked) {
-    if (values.size && !values.has(normalise(row[column] ?? ''))) return false;
+    // Any of a cell's values (tags) picked
+    if (
+      values.size &&
+      !(row[column] ?? '')
+        .split(SEPARATOR)
+        .some((value) => values.has(normalise(value)))
+    )
+      return false;
   }
 
   return true;

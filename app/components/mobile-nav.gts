@@ -12,10 +12,11 @@ import { t } from 'ember-intl';
 
 import site from 'virtual:blog-site';
 import cover from 'virtual:blog-cover';
-import { matchingCount } from '../content/tag-cloud.ts';
-import { currentTags } from '../content/tag-filter.ts';
+// The sidebar's filters, off while the filters move into the pages (as: list)
+// import { matchingCount } from '../content/tag-cloud.ts';
+// import { currentTags } from '../content/tag-filter.ts';
 import { Explore } from './explore.gts';
-import { TagFilter } from './tag-filter.gts';
+// import { TagFilter } from './tag-filter.gts';
 import { ThemeSwitcher } from './theme-switcher.gts';
 
 import type RouterService from '@ember/routing/router-service';
@@ -39,22 +40,23 @@ export class MobileNav extends Component<{ Element: HTMLDivElement }> {
     this.isOpen = false;
   };
 
-  // From a post, the front page with what the tags picked
-  showPosts = () => {
-    this.close();
-
-    if (this.router.currentRouteName !== 'index') {
-      void this.router.transitionTo('index');
-    }
-  };
-
-  get selected() {
-    return currentTags(this.router);
-  }
-
-  get matching() {
-    return matchingCount(this.selected);
-  }
+  // The sidebar's filters, off while the filters move into the pages (as: list)
+  // // From a post, the front page with what the tags picked
+  // showPosts = () => {
+  //   this.close();
+  //
+  //   if (this.router.currentRouteName !== 'index') {
+  //     void this.router.transitionTo('index');
+  //   }
+  // };
+  //
+  // get selected() {
+  //   return currentTags(this.router);
+  // }
+  //
+  // get matching() {
+  //   return matchingCount(this.selected);
+  // }
 
   <template>
     <div
@@ -84,7 +86,7 @@ export class MobileNav extends Component<{ Element: HTMLDivElement }> {
         >
           <path d="M4 6h16M4 12h16M4 18h16" />
         </svg>
-        {{#if this.selected.length}}
+        {{!-- {{#if this.selected.length}}
           <span
             class="absolute -top-0.5 -right-0.5 flex size-4 items-center justify-center rounded-full bg-colour-1-600 text-[10px] font-bold text-white"
             aria-label={{t
@@ -92,7 +94,7 @@ export class MobileNav extends Component<{ Element: HTMLDivElement }> {
               count=this.selected.length
             }}
           >{{this.selected.length}}</span>
-        {{/if}}
+        {{/if}} --}}
       </Button>
       <LinkTo
         @route="index"
@@ -125,13 +127,13 @@ export class MobileNav extends Component<{ Element: HTMLDivElement }> {
       <d.Body>
         <div data-test-mobile-nav>
           <Explore @onNavigate={{this.close}} />
-          <TagFilter class="mt-10" />
+          {{! <TagFilter class="mt-10" /> }}
           {{#if site.themeSwitcher}}
             <ThemeSwitcher class="mt-10" />
           {{/if}}
         </div>
       </d.Body>
-      <d.Footer>
+      {{!-- <d.Footer>
         <Button
           @variant="custom"
           @onPress={{this.showPosts}}
@@ -140,7 +142,7 @@ export class MobileNav extends Component<{ Element: HTMLDivElement }> {
         >
           {{t "sidebar.show-posts" count=this.matching}}
         </Button>
-      </d.Footer>
+      </d.Footer> --}}
     </Drawer>
   </template>
 }

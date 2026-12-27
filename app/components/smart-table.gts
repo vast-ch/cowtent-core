@@ -1,4 +1,5 @@
 import Component from '@glimmer/component';
+import { service } from '@ember/service';
 import { cached, tracked } from '@glimmer/tracking';
 import { fn, hash } from '@ember/helper';
 import { on } from '@ember/modifier';
@@ -9,6 +10,8 @@ import site from 'virtual:blog-site';
 
 import { tabOf } from '../../lib/expression.mjs';
 import { Stars } from './stars.gts';
+import { ThemePostList } from './themed.gts';
+import { allPosts } from '../content/requests.ts';
 import { formatNumber, scaleColour, totalOf } from '../../lib/table-format.mjs';
 import {
   filterOf,
@@ -20,6 +23,9 @@ import {
 import type { NumberFormat } from '../../lib/table-format.mjs';
 import type { Filter, Kind, Picked } from '../content/smart-table.ts';
 import type { SortItem } from 'frontile';
+import type Owner from '@ember/owner';
+import type { Post } from '../content/schemas.ts';
+import type Store from '../services/store.ts';
 
 /**
  * What a table of posts (lib/data-table.mjs) says about a column on its
@@ -36,6 +42,8 @@ export interface ColumnData {
   decimals?: number;
   /** Its ranges to filter by, in order (< 10 km … > 50 km), from the build */
   ranges?: string[];
+  /** Several values a cell (tags), filtered by each */
+  multiple?: boolean;
 }
 
 /** A Markdown table, read from its HTML (app/components/prose.gts) */
@@ -60,6 +68,8 @@ export interface TableData {
     values?: (string | undefined)[];
     /** The tab it's in */
     tab?: string;
+    /** The post it is, in a list of posts (as: list) */
+    post?: string;
     /** Where each cell is on its column's colour scale, 0 to 1 (scale:) */
     scales?: (number | undefined)[];
     /** The range each cell's number is in, to filter by (< 20 km) */
@@ -110,8 +120,39 @@ const ALL = '\u0000all';
  * values of each column where they repeat, to pick.
  */
 export class SmartTable extends Component<{
-  Args: { data: TableData; sort: boolean; filter: boolean; words: TableWords };
+  Args: {
+    data: TableData;
+    sort: boolean;
+    filter: boolean;
+    /** The rows shown as the theme lists posts, not as a table (as: list) */
+    list?: boolean;
+    words: TableWords;
+  };
 }> {
+  @service declare store: Store;
+  @tracked allPosts?: Post[];
+
+  constructor(owner: Owner, args: SmartTable['args']) {
+    super(owner, args);
+
+    if (args.list) {
+      void this.store.request(allPosts()).then(({ content }) => {
+        this.allPosts = content.data;
+      });
+    }
+  }
+
+  /** The posts of the rows shown, in their order (as: list) */
+  get posts(): Post[] {
+    const byId = new Map(this.allPosts?.map((post) => [post.id, post]));
+
+    return this.items.flatMap((item) => {
+      const post = byId.get(this.args.data.rows[Number(item.index)]!.post!);
+
+      return post ? [post] : [];
+    });
+  }
+
   @tracked picked = new Map<number, Picked>();
   @tracked isOpen = false;
   @tracked pickedTab?: string;
@@ -173,7 +214,9 @@ export class SmartTable extends Component<{
       row.text.map((text, column) =>
         this.args.data.columns?.[column]?.ranges
           ? (row.ranges?.[column] ?? '')
-          : text,
+          : this.args.data.columns?.[column]?.multiple
+            ? (row.values?.[column] ?? '')
+            : text,
       ),
     );
   }
@@ -433,39 +476,49 @@ export class SmartTable extends Component<{
         {{/if}}
       {{/if}}
 
-      <Table
-        @columns={{this.columns}}
-        @items={{this.items}}
-        @onSort={{this.sort}}
-        @isScrollable={{true}}
-        @emptyContent={{@words.empty}}
-        @footerColumns={{this.footer}}
-        @classes={{hash
-          wrapper="mt-3"
-          td="whitespace-nowrap [&_a]:text-colour-1-700 [&_a]:underline [&_a]:decoration-colour-1-300 [&_a]:underline-offset-4 hover:[&_a]:decoration-colour-1-700"
-          tfoot="smart-table-totals font-semibold whitespace-nowrap"
-        }}
-      >
-        <:cell as |c|>
-          {{#let
-            (scaleOf c.row c.column) (ratingOf c.row c.column)
-            as |scale rating|
+      {{#if @list}}
+        <div class="mt-6">
+          {{#if this.posts.length}}
+            <ThemePostList @posts={{this.posts}} />
+          {{else if this.allPosts}}
+            <p class="text-stone-600">{{@words.empty}}</p>
+          {{/if}}
+        </div>
+      {{else}}
+        <Table
+          @columns={{this.columns}}
+          @items={{this.items}}
+          @onSort={{this.sort}}
+          @isScrollable={{true}}
+          @emptyContent={{@words.empty}}
+          @footerColumns={{this.footer}}
+          @classes={{hash
+            wrapper="mt-3"
+            td="whitespace-nowrap [&_a]:text-colour-1-700 [&_a]:underline [&_a]:decoration-colour-1-300 [&_a]:underline-offset-4 hover:[&_a]:decoration-colour-1-700"
+            tfoot="smart-table-totals font-semibold whitespace-nowrap"
           }}
-            {{#if rating}}
-              <Stars @rating={{rating}} />
-            {{else if scale}}
-              {{! The colour scale: green the lowest of its column, red the
+        >
+          <:cell as |c|>
+            {{#let
+              (scaleOf c.row c.column) (ratingOf c.row c.column)
+              as |scale rating|
+            }}
+              {{#if rating}}
+                <Stars @rating={{rating}} />
+              {{else if scale}}
+                {{! The colour scale: green the lowest of its column, red the
                 highest (lib/data-table.mjs) }}
-              <span
-                class="smart-table-scale -mx-1.5 rounded-md px-1.5 py-0.5 text-stone-900"
-                style={{scale}}
-              >{{cellOf c.row c.column}}</span>
-            {{else}}
-              {{cellOf c.row c.column}}
-            {{/if}}
-          {{/let}}
-        </:cell>
-      </Table>
+                <span
+                  class="smart-table-scale -mx-1.5 rounded-md px-1.5 py-0.5 text-stone-900"
+                  style={{scale}}
+                >{{cellOf c.row c.column}}</span>
+              {{else}}
+                {{cellOf c.row c.column}}
+              {{/if}}
+            {{/let}}
+          </:cell>
+        </Table>
+      {{/if}}
     </div>
   </template>
 }
