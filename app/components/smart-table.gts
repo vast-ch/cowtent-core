@@ -509,18 +509,18 @@ export class SmartTable extends Component<{
         </Tabs>
       {{/if}}
       {{#if this.canFilter}}
-        <div class="flex flex-wrap items-center gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-2 text-sm">
           {{! The size of the pills next to it }}
           <ToggleButton
             @isSelected={{this.isOpen}}
             @onChange={{this.toggle}}
             @size="xs"
-            @class="smart-table-toggle h-6 gap-1 px-2.5 text-xs font-medium"
+            @class="smart-table-toggle h-7 gap-1.5 px-3 text-sm font-medium"
             aria-expanded={{if this.isOpen "true" "false"}}
           >
             <svg
               viewBox="0 0 24 24"
-              class="size-3"
+              class="size-3.5"
               aria-hidden="true"
               fill="currentColor"
             ><path d="M3 5h18l-7 8v6l-4 2v-8z" /></svg>
@@ -528,7 +528,7 @@ export class SmartTable extends Component<{
             {{! A chevron: down to open the filters, up to close them }}
             <svg
               viewBox="0 0 24 24"
-              class="size-3 transition-transform
+              class="size-3.5 transition-transform
                 {{if this.isOpen 'rotate-180'}}"
               aria-hidden="true"
               fill="none"
@@ -543,7 +543,7 @@ export class SmartTable extends Component<{
           {{#each this.pickedPills as |p|}}
             <button
               type="button"
-              class="smart-table-picked inline-flex h-6 cursor-pointer items-center gap-1 rounded-full px-2.5 text-xs font-medium
+              class="smart-table-picked inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full px-3 text-sm font-medium
                 {{colourOf p.index 'picked'}}"
               title="{{p.name}}: {{p.value}}"
               aria-label="{{@words.remove}}: {{p.name}} {{p.value}}"
