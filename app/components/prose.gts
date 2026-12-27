@@ -193,6 +193,7 @@ export class Prose extends Component<{
           @words={{hash
             filter=(t "post.table.filter")
             clear=(t "post.table.clear")
+            remove=(t "post.table.remove")
             empty=(t "post.table.empty")
             count=(t "post.table.count" shown="{shown}" all="{all}")
             total=(t "post.table.total")

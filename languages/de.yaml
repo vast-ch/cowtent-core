@@ -125,6 +125,7 @@ post:
   table:
     filter: Filtern
     clear: Alle zeigen
+    remove: Aus dem Filter nehmen
     empty: Keine Zeile passt zum Filter.
     count: "{shown} von {all}"
     # The tab of a table of posts with every row

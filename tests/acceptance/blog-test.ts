@@ -279,6 +279,20 @@ module('Acceptance | blog', function (hooks) {
       .dom('[data-test-post]')
       .exists({ count: 2 }, 'a link opens with its picks');
     assert.dom('.smart-table-count').hasText('2 of 4');
+    assert.deepEqual(
+      [...document.querySelectorAll('.smart-table-picked')].map((pill) =>
+        pill.textContent.replace('×', '').trim(),
+      ),
+      ['Munro', 'Scotland'],
+      "what's picked, as pills, in the filters' order",
+    );
+
+    await click('.smart-table-picked');
+    assert.strictEqual(
+      currentURL(),
+      '/page/adventures?filter=country%3AScotland',
+      'a pill takes its value away',
+    );
 
     await click('.smart-table-clear');
     assert.strictEqual(currentURL(), '/page/adventures');

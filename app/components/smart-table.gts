@@ -90,6 +90,8 @@ export interface TableData {
 export interface TableWords {
   filter: string;
   clear: string;
+  /** A picked value's pill, which takes it away */
+  remove: string;
   empty: string;
   /** "{shown} of {all}" */
   count: string;
@@ -300,6 +302,15 @@ export class SmartTable extends Component<{
     }
 
     return available;
+  }
+
+  /** What's picked, in the filters' order, each with its filter's colour */
+  get pickedPills() {
+    return this.filters.flatMap(({ name, column, filter }, index) =>
+      valuesOf(filter)
+        .filter((value) => this.isPicked(column, value))
+        .map((value) => ({ name, column, value, index })),
+    );
   }
 
   leadsNowhere = (column: number, value: string) =>
@@ -513,6 +524,18 @@ export class SmartTable extends Component<{
             ><path d="M3 5h18l-7 8v6l-4 2v-8z" /></svg>
             {{@words.filter}}
           </ToggleButton>
+          {{! What's picked, each a pill in its filter's colour: a click
+              takes it away }}
+          {{#each this.pickedPills as |p|}}
+            <button
+              type="button"
+              class="smart-table-picked inline-flex h-6 cursor-pointer items-center gap-1 rounded-full px-2.5 text-xs font-medium
+                {{colourOf p.index 'picked'}}"
+              title="{{p.name}}: {{p.value}}"
+              aria-label="{{@words.remove}}: {{p.name}} {{p.value}}"
+              {{on "click" (fn this.pick p.column p.value false)}}
+            >{{p.value}}<span aria-hidden="true">×</span></button>
+          {{/each}}
           {{#if this.isFiltered}}
             <span class="smart-table-count text-stone-500">{{this.count}}</span>
             <button

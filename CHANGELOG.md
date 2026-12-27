@@ -114,6 +114,8 @@
 - **A filter is in the address**, to bookmark or send: one `filter`
   query parameter, each column by its id and its values after it
   (`?filter=country:Scotland;tags:Munro`), for every table of the page.
+  What's picked shows next to the Filter button as pills in their
+  filter's colours: a click takes one away.
 - **A post's tags and words link to the adventures, filtered.** A tag
   chip, and the country, region, fun scale and rating in the facts,
   open the home page with that value picked. The sidebar's filters are
