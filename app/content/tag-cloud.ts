@@ -1,4 +1,5 @@
 import { ratingOf, stars } from '../../lib/rating.mjs';
+import { THEME_COLOURS } from './theme-colours.ts';
 import { FILTER_GROUPS, factKey, factLimit, tagsOf } from './fact-tags.ts';
 
 import type { PostMeta } from './fact-tags.ts';
@@ -14,38 +15,8 @@ const POSTS = import.meta.glob<PostMeta | null>('@content/posts/*/index.md', {
 const SIZES = ['text-xs', 'text-sm', 'text-base', 'text-lg', 'text-xl'];
 
 // The accents of the section headings: the theme's seven colours, dark
-// enough to read as text in the sidebar, and as a chip on a post (the
-// classes in full, for Tailwind)
-const COLOURS = [
-  {
-    text: 'text-colour-1-600',
-    chip: 'bg-colour-1-50 text-colour-1-800 has-[a:hover]:bg-colour-1-100',
-  },
-  {
-    text: 'text-colour-2-600',
-    chip: 'bg-colour-2-50 text-colour-2-800 has-[a:hover]:bg-colour-2-100',
-  },
-  {
-    text: 'text-colour-3-600',
-    chip: 'bg-colour-3-50 text-colour-3-800 has-[a:hover]:bg-colour-3-100',
-  },
-  {
-    text: 'text-colour-4-600',
-    chip: 'bg-colour-4-50 text-colour-4-800 has-[a:hover]:bg-colour-4-100',
-  },
-  {
-    text: 'text-colour-5-600',
-    chip: 'bg-colour-5-50 text-colour-5-800 has-[a:hover]:bg-colour-5-100',
-  },
-  {
-    text: 'text-colour-6-600',
-    chip: 'bg-colour-6-50 text-colour-6-800 has-[a:hover]:bg-colour-6-100',
-  },
-  {
-    text: 'text-colour-7-600',
-    chip: 'bg-colour-7-50 text-colour-7-800 has-[a:hover]:bg-colour-7-100',
-  },
-];
+// enough to read as text in the sidebar, and as a chip on a post
+const COLOURS = THEME_COLOURS;
 
 export interface CloudTag {
   id: string;

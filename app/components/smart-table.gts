@@ -11,6 +11,7 @@ import site from 'virtual:blog-site';
 import { tabOf } from '../../lib/expression.mjs';
 import { Stars } from './stars.gts';
 import { ThemePostList } from './themed.gts';
+import { themeColour } from '../content/theme-colours.ts';
 import { allPosts } from '../content/requests.ts';
 import { readPicks, writePicks, type Picks } from '../content/table-filter.ts';
 import {
@@ -226,6 +227,9 @@ export class SmartTable extends Component<{
     return this.args.data.rows.filter((_, index) => this.inTab(index)).length;
   }
 
+  /** What a table of posts says of a column (lib/data-table.mjs) */
+  columnData = (column: number) => this.args.data.columns?.[column];
+
   get hasValues() {
     return this.args.data.rows.some((row) => row.values !== undefined);
   }
@@ -243,9 +247,9 @@ export class SmartTable extends Component<{
   get filterTexts() {
     return this.args.data.rows.map((row) =>
       row.text.map((text, column) =>
-        this.args.data.columns?.[column]?.ranges
+        this.columnData(column)?.ranges
           ? (row.ranges?.[column] ?? '')
-          : this.args.data.columns?.[column]?.multiple
+          : this.columnData(column)?.multiple
             ? (row.values?.[column] ?? '')
             : text,
       ),
@@ -264,7 +268,7 @@ export class SmartTable extends Component<{
   get kinds(): Kind[] {
     return this.args.data.headers.map(
       (_, column) =>
-        this.args.data.columns?.[column]?.kind ??
+        this.columnData(column)?.kind ??
         kindOf(this.keys.map((row) => row[column] ?? '')),
     );
   }
@@ -284,8 +288,8 @@ export class SmartTable extends Component<{
           this.hasValues || this.kinds[column] !== 'date'
             ? this.kinds[column]
             : 'text',
-          this.args.data.columns?.[column]?.filter,
-          this.args.data.columns?.[column]?.ranges
+          this.columnData(column)?.filter,
+          this.columnData(column)?.ranges
             ? this.rangeKeys(column)
             : this.hasValues
               ? this.args.data.rows.map((row) => row.values?.[column])
@@ -360,7 +364,7 @@ export class SmartTable extends Component<{
               ),
               // A rating, drawn by Stars: its value, 1 to 5
               ...(row.values ?? []).flatMap((value, column) =>
-                this.args.data.columns?.[column]?.format === 'stars' &&
+                this.columnData(column)?.format === 'stars' &&
                 value !== undefined
                   ? [[`r${column}`, value]]
                   : [],
@@ -442,7 +446,7 @@ export class SmartTable extends Component<{
 
   /** A column's key in the address: its id, else its name */
   keyOf = (column: number) =>
-    this.args.data.columns?.[column]?.id ?? this.args.data.headers[column]!;
+    this.columnData(column)?.id ?? this.args.data.headers[column]!;
 
   /** Every table's picks of the page, from its address (?filter=) */
   get picks(): Picks {
@@ -666,38 +670,9 @@ export class SmartTable extends Component<{
 }
 
 // A filter's colour, the theme's colour-1, colour-2... in turn: its name,
-// a choice, a choice picked (the classes written out, for Tailwind)
-const COLOURS = [1, 2, 3, 4, 5, 6, 7].map((n) => ({
-  label: [
-    'text-colour-1-700',
-    'text-colour-2-700',
-    'text-colour-3-700',
-    'text-colour-4-700',
-    'text-colour-5-700',
-    'text-colour-6-700',
-    'text-colour-7-700',
-  ][n - 1]!,
-  choice: [
-    'text-colour-1-800 border-colour-1-300 hover:bg-colour-1-50',
-    'text-colour-2-800 border-colour-2-300 hover:bg-colour-2-50',
-    'text-colour-3-800 border-colour-3-300 hover:bg-colour-3-50',
-    'text-colour-4-800 border-colour-4-300 hover:bg-colour-4-50',
-    'text-colour-5-800 border-colour-5-300 hover:bg-colour-5-50',
-    'text-colour-6-800 border-colour-6-300 hover:bg-colour-6-50',
-    'text-colour-7-800 border-colour-7-300 hover:bg-colour-7-50',
-  ][n - 1]!,
-  picked: [
-    'bg-colour-1-600! border-colour-1-600! text-white!',
-    'bg-colour-2-600! border-colour-2-600! text-white!',
-    'bg-colour-3-600! border-colour-3-600! text-white!',
-    'bg-colour-4-600! border-colour-4-600! text-white!',
-    'bg-colour-5-600! border-colour-5-600! text-white!',
-    'bg-colour-6-600! border-colour-6-600! text-white!',
-    'bg-colour-7-600! border-colour-7-600! text-white!',
-  ][n - 1]!,
-}));
+// a choice, a choice picked
 const colourOf = (index: number, part: 'label' | 'choice' | 'picked') =>
-  COLOURS[index % COLOURS.length]![part];
+  themeColour(index)[part];
 
 const valuesOf = (filter: Filter) =>
   filter.type === 'choices' ? filter.values : [];

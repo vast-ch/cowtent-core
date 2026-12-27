@@ -1,47 +1,19 @@
+import { themeColour, type ThemeColour } from './theme-colours.ts';
+
 /**
  * The colours of a post's routes: the first in the theme's colour-2, the
  * next in colour-3, … colour-7, then round again (app/themes/<theme>/colours.css).
- * colour-1 stays the accent: the play button, the spot, the photo shown.
- * The classes in full, for Tailwind to find.
+ * colour-1 stays the accent: the play button, the spot, the photo shown
+ * (the classes: app/content/theme-colours.ts).
  */
-const CLASSES = [
-  {
-    fill: 'fill-colour-2-500',
-    ring: 'ring-colour-2-400',
-    bg: 'bg-colour-2-600',
-  },
-  {
-    fill: 'fill-colour-3-500',
-    ring: 'ring-colour-3-400',
-    bg: 'bg-colour-3-600',
-  },
-  {
-    fill: 'fill-colour-4-500',
-    ring: 'ring-colour-4-400',
-    bg: 'bg-colour-4-600',
-  },
-  {
-    fill: 'fill-colour-5-500',
-    ring: 'ring-colour-5-400',
-    bg: 'bg-colour-5-600',
-  },
-  {
-    fill: 'fill-colour-6-500',
-    ring: 'ring-colour-6-400',
-    bg: 'bg-colour-6-600',
-  },
-  {
-    fill: 'fill-colour-7-500',
-    ring: 'ring-colour-7-400',
-    bg: 'bg-colour-7-600',
-  },
-];
+export type RouteClasses = Pick<ThemeColour, 'fill' | 'ring' | 'bg'>;
 
-export type RouteClasses = (typeof CLASSES)[number];
+// colour-2 … colour-7, six of them
+const ROUTE_COLOURS = 6;
 
 /** The classes of route `index` (0 the first) */
 export function routeClasses(index: number): RouteClasses {
-  return CLASSES[index % CLASSES.length]!;
+  return themeColour(1 + (index % ROUTE_COLOURS));
 }
 
 /**
@@ -49,7 +21,7 @@ export function routeClasses(index: number): RouteClasses {
  * the page has it, made rgb by the canvas (MapLibre reads no oklch)
  */
 export function routeColour(index: number): string {
-  const name = `--color-colour-${2 + (index % CLASSES.length)}-600`;
+  const name = `--color-colour-${2 + (index % ROUTE_COLOURS)}-600`;
   const value = getComputedStyle(document.documentElement)
     .getPropertyValue(name)
     .trim();

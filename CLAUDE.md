@@ -12,7 +12,8 @@ runs `cowtent build` (`bin/cowtent.mjs`).
   `EMBER_ENV=test`), `lib/site.mjs` reads its site.yaml.
 - `lib/vite-plugin-blog.mjs`: Markdown modules, `virtual:blog-site` (settings
   and translations with the blog's tag names), `virtual:blog-cover`,
-  `virtual:blog-limits` (the sidebar's filter ranges), rss.xml, robots.txt,
+  `virtual:blog-limits` (the sidebar's filter ranges, the sidebar's
+  filters commented out for now), rss.xml, robots.txt,
   favicon.svg. What doesn't change while a reader uses the page (the
   filters' ranges, a table's too) is worked out at build time, not in the
   browser.
@@ -33,7 +34,8 @@ runs `cowtent build` (`bin/cowtent.mjs`).
 - A post's routes are `route.gpx` or numbered like the gallery's photos
   (`01 - route.gpx`, `lib/route.mjs` with `nameOf` of `lib/gallery.mjs`):
   one map, one profile end to end, route N in `colour-(N+1)`
-  (`app/content/route-colours.ts`), colour-1 the accent. A photo belongs
+  (`app/content/route-colours.ts`, the classes of all seven in
+  `app/content/theme-colours.ts`), colour-1 the accent. A photo belongs
   to a route by its time (GPS time, or the camera's set right by the
   gallery's others) against the GPX's, else by place; at that time it
   stands on the profile.
