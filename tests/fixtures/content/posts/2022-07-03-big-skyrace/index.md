@@ -5,8 +5,8 @@ tags:
   - race
   - running
   - trail-running
-  - country/norway
 facts:
+  country: Norway
   rating: 5
   ascent: 2500
 race:

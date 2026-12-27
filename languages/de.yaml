@@ -65,7 +65,10 @@ post:
     route: Route
     date: Datum
     location: Ort
+    country: Land
+    region: Region
     grade: Schwierigkeit
+    fun: Spass-Skala
     rating: Bewertung
     points: Wegpunkte
     distance: Distanz
@@ -167,6 +170,10 @@ tables:
       title: Abenteuer
       date: Datum
       tags: Tags
+      country: Land
+      region: Region
+      grade: Schwierigkeit
+      fun: Spass-Skala
       rating: Bewertung
       distance: Distanz
       ascent: Höhenmeter

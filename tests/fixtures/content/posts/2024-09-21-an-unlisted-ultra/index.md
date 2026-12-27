@@ -4,13 +4,14 @@ date: 2024-09-21
 listed: false
 tags:
   - race
-  - country/norway
 race:
   date: 2024-09-21
   distance: 100
   ascent: 4000
   type: Ultra
   rating: 3
+facts:
+  country: Norway
 ---
 
 A dummy race for the tests, not on the front page: a short note, linking

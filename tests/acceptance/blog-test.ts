@@ -47,7 +47,10 @@ module('Acceptance | blog', function (hooks) {
     assert
       .dom('.prose a[href="/2020-05-01-first-munro"]')
       .exists('a link to ../<id>/index.md is the post URL');
-    assert.dom('a[href="/?tags=rating%2F4-stars"]').hasText('★★★★☆');
+    assert
+      .dom('[data-test-facts] [data-test-stars]')
+      .hasText('★★★★☆', 'the rating, not a link');
+    assert.dom('[data-test-facts] a [data-test-stars]').doesNotExist();
     assert.dom('a[href^="/author/"]').doesNotExist('no author byline');
     assert.dom('[data-test-owner]').hasAttribute('href', '/page/about');
   });
@@ -215,6 +218,38 @@ module('Acceptance | blog', function (hooks) {
     assert.dom('[data-test-post]').exists({ count: 3 });
   });
 
+  test("the facts' words filter the adventures; a choice that leaves nothing is struck through", async function (assert) {
+    await visit('/');
+    await waitFor('[data-test-post]');
+    await click('.smart-table-toggle');
+
+    const choice = (filter: string, name: string) =>
+      [
+        ...document.querySelectorAll(
+          `.smart-table-filter[aria-label="${filter}"] .smart-table-choice`,
+        ),
+      ].find((one) => one.textContent.trim() === name)!;
+
+    assert.deepEqual(
+      [
+        ...document.querySelectorAll(
+          '.smart-table-filter[aria-label="Country"] .smart-table-choice',
+        ),
+      ].map((one) => one.textContent.trim()),
+      ['Norway', 'Scotland', 'Switzerland'],
+      'country: in the facts, a filter of its own',
+    );
+
+    await click(choice('Country', 'Scotland'));
+    assert.dom('[data-test-post]').exists({ count: 2 });
+    assert
+      .dom(choice('Tags', 'Running'))
+      .hasClass('line-through', 'no Scottish post is a run');
+    assert
+      .dom(choice('Country', 'Norway'))
+      .doesNotHaveClass('line-through', "its own column's others stay");
+  });
+
   test('a post on the front page has its tags, not links', async function (assert) {
     await visit('/');
 
@@ -225,7 +260,7 @@ module('Acceptance | blog', function (hooks) {
       [...document.querySelectorAll(`${card} [data-test-post-tag]`)].map(
         (chip) => chip.getAttribute('data-test-post-tag'),
       ),
-      ['race', 'running', 'trail-running', 'country/norway'],
+      ['race', 'running', 'trail-running'],
     );
     assert.dom(`${card} [data-test-post-tag] a`).doesNotExist();
   });

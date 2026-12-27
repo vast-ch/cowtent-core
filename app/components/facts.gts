@@ -38,9 +38,9 @@ export const Facts: TOC<{
         {{#each @facts.rows as |row|}}
           <tr data-test-fact={{row.label}}>
             <th scope="row" class={{TH}}>{{row.label}}</th>
-            <td class={{TD}}>{{#if row.rating}}<a href={{row.href}}><Stars
-                    @rating={{row.rating}}
-                  /></a>{{else}}{{htmlSafe row.html}}{{/if}}</td>
+            <td class={{TD}}>{{#if row.rating}}<Stars
+                  @rating={{row.rating}}
+                />{{else}}{{htmlSafe row.html}}{{/if}}</td>
           </tr>
         {{/each}}
         {{#if @routes.length}}

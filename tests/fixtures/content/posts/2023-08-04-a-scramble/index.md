@@ -3,10 +3,9 @@ title: "T6: A scramble"
 date: 2023-08-04T12:00:00+02:00
 tags:
   - munro
-  - t-grade/t6
   - shoes
-  - country/switzerland
 facts:
+  country: Switzerland
   grade: "T6"
   rating: 4
   points:

@@ -1,8 +1,8 @@
 # Every post on the front page (no from:), read from its front matter:
-# its title, date and tags, and the numbers in its facts:. A page with a
-# `table` block of it, `view: all`, lists them as the theme does, with a
-# Filter by tag, rating and ranges of distance, altitude gain, gradient
-# and time (README, "Tables of posts").
+# its title, date and tags, and its facts: (country, region, grade, fun,
+# rating and the numbers). A page with a `table` block of it, `view: all`,
+# lists them as the theme does, with a Filter by each of them, ranges for
+# distance, altitude gain, gradient and time (README, "Tables of posts").
 #
 # A blog can have its own tables/adventures.yaml instead of this one.
 
@@ -17,6 +17,28 @@ columns:
 
   tags:
     type: tags
+    filter: true
+
+  # Words of the facts to filter by, each one a list of them too
+  # (region: [Bern, Fribourg])
+  country:
+    key: facts.country
+    type: text
+    filter: true
+
+  region:
+    key: facts.region
+    type: text
+    filter: true
+
+  grade:
+    key: facts.grade
+    type: text
+    filter: true
+
+  fun:
+    key: facts.fun
+    type: text
     filter: true
 
   rating:

@@ -100,7 +100,19 @@
   gradient and time. A blog shows it with a `table` block in
   `pages/adventures/index.md`, and the site's address opens it: `home:`
   in `site.yaml`, `adventures` by default.
-- **Tags aren't links any more**, and the sidebar's filters are off
+- **Country, region and fun are facts.** `facts:` takes `country`,
+  `region` and `fun` (the fun scale) as words, one or a list
+  (`region: [Bern, Fribourg]`), shown in the facts' table. Instead of
+  tag groups (`country/norway`), each is a filter of its own on the
+  adventures page, as is `grade`. A text column of a table takes a list
+  too, filtered by each of its values. A blog names `region` its own
+  way in its language file (`post.facts.region: Canton`).
+- **A table's filter greys out what leads nowhere**, as the sidebar's
+  did: a choice that would leave no row, with what's picked in the
+  other columns, is struck through. Each filter has the next of the
+  theme's colours, and the filter is more compact.
+- **Tags aren't links any more**, nor the rating in the facts, and the
+  sidebar's filters are off
   while they move into the pages: the tag cloud, the facts' ranges and
   `/?tags=` with them. Explore has no built-in Adventures link; a blog
   lists its adventures page in `menu:` like any other.

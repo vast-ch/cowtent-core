@@ -126,7 +126,10 @@ view: all
   filter by its values however many (a number: by up to five ranges of
   it, `< 20 km` … `> 50 km`, worked out at build time from the table's
   values, `lib/limits.mjs`, and written on its header and cells), and
-  `scale:`. A `type: tags` column is a post's tags, filtered by each.
+  `scale:`. A `type: tags` column is a post's tags, and a text column
+  can hold a list (`region: [Bern, Fribourg]`): both filter by each
+  value. A choice that would leave no row, with what's picked in the
+  other columns, is struck through.
 - A text column takes any value its posts have; a typo is one more value
   in the filter. Its values can be worded in the language files (below).
 - The block is the table's; a post's `facts:` are its article's, and the

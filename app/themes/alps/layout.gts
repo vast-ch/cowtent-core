@@ -44,6 +44,8 @@ const TITLE = [
   // A page's title the same as the section's name in the band (Races):
   // the band says it already, so only for screen readers
   '[&>article>h1[data-section-name]]:sr-only',
+  // ...and the page starts where it would have: no gap for a title
+  '[&>article>h1[data-section-name]+.prose]:mt-0',
 ].join(' ');
 
 /*

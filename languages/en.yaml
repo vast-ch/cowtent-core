@@ -63,7 +63,10 @@ post:
     route: Route
     date: Date
     location: Location
+    country: Country
+    region: Region
     grade: Grade
+    fun: Fun scale
     rating: Rating
     points: Points
     distance: Distance
@@ -165,6 +168,10 @@ tables:
       title: Adventure
       date: Date
       tags: Tags
+      country: Country
+      region: Region
+      grade: Grade
+      fun: Fun scale
       rating: Rating
       distance: Distance
       ascent: Altitude gain

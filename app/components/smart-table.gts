@@ -12,11 +12,17 @@ import { tabOf } from '../../lib/expression.mjs';
 import { Stars } from './stars.gts';
 import { ThemePostList } from './themed.gts';
 import { allPosts } from '../content/requests.ts';
-import { formatNumber, scaleColour, totalOf } from '../../lib/table-format.mjs';
+import {
+  formatNumber,
+  scaleColour,
+  SEPARATOR,
+  totalOf,
+} from '../../lib/table-format.mjs';
 import {
   filterOf,
   kindOf,
   matches,
+  normalise,
   sortedOrder,
 } from '../content/smart-table.ts';
 
@@ -264,6 +270,37 @@ export class SmartTable extends Component<{
       .filter(({ filter }) => filter.type === 'choices');
   }
 
+  /**
+   * The values each filter column still has, in the tab and with what's
+   * picked in the other columns: a choice that would leave no row is
+   * struck through, as the sidebar's were
+   */
+  @cached
+  get available() {
+    const available = new Map<number, Set<string>>();
+
+    for (const { column } of this.filters) {
+      const others = new Map(this.picked);
+
+      others.delete(column);
+
+      const values = new Set<string>();
+
+      this.filterTexts.forEach((row, index) => {
+        if (!this.inTab(index) || !matches(row, others)) return;
+        for (const value of (row[column] ?? '').split(SEPARATOR)) {
+          values.add(normalise(value));
+        }
+      });
+      available.set(column, values);
+    }
+
+    return available;
+  }
+
+  leadsNowhere = (column: number, value: string) =>
+    !this.isPicked(column, value) && !this.available.get(column)?.has(value);
+
   get canFilter() {
     return this.args.filter && this.filters.length > 0;
   }
@@ -399,7 +436,8 @@ export class SmartTable extends Component<{
 
   <template>
     <div
-      class="smart-table not-prose my-8 [&_[data-part=sort-button]]:flex
+      class="smart-table not-prose [&_[data-part=sort-button]]:flex
+        {{if @list 'mb-8' 'my-8'}}
         {{alignOf this.kinds}}"
     >
       {{#if this.tabs}}
@@ -449,15 +487,16 @@ export class SmartTable extends Component<{
 
         {{#if this.isOpen}}
           <div
-            class="smart-table-filters mt-3 grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] items-center gap-x-3 gap-y-1.5 rounded-xl bg-stone-50 px-3 py-2.5 ring-1 ring-stone-200"
+            class="smart-table-filters mt-2 grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] items-center gap-x-2.5 gap-y-1 rounded-lg bg-stone-50 px-2.5 py-1.5 ring-1 ring-stone-200"
           >
-            {{#each this.filters as |f|}}
+            {{#each this.filters as |f index|}}
               <span
-                class="max-w-36 truncate text-xs font-semibold text-stone-500 sm:max-w-48"
+                class="max-w-36 truncate text-xs font-semibold sm:max-w-48
+                  {{colourOf index 'label'}}"
                 title={{f.name}}
               >{{f.name}}</span>
               <div
-                class="smart-table-filter flex min-w-0 [scrollbar-width:none] items-center gap-1 overflow-x-auto py-0.5"
+                class="smart-table-filter flex min-w-0 [scrollbar-width:none] items-center gap-0.5 overflow-x-auto"
                 role="group"
                 aria-label={{f.name}}
                 data-column={{f.column}}
@@ -467,7 +506,16 @@ export class SmartTable extends Component<{
                     @size="xs"
                     @isSelected={{this.isPicked f.column value}}
                     @onChange={{fn this.pick f.column value}}
-                    @class="smart-table-choice shrink-0 whitespace-nowrap font-normal"
+                    @class="smart-table-choice h-6 shrink-0 px-2 text-xs whitespace-nowrap font-normal
+                      {{colourOf
+                      index
+                      (if (this.isPicked f.column value) 'picked' 'choice')
+                    }}
+                      {{if
+                      (this.leadsNowhere f.column value)
+                      'line-through opacity-50'
+                    }}"
+                    data-test-leads-nowhere={{this.leadsNowhere f.column value}}
                   >{{value}}</ToggleButton>
                 {{/each}}
               </div>
@@ -522,6 +570,40 @@ export class SmartTable extends Component<{
     </div>
   </template>
 }
+
+// A filter's colour, the theme's colour-1, colour-2... in turn: its name,
+// a choice, a choice picked (the classes written out, for Tailwind)
+const COLOURS = [1, 2, 3, 4, 5, 6, 7].map((n) => ({
+  label: [
+    'text-colour-1-700',
+    'text-colour-2-700',
+    'text-colour-3-700',
+    'text-colour-4-700',
+    'text-colour-5-700',
+    'text-colour-6-700',
+    'text-colour-7-700',
+  ][n - 1]!,
+  choice: [
+    'text-colour-1-800 border-colour-1-300 hover:bg-colour-1-50',
+    'text-colour-2-800 border-colour-2-300 hover:bg-colour-2-50',
+    'text-colour-3-800 border-colour-3-300 hover:bg-colour-3-50',
+    'text-colour-4-800 border-colour-4-300 hover:bg-colour-4-50',
+    'text-colour-5-800 border-colour-5-300 hover:bg-colour-5-50',
+    'text-colour-6-800 border-colour-6-300 hover:bg-colour-6-50',
+    'text-colour-7-800 border-colour-7-300 hover:bg-colour-7-50',
+  ][n - 1]!,
+  picked: [
+    'bg-colour-1-600! border-colour-1-600! text-white!',
+    'bg-colour-2-600! border-colour-2-600! text-white!',
+    'bg-colour-3-600! border-colour-3-600! text-white!',
+    'bg-colour-4-600! border-colour-4-600! text-white!',
+    'bg-colour-5-600! border-colour-5-600! text-white!',
+    'bg-colour-6-600! border-colour-6-600! text-white!',
+    'bg-colour-7-600! border-colour-7-600! text-white!',
+  ][n - 1]!,
+}));
+const colourOf = (index: number, part: 'label' | 'choice' | 'picked') =>
+  COLOURS[index % COLOURS.length]![part];
 
 const valuesOf = (filter: Filter) =>
   filter.type === 'choices' ? filter.values : [];

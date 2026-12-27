@@ -55,7 +55,12 @@ export interface Point {
  */
 export interface Facts {
   date?: string;
+  /** Words to filter by (tables/adventures.yaml), one or a list */
+  country?: string | string[];
+  region?: string | string[];
   grade?: string;
+  /** The fun scale: Type 1, Type 2, Type 3 */
+  fun?: string;
   /** 1 to 5 stars */
   rating?: number;
   /** Places on the way, in order; altitude in m; latitude and longitude for a pin */
@@ -68,8 +73,8 @@ export interface Facts {
   duration?: string;
   movingTime?: string;
   /** The table to show: labels are text, values HTML */
-  // A rating's row has its stars and the link to its posts, for Stars
-  rows: { label: string; html: string; rating?: number; href?: string }[];
+  // A rating's row has its stars, for Stars
+  rows: { label: string; html: string; rating?: number }[];
 }
 
 export interface Post {
