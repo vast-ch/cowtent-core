@@ -24,7 +24,8 @@
   a choice's values, a grouped view's count. A blog's own language file
   rewords them; without words, a column's `label:`, else its id. The
   races template's moved there, its choices' `values:` a list.
-- The races template's views have no note column.
+- The races template has no note column: a race's notes belong in its
+  post's text.
 
 ## v0.18.0 - 2026-12-27
 

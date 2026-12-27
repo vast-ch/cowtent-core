@@ -200,7 +200,6 @@ tables:
       finished: Finished
       url: Site
       registration: Registration
-      note: Note
     values:
       status:
         planned: Planned

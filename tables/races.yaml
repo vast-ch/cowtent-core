@@ -23,7 +23,6 @@
 #     category-starters: 70
 #     url: https://…            the race's site
 #     registration: https://…
-#     note: Too close to the other one
 #
 # A column with scale: up is coloured like a spreadsheet's conditional
 # formatting: green its lowest value, red its highest, and in between by
@@ -193,11 +192,6 @@ columns:
   - id: registration
     key: race.registration
     type: url
-    fact: true
-
-  - id: note
-    key: race.note
-    type: text
     fact: true
 
 # A view picks rows (where), sorts them (sort, - for the other way), picks

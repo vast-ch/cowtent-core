@@ -201,7 +201,6 @@ tables:
       finished: Angekommen
       url: Website
       registration: Anmeldung
-      note: Notiz
     values:
       status:
         planned: Geplant
