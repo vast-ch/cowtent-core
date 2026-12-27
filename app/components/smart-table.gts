@@ -509,16 +509,17 @@ export class SmartTable extends Component<{
         </Tabs>
       {{/if}}
       {{#if this.canFilter}}
-        <div class="flex flex-wrap items-center gap-3 text-sm">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          {{! The size of the pills next to it }}
           <ToggleButton
             @isSelected={{this.isOpen}}
             @onChange={{this.toggle}}
-            @size="sm"
-            class="smart-table-toggle"
+            @size="xs"
+            @class="smart-table-toggle h-6 gap-1 px-2.5 text-xs font-medium"
           >
             <svg
               viewBox="0 0 24 24"
-              class="size-4"
+              class="size-3"
               aria-hidden="true"
               fill="currentColor"
             ><path d="M3 5h18l-7 8v6l-4 2v-8z" /></svg>
