@@ -1,7 +1,7 @@
 import type { ImageData } from '@responsive-image/core';
 
 /**
- * The widths @responsive-image/vite-plugin makes of every photo, all WebP
+ * The widths @responsive-image/vite-plugin makes of every photo, all AVIF
  * (vite.config.mjs).
  */
 export const PHOTO_WIDTHS = [480, 960, 1440];
@@ -25,7 +25,7 @@ export function photoAttributes(photo: ImageData) {
   const srcset = srcsetOf(photo);
 
   return [
-    `src="${photo.imageUrlFor(fallback, 'webp')}"`,
+    `src="${photo.imageUrlFor(fallback, 'avif')}"`,
     `srcset="${srcset}"`,
     `sizes="${PROSE_SIZES}"`,
     `width="${fallback}"`,
@@ -38,7 +38,7 @@ export function photoAttributes(photo: ImageData) {
  */
 export function srcsetOf(photo: ImageData) {
   return (photo.availableWidths ?? PHOTO_WIDTHS)
-    .map((width) => `${photo.imageUrlFor(width, 'webp')} ${width}w`)
+    .map((width) => `${photo.imageUrlFor(width, 'avif')} ${width}w`)
     .join(', ');
 }
 
@@ -48,7 +48,7 @@ export function srcsetOf(photo: ImageData) {
 export function largestUrl(photo: ImageData) {
   return photo.imageUrlFor(
     (photo.availableWidths ?? PHOTO_WIDTHS).at(-1) ?? 1440,
-    'webp',
+    'avif',
   );
 }
 
@@ -56,5 +56,5 @@ export function largestUrl(photo: ImageData) {
  * A full URL of a mid-size photo, for link previews.
  */
 export function photoUrl(photo: ImageData) {
-  return photo.imageUrlFor(960, 'webp');
+  return photo.imageUrlFor(960, 'avif');
 }

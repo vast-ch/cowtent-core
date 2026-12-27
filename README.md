@@ -74,16 +74,22 @@ Its `package.json`:
 
 Every photo (a post's cover, its gallery, the ones in its text, the
 blog's `cover.jpg`) is made in three widths, 480, 960 and 1440 px, as
-WebP only, at quality 75 (`vite.config.mjs`, `app/content/photo.ts`).
-The browser picks the width it needs. WebP is what every browser of the
+AVIF only, at quality 50 (`vite.config.mjs`, `app/content/photo.ts`).
+The browser picks the width it needs. AVIF is what every browser of the
 last years shows; one that doesn't simply shows no photo. Link previews
 and the feed use the 960 px one.
 
-- A blog's own photos can be any size: the build makes the widths from
-  them. Adventuring Míša's 209 photos are 92 MB built, down from 231 MB
-  with a JPEG of every width too.
-- AVIF is explored and left for later: about 40 % smaller than WebP, but
-  much slower to make, and most link previews don't show it yet.
+- A blog's own photos can be any size and JPG, PNG, WebP or AVIF: the
+  build makes the widths from them. Adventuring Míša's 275 photos are
+  47 MB built (WebP made them 92 MB, a JPEG of every width too 231 MB).
+- Storing the photos as AVIF too keeps a blog's repo small:
+  Adventuring Míša's went from 170 MB to 84 MB, each photo still
+  covering 1600×1200 and keeping its GPS and capture time (for the pins
+  on the route map and the gallery's order).
+- AVIF is slow to make: that blog builds in about 4 minutes instead of
+  under 1.
+- JPEG XL is explored and left for later: the image library under
+  @responsive-image/vite-plugin (sharp) can't read or write it yet.
 
 ## Tables of posts
 

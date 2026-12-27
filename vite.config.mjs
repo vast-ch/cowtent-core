@@ -74,9 +74,9 @@ export default defineConfig({
   plugins: [
     blog({ site, content, language, base }),
     // Every photo imported with ?responsive, in the widths app/content/photo.ts
-    // expects: WebP only, which every browser of the last years shows, at a
-    // quality that keeps a 1440 px photo near 200 KB (README, "Photos")
-    responsiveImage({ w: [480, 960, 1440], format: ['webp'], quality: 75 }),
+    // expects: AVIF only, which every browser of the last years shows; link
+    // previews and the feed use the 960 px one too (README, "Photos")
+    responsiveImage({ w: [480, 960, 1440], format: ['avif'], quality: 50 }),
     ember(),
     babel({
       babelHelpers: 'runtime',

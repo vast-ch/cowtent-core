@@ -426,7 +426,7 @@ export async function routeMap(
   const pins = new Map<number, { pin: HTMLElement; marker: Marker }>();
 
   for (const { photo, caption, position, index } of placed) {
-    const pin = photoPin(photo.imageUrlFor(480, 'webp') ?? '', caption, 'map');
+    const pin = photoPin(photo.imageUrlFor(480, 'avif') ?? '', caption, 'map');
 
     pin.style.width = `${size}px`;
     pin.addEventListener('click', (event) => {
@@ -519,7 +519,7 @@ export async function routeMap(
                       caption,
                       route: each,
                       distance,
-                      src: photo.imageUrlFor(160, 'webp') ?? '',
+                      src: photo.imageUrlFor(160, 'avif') ?? '',
                     },
                   ];
                 }

@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.21.0 - 2026-12-27
+
+- **Photos are AVIF only, at quality 50.** Every width, link previews
+  and the feed's picture too: a blog's built photos are about half the
+  size of WebP (Adventuring Míša's 92 MB → 47 MB). AVIF is slower to
+  make, so a big blog builds in minutes rather than seconds. A browser
+  without AVIF shows no photo (README, "Photos").
+
 ## v0.20.0 - 2026-12-27
 
 - **Photos are WebP only, at quality 75.** No JPEG of every width any

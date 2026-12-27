@@ -10,7 +10,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { isListed, readAll } from '../../lib/content.mjs';
-import { photosOf } from '../../lib/cover.mjs';
+import { coverOf, photosOf } from '../../lib/cover.mjs';
 import { routesOf } from '../../lib/route.mjs';
 import { readSite } from '../../lib/site.mjs';
 
@@ -69,6 +69,13 @@ for (const post of posts) {
       assert.match(html, /srcset="[^"]*480w/, 'photos without srcset');
     }
     assert.match(html, /<meta property="og:title"/);
+    // Link previews: the cover's 960 px AVIF
+    if (coverOf(dirname(post.path))) {
+      assert.match(
+        html,
+        /<meta property="og:image" content="[^"]+-960w-[^"]+\.avif"/,
+      );
+    }
 
     // The facts: front matter, as a table before the story
     assert.equal(
@@ -77,7 +84,7 @@ for (const post of posts) {
       'facts table',
     );
 
-    // The gallery folder, each photo a link to its largest WebP
+    // The gallery folder, each photo a link to its largest AVIF
     // (1440 px, or less for a smaller original)
     const gallery = photosOf(dirname(post.path));
     const links = html.match(/<a [^>]*data-test-gallery-photo[^>]*>/g) ?? [];
@@ -86,7 +93,7 @@ for (const post of posts) {
     for (const link of links) {
       assert.match(
         link,
-        new RegExp(`href="${site.base}assets/[^"]+-\\d+w-[^"]+\\.webp"`),
+        new RegExp(`href="${site.base}assets/[^"]+-\\d+w-[^"]+\\.avif"`),
       );
     }
 
@@ -139,7 +146,10 @@ test('the RSS feed has every listed post, with absolute image URLs', () => {
 
   assert.doesNotMatch(rss, /src="\.\//, 'relative image URLs in the feed');
   assert.doesNotMatch(rss, /__(ASSET|PHOTO)_\d+__/);
-  assert.match(rss, /<enclosure url="https?:\/\/[^"]+-960w-[^"]+\.webp"/);
+  assert.match(
+    rss,
+    /<enclosure url="https?:\/\/[^"]+-960w-[^"]+\.avif" [^>]*type="image\/avif"/,
+  );
 });
 
 test('every link and file of the site is under its base path', () => {
