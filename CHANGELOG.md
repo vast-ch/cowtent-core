@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.19.0 - 2026-12-27
 
 - **Tabs.** A table of posts can have a tab per value of a column, like
   the sheets of a spreadsheet: `tabs: year` (the oldest first, `-year` the newest) in a view
@@ -117,13 +117,16 @@
   A tab is a pick of its column too: `?filter=year:2019`, `year:all`
   for every row; without one, the tab it opens on.
   What's picked shows next to the Filter button as pills in their
-  filter's colours: a click takes one away.
+  filter's colours: a click takes one away. The Filter button's chevron
+  points down to open the filters, up to close them.
 - **A post's tags and words link to the adventures, filtered.** A tag
   chip, and the country, region, fun scale and rating in the facts,
   open the home page with that value picked. The sidebar's filters are
   off while they move into the pages: the tag cloud, the facts' ranges
   and `/?tags=` with them. Explore has no built-in Adventures link; a
-  blog lists its adventures page in `menu:` like any other.
+  blog lists its adventures page in `menu:` like any other. The post
+  page's own tags are the same chips, linking the same way.
+- `featured:` is gone from a post's front matter: nothing showed it.
 
 ### Fixes
 
