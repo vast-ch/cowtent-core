@@ -1,5 +1,5 @@
 import Component from '@glimmer/component';
-import { tracked } from '@glimmer/tracking';
+import { cached, tracked } from '@glimmer/tracking';
 import { fn, hash } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { htmlSafe } from '@ember/template';
@@ -158,6 +158,7 @@ export class SmartTable extends Component<{
     return this.args.data.rows.some((row) => row.values !== undefined);
   }
 
+  @cached
   get texts() {
     return this.args.data.rows.map((row) => row.text);
   }
@@ -167,6 +168,7 @@ export class SmartTable extends Component<{
    * limits of each from its values, as the sidebar's (lib/limits.mjs),
    * time in hours
    */
+  @cached
   get ranges() {
     const ranges = new Map<number, { limits: number[]; unit?: string }>();
 
@@ -190,6 +192,7 @@ export class SmartTable extends Component<{
    * What each row filters by: its cells' text, a range's name in place of
    * a number (< 20 km), and what that sorts by (its limit)
    */
+  @cached
   get filterTexts() {
     return this.args.data.rows.map((row) =>
       row.text.map((text, column) => {
@@ -210,12 +213,14 @@ export class SmartTable extends Component<{
   }
 
   /** What each row sorts by: its cells' values, else their text */
+  @cached
   get keys() {
     return this.args.data.rows.map((row) =>
       row.text.map((text, column) => row.values?.[column] ?? text),
     );
   }
 
+  @cached
   get kinds(): Kind[] {
     return this.args.data.headers.map(
       (_, column) =>
@@ -225,6 +230,7 @@ export class SmartTable extends Component<{
   }
 
   /** Only the columns with values that repeat */
+  @cached
   get filters(): { name: string; column: number; filter: Filter }[] {
     return this.args.data.headers
       .map((name, column) => ({
