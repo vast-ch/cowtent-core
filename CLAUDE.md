@@ -11,8 +11,11 @@ runs `cowtent build` (`bin/cowtent.mjs`).
 - `vite.config.mjs`: `@content` is the blog's folder (the fixtures in
   `EMBER_ENV=test`), `lib/site.mjs` reads its site.yaml.
 - `lib/vite-plugin-blog.mjs`: Markdown modules, `virtual:blog-site` (settings
-  and translations with the blog's tag names), `virtual:blog-cover`, rss.xml,
-  robots.txt, favicon.svg.
+  and translations with the blog's tag names), `virtual:blog-cover`,
+  `virtual:blog-limits` (the sidebar's filter ranges), rss.xml, robots.txt,
+  favicon.svg. What doesn't change while a reader uses the page (the
+  filters' ranges, a table's too) is worked out at build time, not in the
+  browser.
 - `lib/host.mjs`: after prerendering, the CSP as a `<meta>` in every page
   (hashes of its inline scripts) and `dist/_headers`, so a blog's host
   config is only `pnpm build` and `dist`.

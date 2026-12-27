@@ -27,6 +27,13 @@ declare module 'virtual:blog-site' {
   export const language: { locale: string; messages: Record<string, string> };
 }
 
+// The limits of the sidebar's filters of the facts, a group's each
+// (lib/fact-limits.mjs): { distance: [10, 20, 50, 100], ... }
+declare module 'virtual:blog-limits' {
+  const limits: Record<string, number[]>;
+  export default limits;
+}
+
 // The blog's cover.jpg, the sidebar photo
 declare module 'virtual:blog-cover' {
   import type { ImageData } from '@responsive-image/core';

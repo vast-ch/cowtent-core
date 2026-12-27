@@ -1,6 +1,3 @@
-export const MAX_LIMITS: number;
-export function roundAbove(value: number): number;
-export function intervalOf(limits: number[], value: number): number | undefined;
 export function limitsOf(
   values: number[],
   round?: (value: number) => number,
@@ -9,3 +6,9 @@ export function rangeOf(
   limits: number[],
   value: number,
 ): { limit: number | undefined; over: boolean };
+export function rangeName(
+  limits: number[],
+  value: number,
+  unit?: string,
+): string;
+export function rangeNames(limits: number[], unit?: string): string[];

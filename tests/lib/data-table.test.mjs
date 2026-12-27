@@ -197,8 +197,16 @@ test('a table block is a table to sort and filter, with its totals', () => {
   );
   assert.match(
     html,
-    /<th data-kind="number" data-format="number" data-unit="km" data-decimals="1" data-total="sum" data-filter="ranges">Distance<\/th>/,
-    'a number with filter: true filters by ranges',
+    /<th data-kind="number" data-format="number" data-unit="km" data-decimals="1" data-total="sum" data-filter="choices" data-ranges="\[&quot;&lt; 30 km&quot;,&quot;&gt; 30 km&quot;\]">Distance<\/th>/,
+    'a number with filter: true filters by ranges, worked out here',
+  );
+  assert.match(
+    html,
+    /<td data-value="27" data-scale="[^"]*" data-range="&lt; 30 km">/,
+  );
+  assert.match(
+    html,
+    /<td data-value="50" data-scale="[^"]*" data-range="&gt; 30 km">/,
   );
   assert.match(html, /<td data-value="360"[^>]*>6:00:00<\/td>/);
   assert.match(html, /<td data-value="2025-08-22">22 Aug 2025<\/td>/);
@@ -506,18 +514,21 @@ test('a column with scale: is coloured between the lowest and the highest of eve
 
   assert.match(
     html,
-    /<td data-value="27" data-scale="0.00">27.0 km<\/td>/,
+    /<td data-value="27" data-scale="0.00"[^>]*>27.0 km<\/td>/,
     'the shortest of every race',
   );
-  assert.match(html, /<td data-value="50" data-scale="1.00">50.0 km<\/td>/);
   assert.match(
     html,
-    /<td data-value="3000" data-scale="1.00">/,
+    /<td data-value="50" data-scale="1.00"[^>]*>50.0 km<\/td>/,
+  );
+  assert.match(
+    html,
+    /<td data-value="3000" data-scale="1.00"/,
     'its own column',
   );
   assert.match(
     html,
-    /<td data-value="2500" data-scale="0.62">/,
+    /<td data-value="2500" data-scale="0.62"/,
     'the planned race counts too, whatever where: picks',
   );
   assert.doesNotMatch(

@@ -99,12 +99,15 @@ function readTable(table: HTMLTableElement): TableData | undefined {
       values: isOfPosts
         ? [...row.cells].map((cell) => cell.dataset.value)
         : undefined,
+      ranges: isOfPosts
+        ? [...row.cells].map((cell) => cell.dataset.range)
+        : undefined,
     })),
   };
 }
 
 function columnOf(cell: HTMLTableCellElement): ColumnData {
-  const { kind, filter, total, format, unit, decimals } = cell.dataset;
+  const { kind, filter, total, format, unit, decimals, ranges } = cell.dataset;
 
   return {
     kind: kind as ColumnData['kind'],
@@ -113,6 +116,7 @@ function columnOf(cell: HTMLTableCellElement): ColumnData {
     format: format as ColumnData['format'],
     unit,
     decimals: decimals === undefined ? undefined : Number(decimals),
+    ranges: ranges === undefined ? undefined : (JSON.parse(ranges) as string[]),
   };
 }
 

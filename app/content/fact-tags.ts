@@ -1,4 +1,7 @@
-import { limitsOf, rangeOf } from '../../lib/limits.mjs';
+import limits from 'virtual:blog-limits';
+
+import { DIMENSIONS } from '../../lib/fact-limits.mjs';
+import { rangeOf } from '../../lib/limits.mjs';
 import { ratingTag } from '../../lib/rating.mjs';
 
 import type { Facts } from './schemas.ts';
@@ -10,67 +13,8 @@ export type PostMeta = {
   listed?: boolean;
 };
 
-// A draft's meta is null in a build (lib/vite-plugin-blog.mjs)
-const POSTS = Object.values(
-  import.meta.glob<PostMeta | null>('@content/posts/*/index.md', {
-    query: '?meta',
-    import: 'default',
-    eager: true,
-  }),
-  // listed: false isn't on the front page, so not in its filters either
-).filter((post): post is PostMeta => post !== null && post.listed !== false);
-
-const hours = (time: string) => {
-  const [h = 0, m = 0, s = 0] = time.split(':').map(Number);
-
-  return h + m / 60 + s / 3600;
-};
-
-/**
- * The numbers in `facts:` that the front page can be filtered by, as tags
- * that aren't in the front matter. They are intervals named by their upper
- * limit: `distance/under-20km` is every post with 15 to 20 km, when the
- * limit below is 15 km. The last one is open: `distance/over-100km`.
- */
-const DIMENSIONS: {
-  group: string;
-  unit: string;
-  of: (facts: Facts) => number | undefined;
-  round?: (value: number) => number;
-}[] = [
-  { group: 'ascent', unit: 'm', of: (facts: Facts) => facts.ascent },
-  { group: 'distance', unit: 'km', of: (facts: Facts) => facts.distance },
-  {
-    group: 'time',
-    unit: 'h',
-    of: (facts: Facts) => {
-      const time = facts.duration ?? facts.movingTime;
-
-      return time === undefined ? undefined : hours(time);
-    },
-  },
-  {
-    // Ascent over distance, in % (pct in the id, as % is no good in a URL)
-    group: 'gradient',
-    unit: 'pct',
-    of: ({ ascent, distance }: Facts) =>
-      ascent === undefined || !distance ? undefined : ascent / distance / 10,
-    // Steps of 5 %: a hill doesn't get twice as steep a step
-    round: (value: number) => Math.floor(value / 5) * 5 + 5,
-  },
-];
-
-const LIMITS = new Map(
-  DIMENSIONS.map(({ group, of, round }) => [
-    group,
-    limitsOf(
-      POSTS.map((post) => post.facts && of(post.facts)).filter(
-        (value): value is number => value !== undefined && value > 0,
-      ),
-      round,
-    ),
-  ]),
-);
+// Worked out at build time, from every post on the front page
+const LIMITS = new Map(Object.entries(limits));
 
 const FACT_TAG =
   /^(ascent|distance|time|gradient)\/(under|over)-([\d.]+)(?:m|km|h|pct)$/;

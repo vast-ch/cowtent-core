@@ -87,10 +87,15 @@
 
 - **A number filters a table by ranges.** `filter: true` on a number
   column filters by up to five ranges of it (`< 20 km` … `> 50 km`, time
-  in hours), worked out from the table's values with the same code as
-  the sidebar's filters (`lib/limits.mjs`). Only the columns a view
-  shows filter. The races template's distance, ascent, gradient and time
-  have it.
+  in hours), worked out at build time from the table's values with the
+  same code as the sidebar's filters (`lib/limits.mjs`): they don't
+  change while a reader filters, so the page only reads them. Only the
+  columns a view shows filter. The races template's distance, ascent,
+  gradient and time have it.
+- **The sidebar's filters are worked out at build time.** The limits of
+  altitude gain, distance, time and gradient come with the build
+  (`virtual:blog-limits`), not from every post's facts in the reader's
+  browser.
 
 ### Fixes
 

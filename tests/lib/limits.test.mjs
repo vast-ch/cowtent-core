@@ -1,20 +1,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { limitsOf, rangeOf, roundAbove } from '../../lib/limits.mjs';
-
-test('a limit is the round number just above a value', () => {
-  assert.equal(roundAbove(42), 50);
-  assert.equal(roundAbove(100), 150);
-  assert.equal(roundAbove(1.2), 1.5);
-  assert.equal(roundAbove(2468), 3000);
-});
+import { limitsOf, rangeNames, rangeOf } from '../../lib/limits.mjs';
 
 test('at most five limits, the emptiest ranges merged', () => {
   const limits = limitsOf([3, 8, 12, 18, 25, 42, 60, 85, 110, 160]);
 
   assert.ok(limits.length <= 5, String(limits));
-  assert.deepEqual(limitsOf([42, 100]), [50, 150]);
+  assert.deepEqual(
+    limitsOf([42, 100]),
+    [50, 150],
+    'each the round number just above a value',
+  );
 });
 
 test('a value is in the range of its limit, the top one open', () => {
@@ -28,4 +25,12 @@ test('a value is in the range of its limit, the top one open', () => {
     { limit: 50, over: true },
     'on the limit: the open range, not one of its own up to the last',
   );
+});
+
+test('the ranges are named in order, the open one last', () => {
+  assert.deepEqual(rangeNames([10, 20, 50], 'km'), [
+    '< 10 km',
+    '< 20 km',
+    '> 20 km',
+  ]);
 });
