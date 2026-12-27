@@ -24,11 +24,14 @@ const routeMaps = modifier((element: HTMLElement) => {
   };
 });
 
-// A table of posts with as: graph (lib/data-table.mjs): the bars drawn in
-// the charts' frames the build wrote (app/content/table-graph.ts)
+// A table of posts with as: graph (lib/data-table.mjs): drawn from its data
+// in the browser (app/content/table-graph.ts), never in the prerender, whose
+// page keeps only the data
 const tableGraphs = modifier(
   (element: HTMLElement, [, html]: [unknown, string]) => {
     void html;
+
+    if (import.meta.env.SSR) return;
 
     const graphs = [
       ...element.querySelectorAll<HTMLElement>('[data-graph]'),

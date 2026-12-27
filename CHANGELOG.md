@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.19.3 - 2026-12-27
+
+### Fixes
+
+- A graph is drawn only in the browser, not in the prerender, so the
+  built page keeps just its data. v0.19.2 cleared the prerender's empty
+  figures instead; they aren't made any more.
+
 ## v0.19.2 - 2026-12-27
 
 ### Fixes

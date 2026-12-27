@@ -118,6 +118,12 @@ for (const { id, title, source } of readAll(root, 'pages')) {
       source.match(/^```table\s*$/gm)?.length ?? 0,
       'tables of posts',
     );
+    // A graph is only its data: drawn in the browser, not in the prerender
+    assert.doesNotMatch(
+      html,
+      /<div [^>]*data-graph=[^>]*>\s*<figure/,
+      'no graph drawn in the prerender',
+    );
   });
 }
 
