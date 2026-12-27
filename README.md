@@ -17,20 +17,20 @@ Version 0.18.0, see [CHANGELOG.md](CHANGELOG.md).
 
 ## Screenshots
 
-The front page of the dummy blog of the tests (`tests/fixtures/content/`)
-in each theme.
+The home page (Adventures) of the dummy blog of the tests
+(`tests/fixtures/content/`) in each theme.
 
 ### alps
 
-![The front page in alps](docs/screenshots/theme-alps.png)
+![The home page in alps](docs/screenshots/theme-alps.png)
 
 ### basecamp
 
-![The front page in basecamp](docs/screenshots/theme-basecamp.png)
+![The home page in basecamp](docs/screenshots/theme-basecamp.png)
 
 ### night
 
-![The front page in night](docs/screenshots/theme-night.png)
+![The home page in night](docs/screenshots/theme-night.png)
 
 ## A blog's folder
 
@@ -104,7 +104,7 @@ view: all
 - A template (`tables/<name>.yaml`) names the block of its posts
   (`from: race`), its columns and its views. A post with that block is a
   row, and every key in the block must be a column. Without `from:`,
-  every post on the front page is a row, its columns read from its front
+  every listed post is a row, its columns read from its front
   matter: core's `adventures` (`title`, `date`, `tags`, `facts.distance`...).
 - `columns:` is a map, each column under its id, in the order of the
   table. A column is read by its id from the block (`distance` is
@@ -231,7 +231,8 @@ table`.
   filters (`app/components/smart-table.gts`), its footer the totals of the
   rows the filter leaves.
 - A post with `listed: false` has its page and is in the tables, but not
-  on the front page, in the feed or in the tags: a race not run yet, say.
+  in the lists (`as: list`), the feed or the filters: a race not run yet,
+  say.
 
 ## Wider pages
 
@@ -297,7 +298,7 @@ every key of en.yaml (`tests/lib/language.test.mjs` checks).
 A theme is a folder in `app/themes/`, listed in `app/themes/index.ts` and
 `lib/themes.mjs`. It draws the parts of the page its own way as templates:
 `layout.gts`, the frame of every page (header, sidebar, footer), and
-`post-list.gts`, the posts on the front page. They're built from the shared
+`post-list.gts`, a list of posts (a table `as: list`, the Adventures page). They're built from the shared
 components (`app/components/`: the post cover, its tags, the sidebar's
 sections), and the posts and pages themselves are the same in every theme.
 A theme has no CSS: everything is Tailwind classes in its templates, its
