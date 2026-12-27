@@ -15,7 +15,6 @@ export const PostSchema = withDefaults({
     { kind: 'field', name: 'title' },
     { kind: 'field', name: 'date' },
     { kind: 'field', name: 'excerpt' },
-    { kind: 'field', name: 'featured' },
     // false for a draft, which only the dev server has (lib/content.mjs)
     { kind: 'field', name: 'published' },
     // Typed for filtering, plus the rows to show (lib/facts.mjs)
@@ -89,7 +88,6 @@ export interface Post {
   title: string;
   date: string;
   excerpt: string;
-  featured?: boolean;
   published?: boolean;
   facts?: Facts;
   html?: string;
