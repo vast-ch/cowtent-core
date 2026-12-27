@@ -77,7 +77,7 @@ for (const post of posts) {
       'facts table',
     );
 
-    // The gallery folder, each photo a link to its largest JPEG
+    // The gallery folder, each photo a link to its largest WebP
     // (1440 px, or less for a smaller original)
     const gallery = photosOf(dirname(post.path));
     const links = html.match(/<a [^>]*data-test-gallery-photo[^>]*>/g) ?? [];
@@ -86,7 +86,7 @@ for (const post of posts) {
     for (const link of links) {
       assert.match(
         link,
-        new RegExp(`href="${site.base}assets/[^"]+-\\d+w-[^"]+\\.jpg"`),
+        new RegExp(`href="${site.base}assets/[^"]+-\\d+w-[^"]+\\.webp"`),
       );
     }
 
@@ -139,7 +139,7 @@ test('the RSS feed has every listed post, with absolute image URLs', () => {
 
   assert.doesNotMatch(rss, /src="\.\//, 'relative image URLs in the feed');
   assert.doesNotMatch(rss, /__(ASSET|PHOTO)_\d+__/);
-  assert.match(rss, /<enclosure url="https?:\/\/[^"]+-960w-[^"]+\.jpg"/);
+  assert.match(rss, /<enclosure url="https?:\/\/[^"]+-960w-[^"]+\.webp"/);
 });
 
 test('every link and file of the site is under its base path', () => {

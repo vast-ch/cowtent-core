@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.20.0 - 2026-12-27
+
+- **Photos are WebP only, at quality 75.** No JPEG of every width any
+  more: a blog's built photos are less than half the size (Adventuring
+  Míša's 231 MB → 92 MB), and the build makes half as many. Still three
+  widths, 480, 960 and 1440 px. Link previews and the feed use the 960
+  px WebP. A browser without WebP shows no photo. AVIF is left for
+  later (README, "Photos").
+
 ## v0.19.3 - 2026-12-27
 
 ### Fixes

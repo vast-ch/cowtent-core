@@ -1,7 +1,7 @@
 import type { ImageData } from '@responsive-image/core';
 
 /**
- * The widths and formats @responsive-image/vite-plugin makes of every photo
+ * The widths @responsive-image/vite-plugin makes of every photo, all WebP
  * (vite.config.mjs).
  */
 export const PHOTO_WIDTHS = [480, 960, 1440];
@@ -13,8 +13,8 @@ export const PROSE_SIZES = '(min-width: 768px) 42rem, 100vw';
 
 /**
  * The attributes of a photo in a post's HTML, which comes from Markdown and
- * so can't use <ResponsiveImage>: WebP in every width for the browser to
- * pick from, a JPEG fallback, and the size, so the page doesn't jump.
+ * so can't use <ResponsiveImage>: every width for the browser to pick from,
+ * and the size, so the page doesn't jump.
  */
 export function photoAttributes(photo: ImageData) {
   const widths = photo.availableWidths ?? PHOTO_WIDTHS;
@@ -25,7 +25,7 @@ export function photoAttributes(photo: ImageData) {
   const srcset = srcsetOf(photo);
 
   return [
-    `src="${photo.imageUrlFor(fallback, 'jpeg')}"`,
+    `src="${photo.imageUrlFor(fallback, 'webp')}"`,
     `srcset="${srcset}"`,
     `sizes="${PROSE_SIZES}"`,
     `width="${fallback}"`,
@@ -36,25 +36,25 @@ export function photoAttributes(photo: ImageData) {
 /**
  * Every width of a photo, for the browser to pick from.
  */
-export function srcsetOf(photo: ImageData, format: 'webp' | 'jpeg' = 'webp') {
+export function srcsetOf(photo: ImageData) {
   return (photo.availableWidths ?? PHOTO_WIDTHS)
-    .map((width) => `${photo.imageUrlFor(width, format)} ${width}w`)
+    .map((width) => `${photo.imageUrlFor(width, 'webp')} ${width}w`)
     .join(', ');
 }
 
 /**
- * The largest JPEG, for links to a photo.
+ * The largest width, for links to a photo.
  */
 export function largestUrl(photo: ImageData) {
   return photo.imageUrlFor(
     (photo.availableWidths ?? PHOTO_WIDTHS).at(-1) ?? 1440,
-    'jpeg',
+    'webp',
   );
 }
 
 /**
- * A full URL of a mid-size JPEG, for link previews.
+ * A full URL of a mid-size photo, for link previews.
  */
 export function photoUrl(photo: ImageData) {
-  return photo.imageUrlFor(960, 'jpeg');
+  return photo.imageUrlFor(960, 'webp');
 }

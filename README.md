@@ -70,6 +70,21 @@ Its `package.json`:
   `404.html`; then it checks every post and page made it in, with its
   photos, links and feed (`tests/output/site.test.mjs`), and fails if not
 
+## Photos
+
+Every photo (a post's cover, its gallery, the ones in its text, the
+blog's `cover.jpg`) is made in three widths, 480, 960 and 1440 px, as
+WebP only, at quality 75 (`vite.config.mjs`, `app/content/photo.ts`).
+The browser picks the width it needs. WebP is what every browser of the
+last years shows; one that doesn't simply shows no photo. Link previews
+and the feed use the 960 px one.
+
+- A blog's own photos can be any size: the build makes the widths from
+  them. Adventuring Míša's 209 photos are 92 MB built, down from 231 MB
+  with a JPEG of every width too.
+- AVIF is explored and left for later: about 40 % smaller than WebP, but
+  much slower to make, and most link previews don't show it yet.
+
 ## Tables of posts
 
 Pages made from posts, in three parts:
