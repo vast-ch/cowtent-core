@@ -1,7 +1,7 @@
 # cowtent-core
 
 **cowtent** = cow + tent = content, the platform of an outdoor blog. Markdown posts with photos, a gallery,
-facts (distance, ascent, time), checklists, tables that sort and filter, tables of posts (races with their results and totals), a post's Markdown next to it, a post's routes on OpenStreetMap, in 3D too, with their points and photos, tags and filters, themes, an RSS feed,
+facts (distance, ascent, time), checklists, tables that sort and filter, pages made from posts (lists, tables and graphs, each with its filter), a post's Markdown next to it, a post's routes on OpenStreetMap, in 3D too, with their points and photos, tags and filters, themes, an RSS feed,
 prerendered to a static site. Ember 7 (compatless) on Vite, WarpDrive,
 Tailwind CSS 4.
 
@@ -13,7 +13,7 @@ Outfit, Figtree, Rokkitt and Bitter, are under the SIL Open Font License
 and installed from npm. The photos of the dummy blog of the tests are from
 Lorem Picsum, under the Unsplash License (tests/fixtures/PHOTOS.md).
 
-Version 0.18.0, see [CHANGELOG.md](CHANGELOG.md).
+What's new: [CHANGELOG.md](CHANGELOG.md).
 
 ## Screenshots
 
@@ -72,10 +72,17 @@ Its `package.json`:
 
 ## Tables of posts
 
-A post can be a row of a table, races say: its numbers in a block of its
-own in the front matter, and a page that shows them as a table that sorts,
-filters and adds up the rows shown. Core has one, `tables/races.yaml`,
-with every field in its comment:
+Pages made from posts, in three parts:
+
+1. **A template**, `tables/<name>.yaml`: which posts are rows, their
+   columns, and named views. Core has `races` and `adventures`.
+2. **The posts**: a race is a post with a `race:` block; for
+   `adventures`, every post is a row.
+3. **A `table` block** on a page: a template and a view, drawn as a
+   table (`as: table`), bar charts (`as: graph`) or the theme's list of
+   posts (`as: list`), each with its filter.
+
+A race's block, every field explained in `tables/races.yaml`:
 
 ```yaml
 race:
@@ -92,7 +99,7 @@ race:
 ```
 
 A page shows it with a block, a view of the template or its own settings
-(`where`, `sort`, `columns`, `group`):
+(`where`, `sort`, `columns`, `group`, `as`):
 
 ````md
 ```table
@@ -100,6 +107,8 @@ template: races
 view: all
 ```
 ````
+
+### Templates and columns
 
 - A template (`tables/<name>.yaml`) names the block of its posts
   (`from: race`), its columns and its views. A post with that block is a
@@ -122,23 +131,31 @@ view: all
   (`position:`) is a number read by its id. A number shows `decimals:`
   after the point (none by default, so a year reads 2025) and groups its
   thousands from 10,000 up, then its `unit:`. A column can have a
-  `total:` (sum, avg, min, max, count) for the footer, `filter: true` to
-  filter by its values however many (a number: by up to five ranges of
-  it, `< 20 km` … `> 50 km`, worked out at build time from the table's
-  values, `lib/limits.mjs`, and written on its header and cells), and
-  `scale:`. A `type: tags` column is a post's tags, and a text column
-  can hold a list (`region: [Bern, Fribourg]`): both filter by each
-  value. A choice that would leave no row, with what's picked in the
-  other columns, is struck through. What's picked is in the page's
-  address, one `filter` query parameter by the columns' ids
-  (`?filter=country:Scotland;tags:Munro`, `app/content/table-filter.ts`),
-  its tab too (`year:2019`, `year:all`),
-  to bookmark or send; a post's tags and the words of its facts link to
-  the home page with theirs picked.
+  `total:` (sum, avg, min, max, count) for the footer, `filter: true`
+  (below) and `scale:`. A `type: tags` column is a post's tags, and a
+  text column can hold a list (`region: [Bern, Fribourg]`).
 - A text column takes any value its posts have; a typo is one more value
   in the filter. Its values can be worded in the language files (below).
 - The block is the table's; a post's `facts:` are its article's, and the
   fact box shows only those.
+
+### Filters
+
+- `filter: true` on a column makes it a row of the Filter: its values,
+  each one of a list or of a post's tags. A number filters by up to five
+  ranges, `< 20 km` … `> 50 km`, worked out at build time from the
+  table's values (`lib/limits.mjs`) and written on its header and cells.
+- A choice that would leave no row, with what's picked in the other
+  columns, is struck through. Two picks in one column are either; picks
+  in different columns are both.
+- What's picked is in the page's address, one `filter` query parameter
+  by the columns' ids (`?filter=country:Scotland;tags:Munro`,
+  `app/content/table-filter.ts`), its tab too (`year:2019`, `year:all`),
+  to bookmark or send. A post's tags and the words of its facts link to
+  the home page with theirs picked.
+
+### Views: rows, groups, graphs and lists
+
 - A view picks rows (`where: { type: [Trail, Ultra] }`), sorts them
   (`sort: -date`; without it by the date column, the oldest first, else
   by the title), picks columns, or makes a row a value of a column with
@@ -169,6 +186,8 @@ view: all
   or an expression, worked out in the reader's browser, so a site built
   in December opens on the new year in January: `year(today())` is this
   year's. `tabs: null` in a block takes a view's away.
+
+### A blog's own template
 
 A blog's own template, its hikes say, is the same:
 
@@ -209,6 +228,9 @@ views:
 
 - A blog's own `tables/<name>.yaml` adds a template, or takes the place of
   core's of the same name.
+
+### Words, colours and checks
+
 - A table's words are in the language files, not in its template, under
   `tables.<template>`: `columns.<column>` the heading,
   `values.<column>.<value>` a text column's value (`type: Ultra` as
