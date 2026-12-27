@@ -1,4 +1,3 @@
-import { hash } from '@ember/helper';
 import { LinkTo } from '@ember/routing';
 
 import { ResponsiveImage } from '@responsive-image/ember';
@@ -53,7 +52,6 @@ export const Layout: TOC<{
       <div class="mx-auto flex max-w-6xl items-center gap-6 px-8 pt-10 pb-8">
         <LinkTo
           @route="index"
-          @query={{hash tags=""}}
           class="shrink-0"
           aria-label={{t "layout.homepage"}}
         >
@@ -67,10 +65,7 @@ export const Layout: TOC<{
         </LinkTo>
         <div class="min-w-0 flex-1">
           <p class="font-display text-5xl font-bold text-stone-900">
-            <LinkTo
-              @route="index"
-              @query={{hash tags=""}}
-            >{{site.title}}</LinkTo>
+            <LinkTo @route="index">{{site.title}}</LinkTo>
           </p>
           {{#if site.description}}
             <p class="mt-2 text-stone-700 italic">{{site.description}}</p>

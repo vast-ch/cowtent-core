@@ -310,6 +310,14 @@ module('Acceptance | blog', function (hooks) {
     assert.dom('.smart-table-count').hasText('1 of 4');
 
     await visit('/2022-07-03-big-skyrace');
+    await click('[data-test-post-tag="running"]');
+    assert.strictEqual(
+      currentURL(),
+      '/page/adventures?filter=tags%3ARunning',
+      'the same from the post itself',
+    );
+
+    await visit('/2022-07-03-big-skyrace');
     await click('[data-test-fact-filter="country"]');
     assert.strictEqual(
       currentURL(),

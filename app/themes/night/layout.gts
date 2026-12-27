@@ -1,4 +1,3 @@
-import { hash } from '@ember/helper';
 import { LinkTo } from '@ember/routing';
 
 import { ResponsiveImage } from '@responsive-image/ember';
@@ -99,7 +98,6 @@ export const Layout: TOC<{
       <div class="mx-auto flex h-16 max-w-6xl items-center gap-8 px-8">
         <LinkTo
           @route="index"
-          @query={{hash tags=""}}
           class="flex min-w-0 items-center gap-3 font-display text-xl font-semibold text-stone-900"
         >
           <ResponsiveImage

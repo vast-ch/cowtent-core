@@ -1,9 +1,7 @@
-import { hash } from '@ember/helper';
 import { LinkTo } from '@ember/routing';
 
 import { ResponsiveImage } from '@responsive-image/ember';
 import { t } from 'ember-intl';
-import { Chip } from 'frontile';
 import { pageTitle } from 'ember-page-title';
 import site from 'virtual:blog-site';
 
@@ -15,11 +13,11 @@ import { Gallery } from '../components/gallery.gts';
 import { Head } from '../components/head.gts';
 import { NotFound } from '../components/not-found.gts';
 import { PostSource } from '../components/post-source.gts';
+import { PostTags } from '../components/post-tags.gts';
 import { Prose } from '../components/prose.gts';
 import { Route } from '../components/route.gts';
 import { postCover } from '../content/covers.ts';
 import { PROSE_SIZES, photoUrl } from '../content/photo.ts';
-import { tagChip, tagKey } from '../content/tag-cloud.ts';
 import { wideOf, widthClass } from '../content/width.ts';
 
 import type { TOC } from '@ember/component/template-only';
@@ -86,25 +84,8 @@ const Neighbour: TOC<{
         >
           {{post.title}}
         </h1>
-        {{#if post.tags.length}}
-          <ul class="mt-5 flex flex-wrap gap-2">
-            {{#each post.tags as |tag|}}
-              <li>
-                <Chip
-                  @variant="soft"
-                  @color="primary"
-                  @class="relative px-2.5 {{tagChip
-                    tag
-                  }} has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-primary"
-                ><LinkTo
-                    @route="index"
-                    @query={{hash tags=tag}}
-                    class="after:absolute after:inset-0 focus-visible:outline-none"
-                  >{{t (tagKey tag)}}</LinkTo></Chip>
-              </li>
-            {{/each}}
-          </ul>
-        {{/if}}
+        {{! Each a link to the adventures, filtered by it }}
+        <PostTags @post={{post}} class="mt-5" />
 
         {{#if site.showSource}}
           <PostSource @post={{post}} @routes={{@model.routes}} />
