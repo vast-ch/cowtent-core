@@ -231,7 +231,7 @@ test('a view with tabs: a tab a value of a column, which leaves the table', () =
 
   assert.match(
     html,
-    /^<table data-sort="" data-filter="" data-table="races" data-tabs="\[&quot;2024&quot;,&quot;2025&quot;\]" data-tab-label="Year" data-tab-default="year\(today\(\)\)">/,
+    /^<table data-sort="" data-filter="" data-table="races" data-tabs="\[&quot;2024&quot;,&quot;2025&quot;\]" data-tab-label="Year" data-tab-id="year" data-tab-default="year\(today\(\)\)">/,
     'the oldest first, as the graphs, opening on this year',
   );
   assert.match(html, /<tr data-tab="2025"><td data-value="Sky">/);

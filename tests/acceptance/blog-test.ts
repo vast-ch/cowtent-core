@@ -1073,6 +1073,31 @@ module('Acceptance | blog', function (hooks) {
     assert.dom('th', all).doesNotIncludeText('Year');
   });
 
+  test('the tab is in the address, a pick of its column', async function (assert) {
+    await visit('/page/races');
+
+    const tab = (name: string) =>
+      [...document.querySelectorAll('.smart-table-tab')].find(
+        (one) => one.textContent.trim() === name,
+      )!;
+
+    await click(tab('2024'));
+    assert.strictEqual(currentURL(), '/page/races?filter=year%3A2024');
+
+    await click(tab('All'));
+    assert.strictEqual(
+      currentURL(),
+      '/page/races?filter=year%3Aall',
+      'all of them, as tab: all says it',
+    );
+
+    await visit('/about');
+    await visit('/page/races?filter=year%3A2022');
+    assert
+      .dom(tab('2022'))
+      .hasAttribute('aria-selected', 'true', 'a link opens on its tab');
+  });
+
   test('a table of posts sorts, filters and totals the rows shown', async function (assert) {
     await visit('/page/races');
 

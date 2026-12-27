@@ -114,6 +114,8 @@
 - **A filter is in the address**, to bookmark or send: one `filter`
   query parameter, each column by its id and its values after it
   (`?filter=country:Scotland;tags:Munro`), for every table of the page.
+  A tab is a pick of its column too: `?filter=year:2019`, `year:all`
+  for every row; without one, the tab it opens on.
   What's picked shows next to the Filter button as pills in their
   filter's colours: a click takes one away.
 - **A post's tags and words link to the adventures, filtered.** A tag

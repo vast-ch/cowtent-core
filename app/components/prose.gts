@@ -68,7 +68,7 @@ function readTable(table: HTMLTableElement): TableData | undefined {
   // each cell's value
   const isOfPosts = table.dataset.table !== undefined;
 
-  const { tabs, tabLabel, tabDefault } = table.dataset;
+  const { tabs, tabLabel, tabDefault, tabId } = table.dataset;
 
   return {
     headers,
@@ -77,6 +77,7 @@ function readTable(table: HTMLTableElement): TableData | undefined {
       ? {
           values: JSON.parse(tabs) as string[],
           label: tabLabel ?? '',
+          id: tabId,
           initial: tabDefault,
         }
       : undefined,

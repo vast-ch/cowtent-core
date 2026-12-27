@@ -132,6 +132,7 @@ view: all
   other columns, is struck through. What's picked is in the page's
   address, one `filter` query parameter by the columns' ids
   (`?filter=country:Scotland;tags:Munro`, `app/content/table-filter.ts`),
+  its tab too (`year:2019`, `year:all`),
   to bookmark or send; a post's tags and the words of its facts link to
   the home page with theirs picked.
 - A text column takes any value its posts have; a typo is one more value

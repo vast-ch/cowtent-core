@@ -67,7 +67,13 @@ export interface TableData {
    * (its name, `all` the one with every row, or an expression:
    * `year(today())` this year's, lib/expression.mjs)
    */
-  tabs?: { values: string[]; label: string; initial?: string };
+  tabs?: {
+    values: string[];
+    label: string;
+    initial?: string;
+    /** Its column's id, its key in the address (?filter=year:2019) */
+    id?: string;
+  };
   /**
    * Each row's cells: as HTML to show, as text to filter, and as the value
    * to sort and total by when it has one (a table of posts)
@@ -167,7 +173,6 @@ export class SmartTable extends Component<{
 
   @service declare router: RouterService;
   @tracked isOpen = false;
-  @tracked pickedTab?: string;
 
   /** The tabs, then the one with every row */
   get tabs() {
@@ -176,12 +181,23 @@ export class SmartTable extends Component<{
     return tabs ? [...tabs.values, ALL] : undefined;
   }
 
-  /** The tab shown: the one clicked, else the one it opens on */
+  /** The tab's key in the address, ?filter=year:2019 (year:all, all of them) */
+  get tabKey() {
+    const tabs = this.args.data.tabs;
+
+    return tabs ? (tabs.id ?? tabs.label) : undefined;
+  }
+
+  /** The tab shown: the address's, else the one it opens on */
   get tab() {
     const tabs = this.args.data.tabs;
 
     if (!tabs) return ALL;
-    if (this.pickedTab !== undefined) return this.pickedTab;
+
+    const picked = this.picks.get(this.tabKey!)?.[0];
+
+    if (picked === 'all') return ALL;
+    if (picked !== undefined && tabs.values.includes(picked)) return picked;
     if (tabs.initial === 'all') return ALL;
 
     // Worked out here, on the reader's day: year(today()) is this year
@@ -193,7 +209,10 @@ export class SmartTable extends Component<{
   }
 
   pickTab = (tab: string) => {
-    this.pickedTab = tab;
+    const picks = new Map(this.picks);
+
+    picks.set(this.tabKey!, [tab === ALL ? 'all' : tab]);
+    this.savePicks(picks);
   };
 
   tabName = (tab: string) => (tab === ALL ? this.args.words.all : tab);
