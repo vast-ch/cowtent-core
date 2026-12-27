@@ -516,6 +516,7 @@ export class SmartTable extends Component<{
             @onChange={{this.toggle}}
             @size="xs"
             @class="smart-table-toggle h-6 gap-1 px-2.5 text-xs font-medium"
+            aria-expanded={{if this.isOpen "true" "false"}}
           >
             <svg
               viewBox="0 0 24 24"
@@ -524,6 +525,18 @@ export class SmartTable extends Component<{
               fill="currentColor"
             ><path d="M3 5h18l-7 8v6l-4 2v-8z" /></svg>
             {{@words.filter}}
+            {{! A chevron: down to open the filters, up to close them }}
+            <svg
+              viewBox="0 0 24 24"
+              class="size-3 transition-transform
+                {{if this.isOpen 'rotate-180'}}"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            ><path d="m6 9 6 6 6-6" /></svg>
           </ToggleButton>
           {{! What's picked, each a pill in its filter's colour: a click
               takes it away }}
