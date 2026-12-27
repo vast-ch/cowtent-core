@@ -127,9 +127,14 @@ test('a wrong value in the block says which and why', () => {
     () => valuesOf(races, post({ interest: 6 })),
     /race.interest must be 1, 2, 3, 4 or 5/,
   );
+  const links = readTemplate('links', {
+    from: 'race',
+    columns: { site: { type: 'url' } },
+  });
+
   assert.throws(
-    () => valuesOf(races, post({ url: 'race.example.com' })),
-    /race.url must be a URL/,
+    () => valuesOf(links, { id: 'x', race: { site: 'race.example.com' } }),
+    /race.site must be a URL/,
   );
   assert.throws(
     () => valuesOf(races, post({ price: 'cheap' })),
@@ -197,7 +202,7 @@ test('a view with tabs: a tab a value of a column, which leaves the table', () =
 
   assert.match(
     html,
-    /^<table data-sort="" data-filter="" data-table="races" data-tabs="\[&quot;2025&quot;,&quot;2024&quot;\]" data-tab-label="Year" data-tab-default="current">/,
+    /^<table data-sort="" data-filter="" data-table="races" data-tabs="\[&quot;2025&quot;,&quot;2024&quot;\]" data-tab-label="Year" data-tab-default="year\(today\(\)\)">/,
     'the newest first, opening on this year',
   );
   assert.match(html, /<tr data-tab="2025"><td data-value="Sky">/);
@@ -216,6 +221,15 @@ test('a view with tabs: a tab a value of a column, which leaves the table', () =
   assert.throws(
     () => readSpec('template: races\ntab: 2025', templates, fail),
     /tab: is the tab it opens on, it needs tabs:/,
+  );
+  assert.throws(
+    () =>
+      readSpec(
+        'template: races\nview: done\ntab: year(now())',
+        templates,
+        fail,
+      ),
+    /tab: there is no function now\(\)/,
   );
 });
 

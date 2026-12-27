@@ -13,7 +13,6 @@ race:
   type: Trail
   interest: 4
   price: CHF 95
-  url: https://race.example.com
 ---
 
 A dummy race for the tests: signed up for, not run yet. It has its page,

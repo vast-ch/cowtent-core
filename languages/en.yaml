@@ -198,8 +198,6 @@ tables:
       category-percentile: Cat. top
       finishers: Finishers
       finished: Finished
-      url: Site
-      registration: Registration
     values:
       status:
         planned: Planned

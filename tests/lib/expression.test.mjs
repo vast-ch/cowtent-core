@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { evaluate, namesOf, parse } from '../../lib/expression.mjs';
+import { evaluate, namesOf, parse, tabOf } from '../../lib/expression.mjs';
 
 const names = ['distance', 'ascent', 'time', 'date', 'category-position'];
 const value = (source, values) => evaluate(parse(source, names), values);
@@ -44,4 +44,14 @@ test('the columns an expression needs', () => {
     'ascent',
     'distance',
   ]);
+});
+
+test('a tab is its name, or worked out: year(today()) is this year', () => {
+  assert.equal(tabOf('2025'), '2025');
+  assert.equal(tabOf('Sky race'), 'Sky race');
+  assert.equal(tabOf('year(today())'), String(new Date().getFullYear()));
+  assert.throws(
+    () => tabOf('year(tomorrow())'),
+    /there is no function tomorrow/,
+  );
 });

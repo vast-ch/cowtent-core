@@ -103,36 +103,82 @@ view: planned
 
 - A template (`tables/<name>.yaml`) names the block of its posts
   (`from: race`), its columns and its views. A post with that block is a
-  row, and every key in the block must be a column. `columns:` is a map,
-  each column under its id, in the order of the table. A column is read
-  from the front matter: by its id, from the block (`status` is
-  `race.status`) or else the post's own (`title`), or from where its
-  `key:` says (`time: { key: race.duration }`, a list
-  for the first that's there); or it's worked out from the others
-  (`compute: ascent / (distance * 10)`: numbers, the other columns,
-  `+ - * /`, parentheses, `year()`, `min()`, `max()`, `round()`,
-  `lib/expression.mjs`). A column with nothing under it (`position:`) is
-  a number read by its id. It has a `type` (number, the default, or text,
-  title, date, stars, money, duration, pace, url), a `unit`, `decimals`
-  (none by default: `decimals: 1` for 4.9 km; a year is a plain number,
-  2025), a
-  `total` (sum, avg, min, max, count) for the footer, `filter: true` to
-  filter by its values however many, and `scale:`. The block is the
-  tables', a post's `facts:` its article's: the fact box shows only those.
-  A view picks rows (`where: { status: [done, dnf] }`),
-  sorts them (`sort: -date`), picks columns, puts a tab per value of a
-  column above them like the sheets of a spreadsheet (`tabs: -year`, the
-  newest first; the column leaves the table, and the filter and the totals
-  are the tab's; `tab: current` opens on this year's, `tab: all` on every
-  row, `tabs: null` in a block takes a view's away), or makes a row a
-  value of a column with the others' totals (`group: year`).
+  row, and every key in the block must be a column.
+- `columns:` is a map, each column under its id, in the order of the
+  table. A column is read by its id from the block (`status` is
+  `race.status`), else from the post's own front matter (`title`), or
+  from where its `key:` says (`time: { key: race.duration }`, a list for
+  the first that's there). Or it's worked out from the others:
+  `compute: ascent / (distance * 10)`, with numbers, the other columns,
+  `+ - * /`, parentheses and the functions `year()`, `today()`, `min()`,
+  `max()`, `round()` (`lib/expression.mjs`).
+- A column is a number unless its `type:` says otherwise: text, title,
+  date, stars, money, duration, pace or url. One with nothing under it
+  (`position:`) is a number read by its id. A number shows `decimals:`
+  after the point (none by default, so a year reads 2025) and groups its
+  thousands from 10,000 up, then its `unit:`. A column can have a
+  `total:` (sum, avg, min, max, count) for the footer, `filter: true` to
+  filter by its values however many, and `scale:`.
+- A text column takes any value its posts have; a typo is one more value
+  in the filter. Its values can be worded in the language files (below):
+  `status: done` reads Done.
+- The block is the table's; a post's `facts:` are its article's, and the
+  fact box shows only those.
+- A view picks rows (`where: { status: [done, dnf] }`), sorts them
+  (`sort: -date`), picks columns, or makes a row a value of a column with
+  the others' totals (`group: year`). A block can say the same, over its
+  view's or instead of one.
+- `tabs:` puts a tab per value of a column above the table, like the
+  sheets of a spreadsheet (`tabs: -year`, the newest first). The column
+  leaves the table, and the filter and the totals are the tab's.
+  `tab:` is the one it opens on: its name (`2025`), `all` for every row,
+  or an expression, worked out in the reader's browser, so a site built
+  in December opens on the new year in January: `year(today())` is this
+  year's. `tabs: null` in a block takes a view's away.
+
+A blog's own template, its hikes say, is the same:
+
+```yaml
+# tables/hikes.yaml, for posts with a hike: block
+from: hike
+
+columns:
+  title:
+    type: title
+  date:
+    type: date
+  year:
+    compute: year(date)
+    filter: true
+  hut:
+    type: text
+    filter: true
+  distance:
+    unit: km
+    decimals: 1
+    total: sum
+  ascent:
+    unit: m
+    total: sum
+    scale: up
+  gradient:
+    compute: ascent / (distance * 10)
+    unit: "%"
+    decimals: 1
+
+views:
+  all:
+    sort: -date
+    tabs: -year
+    tab: year(today())
+```
+
 - A blog's own `tables/<name>.yaml` adds a template, or takes the place of
   core's of the same name.
 - A table's words are in the language files, not in its template, under
-  `tables.<template>`: `columns.<column>` the heading, `values.<column>.<value>`
-  a text's value (`status: done` is Done; any value its posts have, a
-  typo one more in the filter), `count` the count of a grouped
-  view. Core's are in `languages/en.yaml` and `de.yaml`; a blog's own
+  `tables.<template>`: `columns.<column>` the heading,
+  `values.<column>.<value>` a text column's value (`status: done` is
+  Done), `count` the count of a grouped view. Core's are in `languages/en.yaml` and `de.yaml`; a blog's own
   `languages/<language>.yaml` rewords them (`tables.races.columns.ascent:
 Höhenmeter`) and has its own tables'. Without words, a column's
   `label:`, else its id.

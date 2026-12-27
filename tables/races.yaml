@@ -23,8 +23,6 @@
 #     category: M35
 #     category-position: 49
 #     category-starters: 70
-#     url: https://…            the race's site
-#     registration: https://…
 #
 # A column is a number unless its type: says otherwise; a text's values
 # can be worded in the language files (status done is Done).
@@ -148,23 +146,18 @@ columns:
     compute: finishers / starters * 100
     unit: "%"
 
-  url:
-    type: url
-
-  registration:
-    type: url
-
 # A view picks rows (where), sorts them (sort, - for the other way), picks
 # columns, puts a tab per value of a column above them (tabs, the newest
-# first with -; tab: the one it opens on, current for this year's, all for
-# the one with every row), or makes
-# a row a value of a column with the others' totals (group).
+# first with -; tab: the one it opens on: its name, all for the one with
+# every row, or an expression like a computed column's, worked out in the
+# reader's browser: year(today()) is this year's), or makes a row a value
+# of a column with the others' totals (group).
 views:
   # Every race of a year, a tab a year like the sheets of a spreadsheet
   all:
     sort: date
     tabs: -year
-    tab: current
+    tab: year(today())
     columns:
       [
         title,
@@ -197,14 +190,13 @@ views:
         ascent,
         gradient,
         price,
-        registration,
       ]
 
   done:
     where: { status: [done, dnf] }
     sort: -date
     tabs: -year
-    tab: current
+    tab: year(today())
     columns:
       [
         title,
@@ -231,7 +223,7 @@ views:
     where: { status: [declined, dns, cancelled] }
     sort: -date
     tabs: -year
-    tab: current
+    tab: year(today())
     columns: [title, date, status, interest, type, distance, ascent]
 
   years:

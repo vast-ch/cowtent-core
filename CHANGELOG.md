@@ -2,13 +2,16 @@
 
 ## Unreleased
 
-- **Tabs.** A table of posts can have a tab a value of a column, like the
-  sheets of a spreadsheet: `tabs: -year` (the newest first) in a view or
-  a ` ```table ` block. The column leaves the table; the filter, the count
-  and the totals are the tab's. `tab: current` opens on this year's,
-  `tab: all` on every row, else the first; `tabs: null` in a block takes
-  a view's away. The races template's `all`, `done` and `declined` views
-  have a tab a year.
+- **Tabs.** A table of posts can have a tab per value of a column, like
+  the sheets of a spreadsheet: `tabs: -year` (the newest first) in a view
+  or a ` ```table ` block. The column leaves the table; the filter, the
+  count and the totals are the tab's. `tab:` is the one it opens on: its
+  name (`2025`), `all` for every row, or an expression like a computed
+  column's, worked out in the reader's browser: `year(today())` is this
+  year's (`today()` is new in the expressions). Without it, the first;
+  `tabs: null` in a block takes a view's away. The races template's
+  `all`, `done` and `declined` views have a tab a year, opening on this
+  year's.
 - **Colour scales.** `scale: up` on a number column colours it like a
   spreadsheet's conditional formatting: green its lowest value over every
   post of the template, whatever the filter, red its highest, the rest
@@ -17,39 +20,34 @@
   puts two or more of the blog's own in their place, spread evenly. The
   races template's distance, ascent, gradient, effort, time, pace and
   top have one.
-- **Numbers align right.** Every column of numbers or dates aligns right,
-  its heading and total too, text left; no setting.
+- **Simpler columns.** A template's `columns:` is a map, each column
+  under its id, in the order of the table; without `key:` or `compute:`
+  a column is read by its id from the template's block (`status` is
+  `race.status`), else from the post's own front matter (`title`). A
+  column is a number unless its `type:` says otherwise, and one with
+  nothing under it (`position:`) is a number read by its id. The types
+  `choice` and `year` and a column's `values:` are gone: a text column
+  takes any value its posts have (a typo is one more in the filter), and
+  a year is a number.
+- **Numbers.** No decimals unless a column says `decimals:`; thousands
+  grouped from 10,000 up, so a year reads 2025 and an ascent 4020 m.
+  Every column of numbers or dates aligns right, its heading and total
+  too, text left.
 - **A table's words are in the language files.** Under
   `tables.<template>` in `languages/<language>.yaml`: a column's heading,
-  a text column's values, a grouped view's count. A blog's own language file
-  rewords them; without words, a column's `label:` (text), else its id.
-- **No choice type, numbers by default.** A column without `type:` is a
-  number, so the races template only names the others; a column with
-  nothing under it (`position:`) is a number read by its id. A text column's
-  values are whatever its posts have, worded in the language files when
-  they have words (`status: done` is Done), else as written; a typo is
-  one more value in the filter. `type: choice` and `values:` are gone.
-- **Columns are a map, read by their id.** A template's `columns:` has
-  each column under its id, in the order of the table. Without `key:` or
-  `compute:`, a column is read by its id from the template's block
-  (`status` is `race.status`), else from the post's own front matter
-  (`title`); `key:` only for elsewhere (`key: race.duration`). The races
-  template's `name` column is `title`.
+  a text column's values (`status: done` reads Done), a grouped view's
+  count. A blog's own language file rewords them; without words, a
+  column's `label:`, else its id.
+- **A filter's values sort by their values.** The values to click are in
+  the column's order, by what's in the cells: interest ★☆☆☆☆ to ★★★★★,
+  numbers by number, dates by date, text by text.
 - **A race's data is in its race block.** The races template reads all of
   it from `race:`: its date, location, distance, ascent and time too. A
-  post's `facts:` are its article's, and its fact box shows only them:
-  no columns of its table in it.
-- **No year type, no decimals by default.** A number shows no decimals
-  unless its column says `decimals:`, and groups its thousands only from
-  10,000 up, so a year is a plain number: `compute: year(date)` reads
-  2025, the races template's `year` column has no `type:`. `type: year`
-  is gone.
-- **A filter's values sort by their values.** In a table of posts, the
-  values to click are in the column's order, by what's in the cells:
-  interest ★☆☆☆☆ to ★★★★★, numbers by number, dates by date, text by
-  text. Before, stars stayed in the order they first came.
-- The races template has no note column: a race's notes belong in its
-  post's text.
+  post's `facts:` are its article's, and its fact box shows only them.
+  The template's `name` column is `title`.
+- The races template has no note, `url` or `registration` column: a
+  race's notes and links belong in its post's text. The `url` type stays,
+  for a blog's own templates.
 
 ## v0.18.0 - 2026-12-27
 

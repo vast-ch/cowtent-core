@@ -199,8 +199,6 @@ tables:
       category-percentile: Kat. Top
       finishers: Im Ziel
       finished: Angekommen
-      url: Website
-      registration: Anmeldung
     values:
       status:
         planned: Geplant

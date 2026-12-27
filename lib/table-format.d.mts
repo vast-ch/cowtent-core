@@ -1,5 +1,5 @@
 export interface NumberFormat {
-  format?: 'number' | 'duration' | 'pace' | 'stars' | 'plain';
+  format?: 'number' | 'duration' | 'pace' | 'stars';
   unit?: string;
   decimals?: number;
 }

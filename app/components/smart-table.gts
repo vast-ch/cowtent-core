@@ -7,6 +7,7 @@ import { htmlSafe } from '@ember/template';
 import { Table, Tabs, ToggleButton } from 'frontile';
 import site from 'virtual:blog-site';
 
+import { tabOf } from '../../lib/expression.mjs';
 import { formatNumber, scaleColour, totalOf } from '../../lib/table-format.mjs';
 import {
   filterOf,
@@ -42,7 +43,8 @@ export interface TableData {
   /**
    * A tab a value of a column, like a spreadsheet's sheets (a table of
    * posts with tabs:): their order, the column's name, the one it opens on
-   * (`current` is this year's, `all` the one with every row)
+   * (its name, `all` the one with every row, or an expression:
+   * `year(today())` this year's, lib/expression.mjs)
    */
   tabs?: { values: string[]; label: string; initial?: string };
   /**
@@ -124,10 +126,8 @@ export class SmartTable extends Component<{
     if (this.pickedTab !== undefined) return this.pickedTab;
     if (tabs.initial === 'all') return ALL;
 
-    const wanted =
-      tabs.initial === 'current'
-        ? String(new Date().getFullYear())
-        : tabs.initial;
+    // Worked out here, on the reader's day: year(today()) is this year
+    const wanted = tabs.initial === undefined ? undefined : tabOf(tabs.initial);
 
     return wanted !== undefined && tabs.values.includes(wanted)
       ? wanted
