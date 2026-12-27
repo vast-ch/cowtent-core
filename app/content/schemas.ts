@@ -73,8 +73,14 @@ export interface Facts {
   duration?: string;
   movingTime?: string;
   /** The table to show: labels are text, values HTML */
-  // A rating's row has its stars, for Stars
-  rows: { label: string; html: string; rating?: number }[];
+  // A rating's row has its stars, for Stars; a word's, what it picks in
+  // the adventures page's filter (app/content/table-filter.ts)
+  rows: {
+    label: string;
+    html: string;
+    rating?: number;
+    filter?: { key: string; values: string[] };
+  }[];
 }
 
 export interface Post {

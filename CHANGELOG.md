@@ -111,11 +111,15 @@
   did: a choice that would leave no row, with what's picked in the
   other columns, is struck through. Each filter has the next of the
   theme's colours, and the filter is more compact.
-- **Tags aren't links any more**, nor the rating in the facts, and the
-  sidebar's filters are off
-  while they move into the pages: the tag cloud, the facts' ranges and
-  `/?tags=` with them. Explore has no built-in Adventures link; a blog
-  lists its adventures page in `menu:` like any other.
+- **A filter is in the address**, to bookmark or send: one `filter`
+  query parameter, each column by its id and its values after it
+  (`?filter=country:Scotland;tags:Munro`), for every table of the page.
+- **A post's tags and words link to the adventures, filtered.** A tag
+  chip, and the country, region, fun scale and rating in the facts,
+  open the home page with that value picked. The sidebar's filters are
+  off while they move into the pages: the tag cloud, the facts' ranges
+  and `/?tags=` with them. Explore has no built-in Adventures link; a
+  blog lists its adventures page in `menu:` like any other.
 
 ### Fixes
 

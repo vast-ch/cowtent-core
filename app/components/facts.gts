@@ -1,8 +1,13 @@
+import { hash } from '@ember/helper';
+import { LinkTo } from '@ember/routing';
 import { htmlSafe } from '@ember/template';
 
 import { t } from 'ember-intl';
 
+import site from 'virtual:blog-site';
+
 import { routeClasses } from '../content/route-colours.ts';
+import { pickOne } from '../content/table-filter.ts';
 import { Stars } from './stars.gts';
 
 import type { TOC } from '@ember/component/template-only';
@@ -38,9 +43,17 @@ export const Facts: TOC<{
         {{#each @facts.rows as |row|}}
           <tr data-test-fact={{row.label}}>
             <th scope="row" class={{TH}}>{{row.label}}</th>
-            <td class={{TD}}>{{#if row.rating}}<Stars
-                  @rating={{row.rating}}
-                />{{else}}{{htmlSafe row.html}}{{/if}}</td>
+            <td class={{TD}}>{{#if row.filter}}{{#let row.filter as |f|}}
+                  {{! Each a link to the home page (the adventures), picked }}
+                  {{#each f.values as |value index|}}{{if index ", "}}<LinkTo
+                      @route="page"
+                      @model={{site.home}}
+                      @query={{hash filter=(pickOne f.key value)}}
+                      data-test-fact-filter={{f.key}}
+                    >{{#if row.rating}}<Stars
+                          @rating={{row.rating}}
+                        />{{else}}{{value}}{{/if}}</LinkTo>{{/each}}
+                {{/let}}{{else}}{{htmlSafe row.html}}{{/if}}</td>
           </tr>
         {{/each}}
         {{#if @routes.length}}

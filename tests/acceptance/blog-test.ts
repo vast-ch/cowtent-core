@@ -48,9 +48,13 @@ module('Acceptance | blog', function (hooks) {
       .dom('.prose a[href="/2020-05-01-first-munro"]')
       .exists('a link to ../<id>/index.md is the post URL');
     assert
-      .dom('[data-test-facts] [data-test-stars]')
-      .hasText('★★★★☆', 'the rating, not a link');
-    assert.dom('[data-test-facts] a [data-test-stars]').doesNotExist();
+      .dom('[data-test-facts] a[data-test-fact-filter="rating"]')
+      .hasAttribute(
+        'href',
+        '/page/adventures?filter=rating%3A%E2%98%85%E2%98%85%E2%98%85%E2%98%85%E2%98%86',
+        'the rating, a link to the adventures with it picked',
+      )
+      .hasText('★★★★☆');
     assert.dom('a[href^="/author/"]').doesNotExist('no author byline');
     assert.dom('[data-test-owner]').hasAttribute('href', '/page/about');
   });
@@ -250,19 +254,53 @@ module('Acceptance | blog', function (hooks) {
       .doesNotHaveClass('line-through', "its own column's others stay");
   });
 
-  test('a post on the front page has its tags, not links', async function (assert) {
+  test('the filter is in the address, to bookmark or send', async function (assert) {
+    await visit('/page/adventures');
+    await waitFor('[data-test-post]');
+    await click('.smart-table-toggle');
+    await click(
+      [
+        ...document.querySelectorAll(
+          '.smart-table-filter[aria-label="Country"] .smart-table-choice',
+        ),
+      ].find((one) => one.textContent.trim() === 'Scotland')!,
+    );
+
+    assert.strictEqual(
+      currentURL(),
+      '/page/adventures?filter=country%3AScotland',
+      "by the column's id",
+    );
+
+    await visit('/about');
+    await visit('/page/adventures?filter=country%3AScotland%3Btags%3AMunro');
+    await waitFor('[data-test-post]');
+    assert
+      .dom('[data-test-post]')
+      .exists({ count: 2 }, 'a link opens with its picks');
+    assert.dom('.smart-table-count').hasText('2 of 4');
+
+    await click('.smart-table-clear');
+    assert.strictEqual(currentURL(), '/page/adventures');
+  });
+
+  test("a post's tags and facts' words open the adventures, filtered by them", async function (assert) {
     await visit('/');
 
     const card = '[data-test-post="2022-07-03-big-skyrace"]';
 
     await waitFor(card);
-    assert.deepEqual(
-      [...document.querySelectorAll(`${card} [data-test-post-tag]`)].map(
-        (chip) => chip.getAttribute('data-test-post-tag'),
-      ),
-      ['race', 'running', 'trail-running'],
+    await click(`${card} [data-test-post-tag="running"]`);
+    assert.strictEqual(currentURL(), '/page/adventures?filter=tags%3ARunning');
+    await waitFor('[data-test-post]');
+    assert.dom('.smart-table-count').hasText('1 of 4');
+
+    await visit('/2022-07-03-big-skyrace');
+    await click('[data-test-fact-filter="country"]');
+    assert.strictEqual(
+      currentURL(),
+      '/page/adventures?filter=country%3ANorway',
     );
-    assert.dom(`${card} [data-test-post-tag] a`).doesNotExist();
   });
 
   // The sidebar's filters, off while the filters move into the pages

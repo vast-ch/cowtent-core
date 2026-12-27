@@ -1,14 +1,20 @@
+import { hash } from '@ember/helper';
+import { LinkTo } from '@ember/routing';
+
 import { t } from 'ember-intl';
 import { Chip } from 'frontile';
 
+import site from 'virtual:blog-site';
+
 import { tagChip, tagKey, tagValue } from '../content/tag-cloud.ts';
+import { pickOne } from '../content/table-filter.ts';
 
 import type { TOC } from '@ember/component/template-only';
 import type { Post } from '../content/schemas.ts';
 
 /**
- * A post's tags, as chips in their colours: the adventures page filters
- * by them (tables/adventures.yaml)
+ * A post's tags, as chips in their colours: each a link to the home page
+ * (the adventures, tables/adventures.yaml) filtered by it
  */
 export const PostTags: TOC<{
   Element: HTMLUListElement;
@@ -23,9 +29,16 @@ export const PostTags: TOC<{
               @variant="soft"
               @color="primary"
               @size="sm"
-              @class="px-2 {{tagChip tag}}"
-              data-test-post-tag={{tag}}
-            >{{t (tagKey tag) value=(tagValue tag)}}</Chip>
+              @class="relative px-2 {{tagChip
+                tag
+              }} has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-primary"
+            >{{#let (t (tagKey tag) value=(tagValue tag)) as |name|}}<LinkTo
+                  @route="page"
+                  @model={{site.home}}
+                  @query={{hash filter=(pickOne "tags" name)}}
+                  class="after:absolute after:inset-0 focus-visible:outline-none"
+                  data-test-post-tag={{tag}}
+                >{{name}}</LinkTo>{{/let}}</Chip>
           </li>
         {{/each}}
       </ul>

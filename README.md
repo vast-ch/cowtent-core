@@ -129,7 +129,11 @@ view: all
   `scale:`. A `type: tags` column is a post's tags, and a text column
   can hold a list (`region: [Bern, Fribourg]`): both filter by each
   value. A choice that would leave no row, with what's picked in the
-  other columns, is struck through.
+  other columns, is struck through. What's picked is in the page's
+  address, one `filter` query parameter by the columns' ids
+  (`?filter=country:Scotland;tags:Munro`, `app/content/table-filter.ts`),
+  to bookmark or send; a post's tags and the words of its facts link to
+  the home page with theirs picked.
 - A text column takes any value its posts have; a typo is one more value
   in the filter. Its values can be worded in the language files (below).
 - The block is the table's; a post's `facts:` are its article's, and the

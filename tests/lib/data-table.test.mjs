@@ -197,7 +197,7 @@ test('a table block is a table to sort and filter, with its totals', () => {
   );
   assert.match(
     html,
-    /<th data-kind="number" data-format="number" data-unit="km" data-decimals="1" data-total="sum" data-filter="choices" data-ranges="\[&quot;&lt; 30 km&quot;,&quot;&gt; 30 km&quot;\]">Distance<\/th>/,
+    /<th data-id="distance" data-kind="number" data-format="number" data-unit="km" data-decimals="1" data-total="sum" data-filter="choices" data-ranges="\[&quot;&lt; 30 km&quot;,&quot;&gt; 30 km&quot;\]">Distance<\/th>/,
     'a number with filter: true filters by ranges, worked out here',
   );
   assert.match(
@@ -289,7 +289,7 @@ test('a view grouped by a column has a row a value, with the totals', () => {
   );
   assert.match(
     html,
-    /<th data-kind="number" data-format="number" data-unit="CHF" data-total="sum">Price<\/th>/,
+    /<th data-id="price" data-kind="number" data-format="number" data-unit="CHF" data-total="sum">Price<\/th>/,
     'the currency of every price',
   );
   assert.match(html, /<td>250 CHF<\/td><\/tr><\/tfoot>/);
@@ -500,7 +500,10 @@ test('prices in several currencies have no total', () => {
     { posts: mixed, language, link: String },
   );
 
-  assert.match(html, /<th data-kind="number" data-format="number">Price<\/th>/);
+  assert.match(
+    html,
+    /<th data-id="price" data-kind="number" data-format="number">Price<\/th>/,
+  );
   assert.match(
     html,
     /<td data-value="99">99 GBP<\/td>/,

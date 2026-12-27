@@ -4,7 +4,8 @@ import { tracked } from '@glimmer/tracking';
 /**
  * What a post shows of its map and photos, in its address
  * (app/services/post-view.ts): `lat`, `lng` and `zoom`, `photo=7` (from 1),
- * `view=photo|map` for the open lightbox, `pitch` and `bearing` tilted (3D), `hide=points,photos,track`.
+ * `view=photo|map` for the open lightbox, `pitch` and `bearing` tilted (3D), `hide=points,photos,track`;
+ * `filter`, what its tables picked (app/content/table-filter.ts).
  */
 export default class PostController extends Controller {
   queryParams = [
@@ -16,6 +17,7 @@ export default class PostController extends Controller {
     'photo',
     'view',
     'hide',
+    'filter',
   ];
 
   @tracked lat: string | null = null;
@@ -26,4 +28,5 @@ export default class PostController extends Controller {
   @tracked photo: string | null = null;
   @tracked view: string | null = null;
   @tracked hide: string | null = null;
+  @tracked filter: string | null = null;
 }

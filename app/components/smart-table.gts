@@ -12,6 +12,7 @@ import { tabOf } from '../../lib/expression.mjs';
 import { Stars } from './stars.gts';
 import { ThemePostList } from './themed.gts';
 import { allPosts } from '../content/requests.ts';
+import { readPicks, writePicks, type Picks } from '../content/table-filter.ts';
 import {
   formatNumber,
   scaleColour,
@@ -32,12 +33,15 @@ import type { SortItem } from 'frontile';
 import type Owner from '@ember/owner';
 import type { Post } from '../content/schemas.ts';
 import type Store from '../services/store.ts';
+import type RouterService from '@ember/routing/router-service';
 
 /**
  * What a table of posts (lib/data-table.mjs) says about a column on its
  * header; a Markdown table has none of it
  */
 export interface ColumnData {
+  /** Its id, a table of posts' (lib/data-table.mjs) */
+  id?: string;
   kind?: Kind;
   /** Whether it filters by its values (or ranges), however many */
   filter?: 'choices' | 'none';
@@ -159,7 +163,7 @@ export class SmartTable extends Component<{
     });
   }
 
-  @tracked picked = new Map<number, Picked>();
+  @service declare router: RouterService;
   @tracked isOpen = false;
   @tracked pickedTab?: string;
 
@@ -406,6 +410,39 @@ export class SmartTable extends Component<{
     });
   }
 
+  /** A column's key in the address: its id, else its name */
+  keyOf = (column: number) =>
+    this.args.data.columns?.[column]?.id ?? this.args.data.headers[column]!;
+
+  /** Every table's picks of the page, from its address (?filter=) */
+  get picks(): Picks {
+    return readPicks(
+      this.router.currentRoute?.queryParams['filter'] as string | undefined,
+    );
+  }
+
+  /** What's picked in each of this table's columns */
+  @cached
+  get picked(): Map<number, Picked> {
+    const picks = this.picks;
+    const picked = new Map<number, Picked>();
+
+    this.args.data.headers.forEach((_, column) => {
+      const values = picks.get(this.keyOf(column));
+
+      if (values) picked.set(column, new Set(values));
+    });
+
+    return picked;
+  }
+
+  // Into the address, which is what's picked: to bookmark or send
+  savePicks(picks: Picks) {
+    void this.router.replaceWith({
+      queryParams: { filter: writePicks(picks) },
+    });
+  }
+
   isPicked = (column: number, value: string) => {
     const pick = this.picked.get(column);
 
@@ -413,21 +450,22 @@ export class SmartTable extends Component<{
   };
 
   pick = (column: number, value: string, isSelected: boolean) => {
-    const picked = new Map(this.picked);
-    const values = new Set(
-      picked.get(column) instanceof Set
-        ? (picked.get(column) as Set<string>)
-        : [],
-    );
+    const picks = new Map(this.picks);
+    const key = this.keyOf(column);
+    const values = (picks.get(key) ?? []).filter((one) => one !== value);
 
-    if (isSelected) values.add(value);
-    else values.delete(value);
-    picked.set(column, values);
-    this.picked = picked;
+    picks.set(key, isSelected ? [...values, value] : values);
+    this.savePicks(picks);
   };
 
+  // This table's picks; another table's of the page stay
   clear = () => {
-    this.picked = new Map();
+    const picks = new Map(this.picks);
+
+    this.args.data.headers.forEach((_, column) =>
+      picks.delete(this.keyOf(column)),
+    );
+    this.savePicks(picks);
   };
 
   toggle = () => {

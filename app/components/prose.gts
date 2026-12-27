@@ -103,10 +103,11 @@ function readTable(table: HTMLTableElement): TableData | undefined {
 }
 
 function columnOf(cell: HTMLTableCellElement): ColumnData {
-  const { kind, filter, total, format, unit, decimals, ranges, multiple } =
+  const { id, kind, filter, total, format, unit, decimals, ranges, multiple } =
     cell.dataset;
 
   return {
+    id,
     kind: kind as ColumnData['kind'],
     filter: filter as ColumnData['filter'],
     total,
