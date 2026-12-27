@@ -52,6 +52,10 @@ export async function tableGraph(element: HTMLElement) {
 
   probe.remove();
 
+  // The prerendered page has the figures without their bars (a canvas is
+  // saved empty): drawn again, in their place, not below them
+  element.replaceChildren();
+
   const drawn = charts.map(({ title, label, values, format }, index) => {
     const figure = document.createElement('figure');
     const caption = document.createElement('figcaption');

@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.19.2 - 2026-12-27
+
+### Fixes
+
+- A graph is drawn once in a built blog: the prerendered page had its
+  figures without bars, and the bars were drawn in new ones below them.
+
 ## v0.19.1 - 2026-12-27
 
 ### Fixes
