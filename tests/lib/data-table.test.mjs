@@ -235,7 +235,11 @@ test('a view with tabs: a tab a value of a column, which leaves the table', () =
 
 test('a view grouped by a column has a row a value, with the totals', () => {
   const html = renderTable(
-    readSpec('template: races\nview: years', templates, fail),
+    readSpec(
+      'template: races\nview: years\nas: table\nsort: -year',
+      templates,
+      fail,
+    ),
     { posts, language, link: String },
   );
   const rows = html.match(/<tbody>.*<\/tbody>/)[0].match(/<tr>.*?<\/tr>/g);
@@ -252,6 +256,32 @@ test('a view grouped by a column has a row a value, with the totals', () => {
     'the currency of every price',
   );
   assert.match(html, /<td>250 CHF<\/td><\/tr><\/tfoot>/);
+});
+
+test('as: graph is the grouped table, marked to be drawn as bar charts', () => {
+  const html = renderTable(
+    readSpec('template: races\nview: years', templates, fail),
+    { posts, language, link: String },
+  );
+
+  assert.match(
+    html,
+    /^<table data-graph="" data-locale="en-GB" data-table="races">/,
+    'marked for the graphs, not to sort or filter',
+  );
+
+  const rows = html.match(/<tbody>.*<\/tbody>/)[0].match(/<tr>.*?<\/tr>/g);
+
+  assert.match(rows[0], /^<tr><td data-value="2024">2024</, 'the oldest first');
+  assert.match(rows[1], /2025/);
+  assert.throws(
+    () => readSpec('template: races\nview: done\nas: graph', templates, fail),
+    /as: graph draws a group:/,
+  );
+  assert.throws(
+    () => readSpec('template: races\nview: years\nas: chart', templates, fail),
+    /as: is table \(the default\) or graph, got "chart"/,
+  );
 });
 
 test('a mistake in a table block says what it is', () => {

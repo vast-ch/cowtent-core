@@ -128,6 +128,16 @@ view: planned
   (`sort: -date`), picks columns, or makes a row a value of a column with
   the others' totals (`group: year`). A block can say the same, over its
   view's or instead of one.
+- `as: graph` draws a grouped view as bar charts instead of a table: a
+  chart a column, full width, the groups along the bottom (the years)
+  and the column's values up the side, its unit in the title, each bar's
+  value on hover. It's written as the grouped table at build time, marked
+  `data-graph` (what the feed and a reader without scripts get), and the
+  browser draws it with Chart.js (`app/content/table-graph.ts`, loaded
+  only on a page with a graph), the bars in the theme's colour-1; the
+  table stays for screen readers, and each chart says its values in its
+  label. `as: table` is the default. The races template's `years` view
+  is a graph.
 - `tabs:` puts a tab per value of a column above the table, like the
   sheets of a spreadsheet (`tabs: -year`, the newest first). The column
   leaves the table, and the filter and the totals are the tab's.

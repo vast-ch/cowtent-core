@@ -1121,6 +1121,33 @@ module('Acceptance | blog', function (hooks) {
     );
   });
 
+  test('a table of posts as: graph is a bar chart a column', async function (assert) {
+    await visit('/page/races');
+    await waitFor('.table-graph canvas', { timeout: 5000 });
+
+    const graph = document.querySelector('.table-graph')!;
+
+    assert.deepEqual(
+      [...graph.querySelectorAll('figcaption')].map((caption) =>
+        caption.textContent.trim(),
+      ),
+      ['Races', 'Distance, km', 'Ascent, m'],
+      'a chart a column, its unit in its title',
+    );
+    assert.strictEqual(graph.querySelectorAll('canvas').length, 3);
+    assert
+      .dom(graph.querySelectorAll('canvas')[1])
+      .hasAttribute('role', 'img')
+      .hasAttribute(
+        'aria-label',
+        'Distance, km: 2024 100.0 km',
+        'a year without a distance is left out',
+      );
+    assert
+      .dom('table[data-graph]')
+      .hasClass('sr-only', 'the table stays, for screen readers');
+  });
+
   test('show the source: the Markdown next to the post, scrolled together', async function (assert) {
     await visit(SCRAMBLE);
     assert.dom('[data-test-show-source]').hasText('Show the source');

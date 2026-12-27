@@ -12,6 +12,14 @@
   `tabs: null` in a block takes a view's away. The races template's
   `all`, `done` and `declined` views have a tab a year, opening on this
   year's.
+- **Graphs.** `as: graph` in a view or a block draws a grouped view as
+  bar charts instead of a table: a chart a column, full width, the groups
+  along the bottom and the column's values up the side, its unit in the
+  title, each bar's value on hover. Chart.js draws it in the browser,
+  loaded only on a page with a graph, the bars in the theme's colour-1;
+  the grouped table is what's written at build time, what the feed has,
+  and stays for screen readers. `as: table` is the default; the races
+  template's `years` view is a graph, the oldest year first.
 - **Colour scales.** `scale: up` on a number column colours it like a
   spreadsheet's conditional formatting: green its lowest value over every
   post of the template, whatever the filter, red its highest, the rest

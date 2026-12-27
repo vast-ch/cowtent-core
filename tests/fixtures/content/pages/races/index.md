@@ -33,3 +33,12 @@ where: { status: [done, dnf, declined] }
 group: year
 columns: [distance, ascent]
 ```
+
+The same as graphs, a bar chart a column:
+
+```table
+template: races
+view: years
+where: { status: [done, dnf, declined] }
+columns: [distance, ascent]
+```

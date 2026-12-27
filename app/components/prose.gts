@@ -7,6 +7,7 @@ import { modifier } from 'ember-modifier';
 import { t } from 'ember-intl';
 
 import { routeMap } from '../content/route-map.ts';
+import { tableGraph } from '../content/table-graph.ts';
 import { SmartTable } from './smart-table.gts';
 
 import type { ColumnData, TableData } from './smart-table.gts';
@@ -22,6 +23,28 @@ const routeMaps = modifier((element: HTMLElement) => {
     for (const map of maps) void map.then((m) => m.remove());
   };
 });
+
+// A table of posts with as: graph (lib/data-table.mjs): a bar chart a
+// column instead (app/content/table-graph.ts)
+const tableGraphs = modifier(
+  (element: HTMLElement, [, html]: [unknown, string]) => {
+    void html;
+
+    const graphs = [
+      ...element.querySelectorAll<HTMLTableElement>('table[data-graph]'),
+    ]
+      // Not in the prerender, whose DOM has no rows to read (readTable)
+      .filter(
+        (table) =>
+          (table as Partial<HTMLTableElement>).tBodies?.[0]?.rows?.length,
+      )
+      .map((table) => tableGraph(table));
+
+    return () => {
+      for (const graph of graphs) void graph.then((remove) => remove());
+    };
+  },
+);
 
 interface Mounted {
   into: HTMLElement;
@@ -151,6 +174,7 @@ export class Prose extends Component<{
       class="prose prose-lg max-w-none prose-stone prose-headings:scroll-mt-8 prose-headings:font-display prose-headings:font-semibold prose-a:text-colour-1-700 prose-a:decoration-colour-1-300 prose-a:underline-offset-4 hover:prose-a:decoration-colour-1-700 prose-table:text-base prose-img:rounded-2xl"
       {{routeMaps}}
       {{this.smartTables this @html}}
+      {{tableGraphs this @html}}
       ...attributes
     >
       {{htmlSafe @html}}
