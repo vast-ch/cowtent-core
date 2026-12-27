@@ -1,3 +1,4 @@
+import { limitsOf, rangeOf } from '../../lib/limits.mjs';
 import { ratingTag } from '../../lib/rating.mjs';
 
 import type { Facts } from './schemas.ts';
@@ -59,63 +60,6 @@ const DIMENSIONS: {
   },
 ];
 
-// Round numbers: 1, 1.5, 2, 3, 5, 10, 15, 20, 30, 50, 100, …
-const STEPS = [1, 1.5, 2, 3, 5];
-
-/**
- * The smallest round number above the value.
- */
-function roundAbove(value: number) {
-  for (let scale = 10 ** Math.floor(Math.log10(value)); ; scale *= 10) {
-    for (const step of STEPS) {
-      const limit = Number((step * scale).toPrecision(6));
-
-      if (limit > value) return limit;
-    }
-  }
-}
-
-const MAX_LIMITS = 5;
-
-// The interval a value is in: the first limit above it
-const intervalOf = (limits: number[], value: number) =>
-  limits.find((limit) => value < limit)!;
-
-/**
- * The limits of a group come from the posts: for every post the round
- * number just above its value, so each limit is close to a real post.
- * While there are too many, the interval with the fewest posts merges into
- * its neighbour with fewer posts.
- */
-function limitsOf(values: number[], round = roundAbove) {
-  let limits = [...new Set(values.map(round))].sort((a, b) => a - b);
-
-  const postsIn = (index: number) =>
-    values.filter((value) => intervalOf(limits, value) === limits[index])
-      .length;
-
-  while (limits.length > MAX_LIMITS) {
-    let fewest = 0;
-
-    for (let index = 1; index < limits.length; index++) {
-      if (postsIn(index) < postsIn(fewest)) fewest = index;
-    }
-
-    // Without its limit, an interval joins the one above; without the
-    // limit below it, the one below
-    const below = fewest - 1;
-    const joinBelow =
-      fewest === limits.length - 1 ||
-      (below >= 0 && postsIn(below) < postsIn(fewest + 1));
-
-    limits = limits.filter(
-      (_, index) => index !== (joinBelow ? below : fewest),
-    );
-  }
-
-  return limits;
-}
-
 const LIMITS = new Map(
   DIMENSIONS.map(({ group, of, round }) => [
     group,
@@ -150,14 +94,9 @@ function intervalTags(facts: Facts): string[] {
 
     if (value === undefined || value <= 0) return [];
 
-    const limits = LIMITS.get(group)!;
-    const top = limits.at(-2);
+    const { limit, over } = rangeOf(LIMITS.get(group)!, value);
 
-    return [
-      top !== undefined && value > top
-        ? `${group}/over-${top}${unit}`
-        : `${group}/under-${intervalOf(limits, value)}${unit}`,
-    ];
+    return [`${group}/${over ? 'over' : 'under'}-${limit}${unit}`];
   });
 }
 

@@ -197,7 +197,8 @@ test('a table block is a table to sort and filter, with its totals', () => {
   );
   assert.match(
     html,
-    /<th data-kind="number" data-format="number" data-unit="km" data-decimals="1" data-total="sum">Distance<\/th>/,
+    /<th data-kind="number" data-format="number" data-unit="km" data-decimals="1" data-total="sum" data-filter="ranges">Distance<\/th>/,
+    'a number with filter: true filters by ranges',
   );
   assert.match(html, /<td data-value="360"[^>]*>6:00:00<\/td>/);
   assert.match(html, /<td data-value="2025-08-22">22 Aug 2025<\/td>/);

@@ -1049,6 +1049,21 @@ module('Acceptance | blog', function (hooks) {
 
     await click(table().querySelector('.smart-table-toggle')!);
 
+    const distanceRanges = [
+      ...table().querySelectorAll(
+        '.smart-table-filter[data-column="5"] .smart-table-choice',
+      ),
+    ];
+
+    assert.deepEqual(
+      distanceRanges.map((choice) => choice.textContent.trim()),
+      ['< 50 km', '> 50 km'],
+      'a number filters by ranges, as the sidebar does',
+    );
+    await click(distanceRanges[1]!);
+    assert.deepEqual(names(), ['An unlisted ultra'], 'over 50 km');
+    await click(distanceRanges[1]!);
+
     const type = [
       ...table().querySelectorAll(
         '.smart-table-filter[data-column="3"] .smart-table-choice',

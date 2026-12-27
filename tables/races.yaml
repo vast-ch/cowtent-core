@@ -23,6 +23,10 @@
 # A column is a number unless its type: says otherwise; a text's values
 # can be worded in the language files (values.<column>.<value>).
 #
+# A column with filter: true filters the table by its values (type,
+# rating) or, a number, by ranges of it like the sidebar's filters:
+# < 20 km ... > 50 km, worked out from the table's races.
+#
 # A column with scale: up is coloured like a spreadsheet's conditional
 # formatting: green its lowest value, red its highest, and in between by
 # where it is between them, over every race (down: the other way).
@@ -63,11 +67,13 @@ columns:
     decimals: 1
     total: sum
     scale: up
+    filter: true
 
   ascent:
     unit: m
     total: sum
     scale: up
+    filter: true
 
   gradient:
     compute: ascent / (distance * 10)
@@ -75,6 +81,7 @@ columns:
     decimals: 1
     total: avg
     scale: up
+    filter: true
 
   price:
     type: money
@@ -84,6 +91,7 @@ columns:
     type: duration
     total: sum
     scale: up
+    filter: true
 
   pace:
     compute: time / distance

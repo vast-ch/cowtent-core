@@ -8,6 +8,7 @@ import { Table, Tabs, ToggleButton } from 'frontile';
 import site from 'virtual:blog-site';
 
 import { tabOf } from '../../lib/expression.mjs';
+import { limitsOf, rangeOf } from '../../lib/limits.mjs';
 import { Stars } from './stars.gts';
 import { formatNumber, scaleColour, totalOf } from '../../lib/table-format.mjs';
 import {
@@ -27,8 +28,11 @@ import type { SortItem } from 'frontile';
  */
 export interface ColumnData {
   kind?: Kind;
-  /** Whether it filters by its values, however many */
-  filter?: 'choices' | 'none';
+  /**
+   * Whether it filters by its values, however many, by ranges of its
+   * numbers (< 20 km, lib/limits.mjs), or not at all
+   */
+  filter?: 'choices' | 'ranges' | 'none';
   /** sum, avg, min, max or count, of the rows shown */
   total?: string;
   format?: NumberFormat['format'];
@@ -158,6 +162,53 @@ export class SmartTable extends Component<{
     return this.args.data.rows.map((row) => row.text);
   }
 
+  /**
+   * The columns that filter by ranges (filter: true on a number): the
+   * limits of each from its values, as the sidebar's (lib/limits.mjs),
+   * time in hours
+   */
+  get ranges() {
+    const ranges = new Map<number, { limits: number[]; unit?: string }>();
+
+    this.args.data.columns?.forEach((column, index) => {
+      if (column.filter !== 'ranges') return;
+
+      const values = this.args.data.rows
+        .map((row) => rangeValue(column, row.values?.[index]))
+        .filter((value): value is number => value !== undefined && value > 0);
+
+      ranges.set(index, {
+        limits: limitsOf(values),
+        unit: column.format === 'duration' ? 'h' : column.unit,
+      });
+    });
+
+    return ranges;
+  }
+
+  /**
+   * What each row filters by: its cells' text, a range's name in place of
+   * a number (< 20 km), and what that sorts by (its limit)
+   */
+  get filterTexts() {
+    return this.args.data.rows.map((row) =>
+      row.text.map((text, column) => {
+        const range = this.ranges.get(column);
+
+        if (!range) return text;
+
+        const value = rangeValue(
+          this.args.data.columns![column]!,
+          row.values?.[column],
+        );
+
+        return value === undefined || value <= 0
+          ? ''
+          : rangeName(range, value).name;
+      }),
+    );
+  }
+
   /** What each row sorts by: its cells' values, else their text */
   get keys() {
     return this.args.data.rows.map((row) =>
@@ -180,16 +231,21 @@ export class SmartTable extends Component<{
         name,
         column,
         filter: filterOf(
-          this.texts.map((row) => row[column] ?? ''),
+          this.filterTexts.map((row) => row[column] ?? ''),
           // A table of posts sorts its values by their data-value (4 for
           // ★★★★☆, 2025-08-22 for a date); a written one's dates by text
           this.hasValues || this.kinds[column] !== 'date'
             ? this.kinds[column]
             : 'text',
-          this.args.data.columns?.[column]?.filter,
-          this.hasValues
-            ? this.args.data.rows.map((row) => row.values?.[column])
-            : undefined,
+          this.ranges.has(column)
+            ? 'choices'
+            : (this.args.data.columns?.[column]?.filter as
+                'choices' | 'none' | undefined),
+          this.ranges.has(column)
+            ? this.rangeKeys(column)
+            : this.hasValues
+              ? this.args.data.rows.map((row) => row.values?.[column])
+              : undefined,
         ),
       }))
       .filter(({ filter }) => filter.type === 'choices');
@@ -209,7 +265,7 @@ export class SmartTable extends Component<{
 
   get items(): Item[] {
     return this.args.data.rows.flatMap((row, index) =>
-      this.inTab(index) && matches(row.text, this.picked)
+      this.inTab(index) && matches(this.filterTexts[index]!, this.picked)
         ? [
             Object.fromEntries([
               ['key', String(index)],
@@ -229,6 +285,22 @@ export class SmartTable extends Component<{
           ]
         : [],
     );
+  }
+
+  // What a range sorts by in the filter: its limit, the open one last
+  rangeKeys(column: number) {
+    const range = this.ranges.get(column)!;
+
+    return this.args.data.rows.map((row) => {
+      const value = rangeValue(
+        this.args.data.columns![column]!,
+        row.values?.[column],
+      );
+
+      return value === undefined || value <= 0
+        ? undefined
+        : String(rangeName(range, value).key);
+    });
   }
 
   get count() {
@@ -449,6 +521,26 @@ const scaleOf = (row: { data: Item }, column: { key: string }) => {
         )}`,
       );
 };
+// A cell's number as its range's: a time in hours, not minutes
+const rangeValue = (column: ColumnData, value: string | undefined) => {
+  if (value === undefined || value === '') return undefined;
+
+  const number = Number(value);
+
+  return column.format === 'duration' ? number / 60 : number;
+};
+
+// A range's name, < 20 km or the open > 50 km, and what it sorts by
+const rangeName = (
+  { limits, unit }: { limits: number[]; unit?: string },
+  value: number,
+) => {
+  const { limit, over } = rangeOf(limits, value);
+  const name = `${over ? '>' : '<'} ${limit}${unit ? ` ${unit}` : ''}`;
+
+  return { name, key: over ? limit! + 0.5 : limit! };
+};
+
 // A rating's stars, 1 to 5, else undefined
 const ratingOf = (row: { data: Item }, column: { key: string }) => {
   const rating = row.data[`r${column.key.slice(1)}`];

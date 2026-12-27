@@ -85,8 +85,18 @@
   for screen readers; one with a title of its own (Michal Bryxí, under
   About me) shows it, and it rises into the band as before.
 
+- **A number filters a table by ranges.** `filter: true` on a number
+  column filters by up to five ranges of it (`< 20 km` … `> 50 km`, time
+  in hours), worked out from the table's values with the same code as
+  the sidebar's filters (`lib/limits.mjs`). Only the columns a view
+  shows filter. The races template's distance, ascent, gradient and time
+  have it.
+
 ### Fixes
 
+- A value right on the limit of the sidebar's open range (a 50 km post,
+  with > 50 km at the top) is in that range, not in one of its own up to
+  the highest limit (< 300 km).
 - The sidebar's tags and filter groups are in the theme's seven colours,
   not fixed sky, amber, rose and violet, so each theme and a blog's own
   `colours:` reach them too, and their chips on a post.

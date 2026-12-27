@@ -120,7 +120,9 @@ view: all
   after the point (none by default, so a year reads 2025) and groups its
   thousands from 10,000 up, then its `unit:`. A column can have a
   `total:` (sum, avg, min, max, count) for the footer, `filter: true` to
-  filter by its values however many, and `scale:`.
+  filter by its values however many (a number: by up to five ranges of
+  it, `< 20 km` … `> 50 km`, worked out from the table's values the same
+  way as the sidebar's filters, `lib/limits.mjs`), and `scale:`.
 - A text column takes any value its posts have; a typo is one more value
   in the filter. Its values can be worded in the language files (below).
 - The block is the table's; a post's `facts:` are its article's, and the
