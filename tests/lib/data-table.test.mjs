@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -716,4 +716,12 @@ test('a template without from: lists every post on the front page', () => {
     ),
     'filtered by each tag',
   );
+});
+
+test("the package has core's tables, which a blog reads from it", () => {
+  const pkg = JSON.parse(
+    readFileSync(join(import.meta.dirname, '../../package.json'), 'utf8'),
+  );
+
+  assert.ok(pkg.files.includes('tables'), 'tables/ is in files');
 });

@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.19.1 - 2026-12-27
+
+### Fixes
+
+- The package has core's tables (`tables/races.yaml`, `adventures.yaml`):
+  a blog installed from GitHub found none, and its table blocks failed
+  the build.
+
 ## v0.19.0 - 2026-12-27
 
 - **Tabs.** A table of posts can have a tab per value of a column, like
