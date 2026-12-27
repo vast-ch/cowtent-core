@@ -66,8 +66,11 @@ const INDEX = {
   pages: byId('pages'),
 };
 
+// The front page's: a post with listed: false only has its own page
+// (lib/content.mjs)
 const POSTS = [...INDEX.posts.values()]
   .map(({ meta }) => meta)
+  .filter((meta) => meta.listed !== false)
   .sort((a, b) => String(b.date).localeCompare(String(a.date)));
 
 /**

@@ -24,6 +24,8 @@ export const PostSchema = withDefaults({
     { kind: 'field', name: 'html' },
     // Ids like munro or rating/4-stars, named in translations/
     { kind: 'field', name: 'tags' },
+    // How wide it may be: 3xl … 7xl or full (lib/width.mjs)
+    { kind: 'field', name: 'width' },
   ],
 });
 
@@ -32,6 +34,7 @@ export const PageSchema = withDefaults({
   fields: [
     { kind: 'field', name: 'title' },
     { kind: 'field', name: 'html' },
+    { kind: 'field', name: 'width' },
   ],
 });
 
@@ -79,6 +82,8 @@ export interface Post {
   facts?: Facts;
   html?: string;
   tags?: string[];
+  /** 3xl … 7xl or full, Tailwind's container sizes (lib/width.mjs) */
+  width?: string;
 }
 
 export interface Page {
@@ -86,4 +91,5 @@ export interface Page {
   id: string;
   title: string;
   html?: string;
+  width?: string;
 }

@@ -1,7 +1,7 @@
 # cowtent-core
 
 **cowtent** = cow + tent = content, the platform of an outdoor blog. Markdown posts with photos, a gallery,
-facts (distance, ascent, time), checklists, tables that sort and filter, a post's Markdown next to it, a post's routes on OpenStreetMap, in 3D too, with their points and photos, tags and filters, themes, an RSS feed,
+facts (distance, ascent, time), checklists, tables that sort and filter, tables of posts (races with their results and totals), a post's Markdown next to it, a post's routes on OpenStreetMap, in 3D too, with their points and photos, tags and filters, themes, an RSS feed,
 prerendered to a static site. Ember 7 (compatless) on Vite, WarpDrive,
 Tailwind CSS 4.
 
@@ -13,7 +13,7 @@ Outfit, Figtree, Rokkitt and Bitter, are under the SIL Open Font License
 and installed from npm. The photos of the dummy blog of the tests are from
 Lorem Picsum, under the Unsplash License (tests/fixtures/PHOTOS.md).
 
-Version 0.4.1, see [CHANGELOG.md](CHANGELOG.md).
+Version 0.18.0, see [CHANGELOG.md](CHANGELOG.md).
 
 ## Screenshots
 
@@ -45,6 +45,7 @@ posts/<slug>/cover.jpg  its cover: "cover - The ridge at dawn.jpg", the rest the
 posts/<slug>/gallery/   its gallery: "01 - The view.jpg", the name the caption
 posts/<slug>/route.gpx  its route on the map above the gallery, with its points and photos
 pages/<slug>/index.md   a page at /page/<slug>
+tables/<name>.yaml      optional, a table of posts of its own (see below)
 public/                 optional, copied as is
 ```
 
@@ -67,6 +68,70 @@ Its `package.json`:
 - `cowtent build` - the site in `dist/`, every page prerendered, plus
   `404.html`; then it checks every post and page made it in, with its
   photos, links and feed (`tests/output/site.test.mjs`), and fails if not
+
+## Tables of posts
+
+A post can be a row of a table, races say: its numbers in a block of its
+own in the front matter, and a page that shows them as a table that sorts,
+filters and adds up the rows shown. Core has one, `tables/races.yaml`,
+with every field in its comment:
+
+```yaml
+facts: # the post's fact box, as on any post
+  distance: 27.1
+  ascent: 3011
+  duration: "6:45:49"
+race:
+  status: done # planned, signed-up, done, dnf, dns, cancelled, declined
+  type: Sky race
+  price: CHF 149
+  winner: "3:25:06"
+  position: 128
+  starters: 230
+```
+
+A page shows it with a block, a view of the template or its own settings
+(`where`, `sort`, `columns`, `group`):
+
+````md
+```table
+template: races
+view: planned
+```
+````
+
+- A template (`tables/<name>.yaml`) names the block of its posts
+  (`from: race`), its columns and its views. A column is read from the
+  front matter (`key: facts.distance`) or worked out from the others
+  (`compute: ascent / (distance * 10)`: numbers, the other columns,
+  `+ - * /`, parentheses, `year()`, `min()`, `max()`, `round()`,
+  `lib/expression.mjs`). It has a `type` (text, title, choice, date, year,
+  number, stars, money, duration, pace, url), a `unit`, `decimals`, a
+  `total` (sum, avg, min, max, count) for the footer, `filter: true` to
+  filter by its values however many, `fact: true` to show it in the post's
+  fact box too. A view picks rows (`where: { status: [done, dnf] }`),
+  sorts them (`sort: -date`), picks columns, or makes a row a value of a
+  column with the others' totals (`group: year`).
+- A blog's own `tables/<name>.yaml` adds a template, or takes the place of
+  core's of the same name.
+- Every value is checked at build time against its column, and a mistake
+  says which post and key: `race.postion is not a column of the races
+table`.
+- The table is written at build time (`lib/data-table.mjs`): the prerender
+  and the feed have it, and in the browser it's the table that sorts and
+  filters (`app/components/smart-table.gts`), its footer the totals of the
+  rows the filter leaves.
+- A post with `listed: false` has its page and is in the tables, but not
+  on the front page, in the feed or in the tags: a race only planned, or
+  declined.
+
+## Wider pages
+
+A post or page is as wide as a line easy to read, Tailwind's `max-w-3xl`.
+`width:` in its front matter makes it wider, a page of wide tables say, in
+the sizes of Tailwind's container scale: `4xl`, `5xl`, `6xl`, `7xl`, or
+`full` for all the room there is (`lib/width.mjs`). Every theme makes room:
+its frame around the page steps aside, the sidebar stays.
 
 ## Where it runs
 

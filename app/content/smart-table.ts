@@ -213,15 +213,21 @@ export type Filter = { type: 'choices'; values: string[] } | { type: 'none' };
  * "Everyone"): a column where nearly every row is different (names,
  * prices) is to read, not to filter by.
  */
-export function filterOf(cells: string[], kind: Kind = kindOf(cells)): Filter {
+export function filterOf(
+  cells: string[],
+  kind: Kind = kindOf(cells),
+  wanted?: 'choices' | 'none',
+): Filter {
   const values = [
     ...new Set(cells.map(normalise).filter((value) => value !== '')),
   ];
 
+  // A table of posts says which of its columns filter (lib/data-table.mjs)
+  if (wanted === 'none') return { type: 'none' };
   if (
     values.length < 2 ||
-    values.length > MAX_CHOICES ||
-    values.length > cells.length / 2
+    (wanted !== 'choices' &&
+      (values.length > MAX_CHOICES || values.length > cells.length / 2))
   )
     return { type: 'none' };
 

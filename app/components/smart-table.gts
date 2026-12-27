@@ -6,6 +6,7 @@ import { htmlSafe } from '@ember/template';
 
 import { Table, ToggleButton } from 'frontile';
 
+import { formatNumber, totalOf } from '../../lib/table-format.mjs';
 import {
   filterOf,
   kindOf,
@@ -13,15 +14,35 @@ import {
   sortedOrder,
 } from '../content/smart-table.ts';
 
+import type { NumberFormat } from '../../lib/table-format.mjs';
 import type { Filter, Kind, Picked } from '../content/smart-table.ts';
 import type { SortItem } from 'frontile';
+
+/**
+ * What a table of posts (lib/data-table.mjs) says about a column on its
+ * header; a Markdown table has none of it
+ */
+export interface ColumnData {
+  kind?: Kind;
+  /** Whether it filters by its values, however many */
+  filter?: 'choices' | 'none';
+  /** sum, avg, min, max or count, of the rows shown */
+  total?: string;
+  format?: NumberFormat['format'];
+  unit?: string;
+  decimals?: number;
+}
 
 /** A Markdown table, read from its HTML (app/components/prose.gts) */
 export interface TableData {
   /** The columns' names, as text */
   headers: string[];
-  /** Each row's cells: as HTML to show, as text to sort and filter */
-  rows: { html: string[]; text: string[] }[];
+  columns?: ColumnData[];
+  /**
+   * Each row's cells: as HTML to show, as text to filter, and as the value
+   * to sort and total by when it has one (a table of posts)
+   */
+  rows: { html: string[]; text: string[]; values?: (string | undefined)[] }[];
 }
 
 export interface TableWords {
@@ -30,6 +51,9 @@ export interface TableWords {
   empty: string;
   /** "{shown} of {all}" */
   count: string;
+  /** The footer, under the totals */
+  total: string;
+  locale: string;
 }
 
 type Item = Record<string, string> & { key: string; index: string };
@@ -52,9 +76,18 @@ export class SmartTable extends Component<{
     return this.args.data.rows.map((row) => row.text);
   }
 
+  /** What each row sorts by: its cells' values, else their text */
+  get keys() {
+    return this.args.data.rows.map((row) =>
+      row.text.map((text, column) => row.values?.[column] ?? text),
+    );
+  }
+
   get kinds(): Kind[] {
-    return this.args.data.headers.map((_, column) =>
-      kindOf(this.texts.map((row) => row[column] ?? '')),
+    return this.args.data.headers.map(
+      (_, column) =>
+        this.args.data.columns?.[column]?.kind ??
+        kindOf(this.keys.map((row) => row[column] ?? '')),
     );
   }
 
@@ -66,7 +99,9 @@ export class SmartTable extends Component<{
         column,
         filter: filterOf(
           this.texts.map((row) => row[column] ?? ''),
-          this.kinds[column],
+          // The values to click are text, a column of numbers too
+          this.kinds[column] === 'date' ? 'text' : this.kinds[column],
+          this.args.data.columns?.[column]?.filter,
         ),
       }))
       .filter(({ filter }) => filter.type === 'choices');
@@ -113,7 +148,7 @@ export class SmartTable extends Component<{
 
     if (String(sort.direction) === 'none') return items;
 
-    const rows = items.map((item) => this.texts[Number(item.index)]!);
+    const rows = items.map((item) => this.keys[Number(item.index)]!);
 
     return sortedOrder(
       rows,
@@ -122,6 +157,39 @@ export class SmartTable extends Component<{
       this.kinds[column],
     ).map((index) => items[index]!);
   };
+
+  /**
+   * The footer of a table of posts: each column's total over the rows
+   * shown, formatted like its cells (lib/table-format.mjs)
+   */
+  get footer() {
+    const columns = this.args.data.columns;
+
+    if (!columns?.some((column) => column.total)) return undefined;
+
+    const shown = this.items.map((item) => this.keys[Number(item.index)]!);
+
+    return columns.map((column, index) => {
+      const name = column.total
+        ? formatNumber(
+            totalOf(
+              column.total,
+              shown.map((row) =>
+                row[index] === undefined || row[index] === ''
+                  ? undefined
+                  : Number(row[index]),
+              ),
+            ),
+            column,
+            this.args.words.locale,
+          )
+        : index === 0
+          ? this.args.words.total
+          : '';
+
+      return { key: keyOf(index), name };
+    });
+  }
 
   isPicked = (column: number, value: string) => {
     const pick = this.picked.get(column);
@@ -214,7 +282,12 @@ export class SmartTable extends Component<{
         @onSort={{this.sort}}
         @isScrollable={{true}}
         @emptyContent={{@words.empty}}
-        @classes={{hash wrapper="mt-3" td="whitespace-nowrap"}}
+        @footerColumns={{this.footer}}
+        @classes={{hash
+          wrapper="mt-3"
+          td="whitespace-nowrap [&_a]:text-colour-1-700 [&_a]:underline [&_a]:decoration-colour-1-300 [&_a]:underline-offset-4 hover:[&_a]:decoration-colour-1-700"
+          tfoot="smart-table-totals font-semibold whitespace-nowrap"
+        }}
       >
         <:cell as |c|>{{cellOf c.row c.column}}</:cell>
       </Table>

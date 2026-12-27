@@ -37,12 +37,13 @@ export default class PostRoute extends Route {
           routesOf(post_id),
         ]);
 
+      // A post with listed: false isn't among them, and has neither
       const index = posts.data.indexOf(post.data);
 
       return {
         post: post.data,
-        newer: posts.data[index - 1],
-        older: posts.data[index + 1],
+        newer: index < 0 ? undefined : posts.data[index - 1],
+        older: index < 0 ? undefined : posts.data[index + 1],
         gallery,
         routes,
       };

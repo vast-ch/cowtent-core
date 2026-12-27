@@ -71,7 +71,7 @@ export function tagValue(id: string) {
 }
 
 const POST_TAGS = Object.values(POSTS)
-  .filter((post) => post !== null)
+  .filter((post): post is PostMeta => post !== null && post.listed !== false)
   .map(tagsOf);
 
 /**

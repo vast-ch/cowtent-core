@@ -131,6 +131,8 @@ post:
     clear: Alle zeigen
     empty: Keine Zeile passt zum Filter.
     count: "{shown} von {all}"
+    # The footer of a table of posts, under the totals
+    total: Total
 
   gallery:
     heading: Fotogalerie

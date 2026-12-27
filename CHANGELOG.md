@@ -1,5 +1,32 @@
 # Changelog
 
+## v0.18.0 - 2026-12-27
+
+- **Tables of posts.** A post can be a row of a table: races, with what's
+  known before (status, type, interest, price) and after (time, the
+  winner's time, position, starters, the category's, finishers) in a
+  `race:` block of its front matter, next to its `facts:`. A page shows
+  them with a ` ```table ` block: `template: races` and a `view`
+  (`planned`, `done`, `declined`, `years`, `all`), or its own `where`,
+  `sort`, `columns` and `group`. It's written at build time as a table
+  that sorts and filters, with its footer the totals of the rows shown:
+  km, metres, hours, fees, average pace. Columns are read from the front
+  matter or worked out from the others: gradient, effort km, pace,
+  vertical speed, behind the winner, top % overall and in the category,
+  the share that finished (`lib/expression.mjs`). Core has the races
+  template (`tables/races.yaml`); a blog's own `tables/<name>.yaml` adds
+  one or replaces it. Every value is checked at build time, a mistake
+  says which post and key (`lib/data-table.mjs`). The columns marked
+  `fact: true` are in the post's fact box too. Issue #1 has the reasons.
+- **Unlisted posts.** `listed: false` in a post's front matter: it has its
+  page and is in the tables, but isn't on the front page, in the feed or
+  in the tags, like a race only planned or declined (`lib/content.mjs`).
+- **Wider pages.** `width:` in a post's or page's front matter: `4xl`,
+  `5xl`, `6xl`, `7xl` or `full`, Tailwind's container sizes; without it,
+  `3xl` as before (`lib/width.mjs`). Every theme makes room: its frame
+  steps aside, the sidebar stays.
+- Links in a table that sorts and filters look like links.
+
 ## v0.17.0 - 2026-12-06
 
 - **Show the source.** With `show-source: true` in site.yaml (off by
@@ -23,8 +50,7 @@
   don't show it, and a table without one stays as it is. The table is
   Frontile's Table (`app/components/smart-table.gts`). With `sort`, a click
   on a column's name sorts by it, the highest first, again the other way,
-  a third time back as written: dates (2026-12-05, 5.12.2026, 5 December
-  2026) as dates, numbers (CHF 1,249, 2'548 m, 3.5, 2,5, 5:36) as numbers,
+  a third time back as written: dates (2026-12-05, 5.12.2026, 5 December 2026) as dates, numbers (CHF 1,249, 2'548 m, 3.5, 2,5, 5:36) as numbers,
   anything else alphabetically, "Item 2" before "Item 10", empty cells
   and dashes last. With `filter`, a **Filter** button shows, one line per
   column, the values of the columns where they repeat (✅, ❌,

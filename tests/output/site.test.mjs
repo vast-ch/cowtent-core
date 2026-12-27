@@ -9,8 +9,9 @@ import { dirname, join, resolve } from 'node:path';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { readAll } from '../../lib/content.mjs';
+import { isListed, readAll } from '../../lib/content.mjs';
 import { photosOf } from '../../lib/cover.mjs';
+import { readTemplates, templatesOf } from '../../lib/data-table.mjs';
 import { routesOf } from '../../lib/route.mjs';
 import { readSite } from '../../lib/site.mjs';
 
@@ -39,14 +40,21 @@ function titleOf(html) {
 }
 
 const posts = readAll(root, 'posts');
+// listed: false has its page, but isn't on the front page or in the feed
+const listed = posts.filter((post) => isListed(post, post.path));
+const templates = readTemplates(root);
 
-test('the index lists every post', () => {
+test('the index lists every post but the unlisted ones', () => {
   const html = page('/');
 
   assert.equal(titleOf(html), escape(site.title));
 
   for (const post of posts) {
-    assert.match(html, new RegExp(`data-test-post="${post.id}"`), post.id);
+    assert.equal(
+      new RegExp(`data-test-post="${post.id}"`).test(html),
+      listed.includes(post),
+      post.id,
+    );
   }
 });
 
@@ -63,10 +71,11 @@ for (const post of posts) {
     }
     assert.match(html, /<meta property="og:title"/);
 
-    // The facts: front matter, as a table before the story
+    // The facts: front matter, as a table before the story, with the
+    // columns of its table of posts marked fact: true (lib/data-table.mjs)
     assert.equal(
       /data-test-facts/.test(html),
-      post.facts !== undefined,
+      post.facts !== undefined || templatesOf(templates, post).length > 0,
       'facts table',
     );
 
@@ -98,20 +107,31 @@ test('drafts are left out', () => {
   }
 });
 
-for (const { id, title } of readAll(root, 'pages')) {
+for (const { id, title, source } of readAll(root, 'pages')) {
   test(`page ${id}`, () => {
+    const html = page(`/page/${id}`);
+
+    assert.equal(titleOf(html), escape(`${title} - ${site.title}`));
+
+    // Each ```table block is a table of posts in the prerender
+    // (lib/data-table.mjs)
     assert.equal(
-      titleOf(page(`/page/${id}`)),
-      escape(`${title} - ${site.title}`),
+      html.match(/<table [^>]*data-table=/g)?.length ?? 0,
+      source.match(/^```table\s*$/gm)?.length ?? 0,
+      'tables of posts',
     );
   });
 }
 
-test('the RSS feed has every post, with absolute image URLs', () => {
+test('the RSS feed has every listed post, with absolute image URLs', () => {
   const rss = readFileSync(join(dist, 'rss.xml'), 'utf8');
 
   for (const post of posts)
-    assert.ok(rss.includes(`/${post.id}</link>`), post.id);
+    assert.equal(
+      rss.includes(`/${post.id}</link>`),
+      listed.includes(post),
+      post.id,
+    );
 
   assert.doesNotMatch(rss, /src="\.\//, 'relative image URLs in the feed');
   assert.doesNotMatch(rss, /__(ASSET|PHOTO)_\d+__/);

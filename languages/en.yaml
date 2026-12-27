@@ -130,6 +130,8 @@ post:
     clear: Show all
     empty: No row matches the filter.
     count: "{shown} of {all}"
+    # The footer of a table of posts, under the totals
+    total: Total
 
   gallery:
     heading: Photo gallery

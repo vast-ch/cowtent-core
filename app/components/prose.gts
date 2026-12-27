@@ -9,7 +9,7 @@ import { t } from 'ember-intl';
 import { routeMap } from '../content/route-map.ts';
 import { SmartTable } from './smart-table.gts';
 
-import type { TableData } from './smart-table.gts';
+import type { ColumnData, TableData } from './smart-table.gts';
 
 // The GPX embedded in the text on maps, only their tracks: the post's
 // points and photos are on its own route's map (app/components/route.gts)
@@ -41,18 +41,38 @@ function readTable(table: HTMLTableElement): TableData | undefined {
   if (!parts.tBodies?.length || !parts.tHead?.rows?.length) return;
 
   const rows = [...table.tBodies[0]!.rows];
-  const headers = [...table.tHead!.rows[0]!.cells].map(
-    (cell) => cell.textContent?.trim() ?? '',
-  );
+  const cells = [...table.tHead!.rows[0]!.cells];
+  const headers = cells.map((cell) => cell.textContent?.trim() ?? '');
 
   if (!rows.length || !headers.length) return;
 
+  // A table of posts (lib/data-table.mjs) says what its columns are, and
+  // each cell's value
+  const isOfPosts = table.dataset.table !== undefined;
+
   return {
     headers,
+    columns: isOfPosts ? cells.map(columnOf) : undefined,
     rows: rows.map((row) => ({
       html: [...row.cells].map((cell) => cell.innerHTML),
       text: [...row.cells].map((cell) => cell.textContent ?? ''),
+      values: isOfPosts
+        ? [...row.cells].map((cell) => cell.dataset.value)
+        : undefined,
     })),
+  };
+}
+
+function columnOf(cell: HTMLTableCellElement): ColumnData {
+  const { kind, filter, total, format, unit, decimals } = cell.dataset;
+
+  return {
+    kind: kind as ColumnData['kind'],
+    filter: filter as ColumnData['filter'],
+    total,
+    format: format as ColumnData['format'],
+    unit,
+    decimals: decimals === undefined ? undefined : Number(decimals),
   };
 }
 
@@ -129,6 +149,8 @@ export class Prose extends Component<{
             clear=(t "post.table.clear")
             empty=(t "post.table.empty")
             count=(t "post.table.count" shown="{shown}" all="{all}")
+            total=(t "post.table.total")
+            locale=(t "locale")
           }}
         />
       {{/in-element}}

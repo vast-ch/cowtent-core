@@ -1,0 +1,301 @@
+# The races a runner plans, signs up for, runs and declines: each a post
+# with a `race:` block in its front matter (README, "Tables of posts").
+#
+#   facts:                      the post's fact box, as on any post
+#     date: 2025-08-22          the day of the race, if not the post's date
+#     location: Zermatt
+#     distance: 27.1            km
+#     ascent: 3011              m
+#     duration: "6:45:49"       the time, h:mm:ss
+#   race:
+#     status: done              planned, signed-up, done, dnf, dns
+#                               (signed up, didn't start), cancelled
+#                               (by the race) or declined
+#     type: Sky race
+#     interest: 5               how much I want it, 1 to 5
+#     price: CHF 149
+#     winner: "3:25:06"         the winner's time
+#     position: 128             overall, of the starters
+#     starters: 230
+#     finishers: 190
+#     category: M35
+#     category-position: 49
+#     category-starters: 70
+#     url: https://…            the race's site
+#     registration: https://…
+#     note: Too close to the other one
+#
+# A blog can have its own tables/races.yaml instead of this one, or
+# tables/<name>.yaml for something else.
+
+label: { en: Races, de: Läufe }
+from: race
+count: { en: Races, de: Läufe }
+
+columns:
+  - id: name
+    key: title
+    type: title
+    label: { en: Race, de: Lauf }
+
+  - id: date
+    key: [facts.date, date]
+    type: date
+    label: { en: Date, de: Datum }
+
+  - id: year
+    compute: year(date)
+    type: year
+    label: { en: Year, de: Jahr }
+    filter: true
+
+  - id: status
+    key: race.status
+    type: choice
+    label: { en: Status, de: Status }
+    filter: true
+    fact: true
+    values:
+      planned: { en: Planned, de: Geplant }
+      signed-up: { en: Signed up, de: Angemeldet }
+      done: { en: Done, de: Gelaufen }
+      dnf: { en: DNF, de: DNF }
+      dns: { en: DNS, de: DNS }
+      cancelled: { en: Cancelled, de: Abgesagt vom Veranstalter }
+      declined: { en: Declined, de: Nicht angemeldet }
+
+  - id: type
+    key: race.type
+    type: text
+    label: { en: Type, de: Art }
+    filter: true
+    fact: true
+
+  - id: interest
+    key: race.interest
+    type: stars
+    label: { en: Interest, de: Lust }
+    filter: true
+
+  - id: location
+    key: facts.location
+    type: text
+    label: { en: Where, de: Wo }
+
+  - id: distance
+    key: facts.distance
+    type: number
+    unit: km
+    decimals: 1
+    total: sum
+    label: { en: Distance, de: Distanz }
+
+  - id: ascent
+    key: facts.ascent
+    type: number
+    unit: m
+    total: sum
+    label: { en: Ascent, de: Aufstieg }
+
+  - id: gradient
+    compute: ascent / (distance * 10)
+    unit: "%"
+    decimals: 1
+    total: avg
+    label: { en: Gradient, de: Steigung }
+
+  - id: effort
+    compute: distance + ascent / 100
+    unit: km
+    decimals: 1
+    total: sum
+    label: { en: Effort, de: Leistungs-km }
+
+  - id: price
+    key: race.price
+    type: money
+    total: sum
+    fact: true
+    label: { en: Price, de: Preis }
+
+  - id: time
+    key: facts.duration
+    type: duration
+    total: sum
+    label: { en: Time, de: Zeit }
+
+  - id: pace
+    compute: time / distance
+    type: pace
+    unit: /km
+    total: avg
+    fact: true
+    label: { en: Pace, de: Pace }
+
+  - id: vertical
+    compute: ascent / time
+    unit: m/min
+    decimals: 1
+    total: avg
+    fact: true
+    label: { en: Vertical, de: Vertikal }
+
+  - id: winner
+    key: race.winner
+    type: duration
+    label: { en: Winner, de: Sieger }
+
+  - id: behind
+    compute: time - winner
+    type: duration
+    total: avg
+    fact: true
+    label: { en: Behind the winner, de: Rückstand }
+
+  - id: position
+    key: race.position
+    type: number
+    fact: true
+    label: { en: Position, de: Rang }
+
+  - id: starters
+    key: race.starters
+    type: number
+    fact: true
+    label: { en: Starters, de: Gestartet }
+
+  - id: percentile
+    compute: position / starters * 100
+    unit: "%"
+    decimals: 0
+    total: avg
+    fact: true
+    label: { en: Top, de: Top }
+
+  - id: category
+    key: race.category
+    type: text
+    fact: true
+    label: { en: Category, de: Kategorie }
+
+  - id: category-position
+    key: race.category-position
+    type: number
+    fact: true
+    label: { en: Cat. position, de: Kat.-Rang }
+
+  - id: category-starters
+    key: race.category-starters
+    type: number
+    label: { en: Cat. starters, de: Kat. gestartet }
+
+  - id: category-percentile
+    compute: category-position / category-starters * 100
+    unit: "%"
+    decimals: 0
+    total: avg
+    label: { en: Cat. top, de: Kat. Top }
+
+  - id: finishers
+    key: race.finishers
+    type: number
+    fact: true
+    label: { en: Finishers, de: Im Ziel }
+
+  - id: finished
+    compute: finishers / starters * 100
+    unit: "%"
+    decimals: 0
+    label: { en: Finished, de: Angekommen }
+
+  - id: url
+    key: race.url
+    type: url
+    fact: true
+    label: { en: Site, de: Website }
+
+  - id: registration
+    key: race.registration
+    type: url
+    fact: true
+    label: { en: Registration, de: Anmeldung }
+
+  - id: note
+    key: race.note
+    type: text
+    fact: true
+    label: { en: Note, de: Notiz }
+
+views:
+  all:
+    sort: -date
+    columns:
+      [
+        name,
+        date,
+        year,
+        status,
+        type,
+        distance,
+        ascent,
+        gradient,
+        time,
+        pace,
+        percentile,
+      ]
+
+  planned:
+    where: { status: [planned, signed-up] }
+    sort: date
+    columns:
+      [
+        name,
+        date,
+        status,
+        interest,
+        type,
+        location,
+        distance,
+        ascent,
+        gradient,
+        price,
+        registration,
+        note,
+      ]
+
+  done:
+    where: { status: [done, dnf] }
+    sort: -date
+    columns:
+      [
+        name,
+        date,
+        year,
+        status,
+        type,
+        distance,
+        ascent,
+        gradient,
+        effort,
+        time,
+        pace,
+        vertical,
+        behind,
+        position,
+        starters,
+        percentile,
+        category-percentile,
+        finished,
+      ]
+
+  # Every race not run: declined, didn't start, cancelled
+  declined:
+    where: { status: [declined, dns, cancelled] }
+    sort: -date
+    columns: [name, date, year, status, interest, type, distance, ascent, note]
+
+  years:
+    where: { status: [done, dnf] }
+    group: year
+    sort: -year
+    columns: [distance, ascent, effort, time, price]

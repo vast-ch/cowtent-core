@@ -17,7 +17,8 @@ import { allPosts } from '../../app/content/requests.ts';
 import type Store from '../../app/services/store.ts';
 
 // These run the real app against the dummy posts in tests/fixtures/content/
-// (vite.config.mjs): four published ones and a draft
+// (vite.config.mjs): four published ones, two races that are only rows of
+// the races table (listed: false) and a draft
 const SCRAMBLE = '/2023-08-04-a-scramble';
 
 module('Acceptance | blog', function (hooks) {
@@ -940,6 +941,119 @@ module('Acceptance | blog', function (hooks) {
     await visit(SCRAMBLE);
     assert.dom('.smart-table').exists({ count: 2 });
     assert.dom('.smart-table-toggle').exists({ count: 1 });
+  });
+
+  test('a race only planned or declined has its page, but not on the front page', async function (assert) {
+    await visit('/');
+
+    assert.dom('[data-test-post="2027-06-12-a-planned-trail"]').doesNotExist();
+    assert
+      .dom('[data-test-cloud-tag="race"]')
+      .hasAttribute('title', '1 post', 'its tags are not counted');
+
+    await visit('/2027-06-12-a-planned-trail');
+
+    assert.dom('h1').hasText('A planned trail');
+    assert.dom('[data-test-facts]').includesText('Signed up');
+    assert.dom('[data-test-facts]').includesText('Trail');
+    assert.dom('[data-test-facts]').includesText('95 CHF');
+    assert.dom('[data-test-facts] a[href="https://race.example.com"]').exists();
+  });
+
+  test('a race report has its race in its fact box', async function (assert) {
+    await visit('/2022-07-03-big-skyrace');
+
+    assert.dom('[data-test-facts]').includesText('Done');
+    assert.dom('[data-test-facts]').includesText('Sky race');
+    assert
+      .dom('[data-test-facts]')
+      .includesText('25 %', 'top 25 %: 50th of 200');
+  });
+
+  test('a table of posts sorts, filters and totals the rows shown', async function (assert) {
+    await visit('/page/races');
+
+    assert.dom('.smart-table').exists({ count: 4 }, 'a table a block');
+
+    const table = () => document.querySelectorAll('.smart-table')[0]!;
+    const names = () =>
+      [...table().querySelectorAll('tbody tr')].map((row) =>
+        row.querySelector('td')!.textContent.trim(),
+      );
+    const header = (name: string) =>
+      [...table().querySelectorAll('th')].find(
+        (th) => th.textContent.trim() === name,
+      )!;
+    // Distance is the 6th column of the "all" view (tables/races.yaml)
+    const distance = () =>
+      table().querySelector('tfoot [data-key="c5"]')!.textContent.trim();
+
+    assert.deepEqual(
+      names(),
+      ['A planned trail', 'A declined ultra', 'A big skyrace'],
+      'the newest first, as the view sorts them',
+    );
+    assert
+      .dom('tbody tr:first-child td a', table())
+      .hasAttribute('href', '/2027-06-12-a-planned-trail');
+    assert.strictEqual(distance(), '142.0 km', 'the total of every row');
+
+    await click(header('Distance').querySelector('button')!);
+    assert.deepEqual(
+      names(),
+      ['A declined ultra', 'A planned trail', 'A big skyrace'],
+      'by distance, the longest first, the one without last',
+    );
+
+    await click(table().querySelector('.smart-table-toggle')!);
+
+    const status = [
+      ...table().querySelectorAll(
+        '.smart-table-filter[data-column="3"] .smart-table-choice',
+      ),
+    ];
+
+    assert.deepEqual(
+      status.map((choice) => choice.textContent.trim()),
+      ['Declined', 'Done', 'Signed up'],
+    );
+
+    await click(status[0]!);
+    assert.deepEqual(names(), ['A declined ultra']);
+    assert.strictEqual(distance(), '100.0 km', 'the total of the rows shown');
+  });
+
+  test('a page as wide as its width:, the theme making room', async function (assert) {
+    await visit('/page/about');
+
+    assert.dom('article').hasClass('max-w-3xl', 'a line easy to read');
+    assert.dom('article').doesNotHaveAttribute('data-page-width');
+
+    await visit('/page/races');
+
+    assert.dom('article').hasClass('max-w-none', 'width: full');
+    assert.dom('article').hasAttribute('data-page-width', 'full');
+    assert.strictEqual(
+      getComputedStyle(find('main')!).maxWidth,
+      'none',
+      'the frame around it steps aside',
+    );
+  });
+
+  test('a table of posts grouped by year has a row a year', async function (assert) {
+    await visit('/page/races');
+
+    const years = document.querySelectorAll('.smart-table')[3]!;
+
+    assert.deepEqual(
+      [...years.querySelectorAll('tbody tr')].map((row) =>
+        [...row.querySelectorAll('td')].map((td) => td.textContent.trim()),
+      ),
+      [
+        ['2022', '1', '', '2,500 m'],
+        ['2024', '1', '100.0 km', '4,000 m'],
+      ],
+    );
   });
 
   test('show the source: the Markdown next to the post, scrolled together', async function (assert) {

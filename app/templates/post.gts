@@ -20,6 +20,7 @@ import { Route } from '../components/route.gts';
 import { postCover } from '../content/covers.ts';
 import { PROSE_SIZES, photoUrl } from '../content/photo.ts';
 import { tagChip, tagKey } from '../content/tag-cloud.ts';
+import { wideOf, widthClass } from '../content/width.ts';
 
 import type { TOC } from '@ember/component/template-only';
 import type { GalleryPhoto } from '../content/gallery.ts';
@@ -70,7 +71,10 @@ const Neighbour: TOC<{
         @type="article"
       />
 
-      <article class="relative mx-auto max-w-3xl">
+      <article
+        class="relative mx-auto {{widthClass post.width}}"
+        data-page-width={{wideOf post.width}}
+      >
         <DraftRibbon @post={{post}} />
 
         <FormattedDate

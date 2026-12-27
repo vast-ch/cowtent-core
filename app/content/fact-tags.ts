@@ -2,7 +2,12 @@ import { ratingTag } from '../../lib/rating.mjs';
 
 import type { Facts } from './schemas.ts';
 
-export type PostMeta = { id: string; tags?: string[]; facts?: Facts };
+export type PostMeta = {
+  id: string;
+  tags?: string[];
+  facts?: Facts;
+  listed?: boolean;
+};
 
 // A draft's meta is null in a build (lib/vite-plugin-blog.mjs)
 const POSTS = Object.values(
@@ -11,7 +16,8 @@ const POSTS = Object.values(
     import: 'default',
     eager: true,
   }),
-).filter((post) => post !== null);
+  // listed: false isn't on the front page, so not in its filters either
+).filter((post): post is PostMeta => post !== null && post.listed !== false);
 
 const hours = (time: string) => {
   const [h = 0, m = 0, s = 0] = time.split(':').map(Number);
