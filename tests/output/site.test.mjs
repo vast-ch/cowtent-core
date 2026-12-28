@@ -196,14 +196,15 @@ test('every map is OpenStreetMap, worldwide: no swisstopo left', () => {
     );
 });
 
-test("a post's routes are its map, and each linked in the feed", () => {
+test("a post's routes are its map, and each listed post's linked in the feed", () => {
   const rss = readFileSync(join(dist, 'rss.xml'), 'utf8');
   let routes = 0;
 
   for (const post of posts) {
     const own = routesOf(dirname(post.path));
 
-    routes += own.length;
+    // Only the listed posts are in the feed
+    if (listed.includes(post)) routes += own.length;
     assert.equal(
       page(`/${post.id}`).includes('data-test-route'),
       own.length > 0,
