@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.22.0 - 2026-12-28
+
+- **`cowtent optimise`: photos and routes small enough to keep in git.**
+  Photos become AVIF, still covering 1600×1200, with only their GPS and
+  capture time; the Markdown linking them follows. GPX tracks keep at
+  most 1500 points (the ones that keep their shape) with elevation and
+  time, without heart rate and the other extras: a watch's few MB become
+  about 100 KB. What wouldn't get smaller stays as it is. `--staged` does
+  only what git is about to commit, for the starter's pre-commit hook
+  (README, "Photos").
+- The gallery reads a photo's EXIF through sharp, which finds it in every
+  AVIF, the ones `cowtent optimise` writes too.
+- The build's check counts the feed's route links only for the listed
+  posts: an unlisted post with a route no longer fails it.
+
 ## v0.21.0 - 2026-12-27
 
 - **Photos are AVIF only, at quality 50.** Every width, link previews
