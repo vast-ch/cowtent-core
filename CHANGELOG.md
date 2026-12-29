@@ -20,6 +20,8 @@
   grade links to the front page filtered by it, like a country.
 - Two more column types: `points` and `links`.
 - A layout's `where:` on a list (tags) matches each of its values.
+- `cowtent start` reads a view again when its file changes and reloads
+  the page, or shows the view's mistake on it.
 
 ## v0.22.1 - 2026-12-29
 
