@@ -163,7 +163,7 @@ rating: 5
 distance: 53
 ascent: 2783
 duration: "9:09:32"
-links:
+references:
   Strava: https://www.strava.com/activities/9456266356
 type: Trail
 position: 289
@@ -215,19 +215,20 @@ Pages made from posts, in two parts:
    ````md
    ```view
    view: races-all
-   link: race
+   links:
+     title: ../race/index.md
    ```
    ````
 
    Core's pages:
 
-   | page               | address                  | its view block                  |
-   | ------------------ | ------------------------ | ------------------------------- |
-   | `index`            | `/`                      | `adventures`, `link: adventure` |
-   | `adventure`        | `/adventure/<post id>`   | `adventure`                     |
-   | `races-all`        | `/page/races-all`        | `races-all`, `link: race`       |
-   | `races-statistics` | `/page/races-statistics` | `races-statistics`              |
-   | `race`             | `/race/<post id>`        | `race`                          |
+   | page               | address                  | its view block, its titles opening |
+   | ------------------ | ------------------------ | ---------------------------------- |
+   | `index`            | `/`                      | `adventures`, the adventure page   |
+   | `adventure`        | `/adventure/<post id>`   | `adventure`                        |
+   | `races-all`        | `/page/races-all`        | `races-all`, the race page         |
+   | `races-statistics` | `/page/races-statistics` | `races-statistics`                 |
+   | `race`             | `/race/<post id>`        | `race`                             |
 
 **A page with a block of a view `as: detail` is a post's page:**
 `/<page>/<post id>`, one for every post of its view (without `where:`,
@@ -237,10 +238,21 @@ race page. Its routes are the view's `routes:`. Every post's
 `/adventure/<post id>` is its canonical address, the feed's and a
 Markdown link's (`../2021-06-07-an-teallach/index.md`).
 
-**`link:` in a block** is the page its titles open: `link: race` makes
-each race's title in the table a link to `/race/<post id>`. A list
-(`as: list`) needs one: its cards open a page. Without it, a table's
-titles are no links.
+**`links:` in a block** wires its fields to pages: each a field it
+shows and the file of the page it opens, from the page's own, as many
+as it likes.
+
+```view
+view: races-all
+links:
+  title: ../race/index.md
+  location: ../adventure/index.md
+```
+
+makes each race's title a link to `/race/<post id>` and its location a
+link to `/adventure/<post id>`. A field not in `links:` is no link. A
+list (`as: list`) needs `title:`, the page its cards open; a graph opens
+nothing.
 
 **The home is the page `pages/index/index.md`**, as Ember calls its
 home route, titled by `pages.index.title` in the language files. A view

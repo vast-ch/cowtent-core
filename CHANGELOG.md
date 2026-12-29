@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **A view block wires its fields to pages:** `links:`, each a field it
+  shows and the file of the page it opens (`title: ../race/index.md`),
+  as many as it likes; a field not in it is no link. A list's cards open
+  its `title:`'s page.
+- **The fact `references:`** is a post's links to read more
+  (`Strava: https://…`), its words `data.references`.
+
 ## v0.25.0 - 2026-12-29
 
 - **Every YAML file is read the same way** (`lib/yaml.mjs`): the thing

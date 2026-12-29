@@ -5,5 +5,6 @@
 
 ```view
 view: adventures
-link: adventure
+links:
+  title: ../adventure/index.md
 ```

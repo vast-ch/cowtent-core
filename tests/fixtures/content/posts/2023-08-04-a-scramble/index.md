@@ -17,7 +17,7 @@ points:
 distance: 12.5
 ascent: 1750
 duration: "5:36"
-links:
+references:
   "Route": "https://example.com/route"
   "Strava": "https://example.com/strava"
 ---

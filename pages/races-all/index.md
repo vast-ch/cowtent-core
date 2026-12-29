@@ -6,5 +6,6 @@ width: full
 
 ```view
 view: races-all
-link: race
+links:
+  title: ../race/index.md
 ```
