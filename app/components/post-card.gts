@@ -7,6 +7,7 @@ import { PostTags } from './post-tags.gts';
 
 import type { TOC } from '@ember/component/template-only';
 import type { Post } from '../content/schemas.ts';
+import { postOn } from '../content/links.ts';
 
 const isFalse = (value: unknown) => value === false;
 
@@ -25,6 +26,7 @@ export const PostCard: TOC<{
     imageClass?: string;
     frame?: string;
     stripe?: boolean;
+    link?: string;
   };
 }> = <template>
   <article
@@ -40,6 +42,7 @@ export const PostCard: TOC<{
     <DraftRibbon @post={{@post}} />
     <PostCover
       @post={{@post}}
+      @link={{@link}}
       @sizes={{@sizes}}
       @imageClass={{if @imageClass @imageClass "aspect-[3/2]"}}
     >
@@ -56,8 +59,8 @@ export const PostCard: TOC<{
       />
       <h2 class="mt-2 font-display text-2xl font-semibold text-stone-900">
         <LinkTo
-          @route="post"
-          @model={{@post.id}}
+          @route="detail"
+          @models={{postOn @link @post.id}}
           class="hover:text-colour-1-700"
         >{{@post.title}}</LinkTo>
       </h2>

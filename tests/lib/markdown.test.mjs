@@ -21,8 +21,11 @@ test('links to posts and pages written as files are their URLs', async () => {
     ].join(' '),
   );
 
-  assert.match(html, /href="\/blog\/2020-05-01-first-munro"/);
-  assert.match(html, /href="\/blog\/2020-05-01-first-munro#the-top"/);
+  assert.match(html, /href="\/blog\/adventure\/2020-05-01-first-munro"/);
+  assert.match(
+    html,
+    /href="\/blog\/adventure\/2020-05-01-first-munro#the-top"/,
+  );
   assert.match(html, /href="\/blog\/page\/about-me"/);
 });
 

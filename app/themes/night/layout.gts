@@ -111,9 +111,10 @@ export const Layout: TOC<{
           {{/if}}
           <span class="truncate">{{site.title}}</span>
         </LinkTo>
-        {{! Explore's links in a row, without its heading and arrows }}
+        {{! Explore's links in a row, without its heading and arrows; a
+          menu heading's entries drop down under it on hover or focus }}
         <Explore
-          class="ml-auto [&_[aria-hidden=true]]:sr-only [&_h2]:sr-only [&_ul]:mt-0 [&_ul]:flex-row [&_ul]:gap-7 [&_ul]:text-sm"
+          class="ml-auto [&_[aria-hidden=true]]:sr-only [&_[data-menu-group]]:relative [&_[data-menu-group]:focus-within>ul]:pointer-events-auto [&_[data-menu-group]:focus-within>ul]:opacity-100 [&_[data-menu-group]:hover>ul]:pointer-events-auto [&_[data-menu-group]:hover>ul]:opacity-100 [&_[data-menu-group]>span]:cursor-default [&_[data-menu-group]>span]:text-inherit [&_[data-menu-group]>ul]:pointer-events-none [&_[data-menu-group]>ul]:absolute [&_[data-menu-group]>ul]:top-full [&_[data-menu-group]>ul]:right-0 [&_[data-menu-group]>ul]:z-20 [&_[data-menu-group]>ul]:flex-col! [&_[data-menu-group]>ul]:gap-3! [&_[data-menu-group]>ul]:rounded-lg [&_[data-menu-group]>ul]:bg-stone-900 [&_[data-menu-group]>ul]:p-4 [&_[data-menu-group]>ul]:whitespace-nowrap [&_[data-menu-group]>ul]:opacity-0 [&_[data-menu-group]>ul]:shadow-lg [&_h2]:sr-only [&_ul]:mt-0 [&_ul]:flex-row [&_ul]:gap-7 [&_ul]:text-sm"
         />
       </div>
     </nav>

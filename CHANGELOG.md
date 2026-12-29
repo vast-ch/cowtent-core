@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+- **A view is one way of showing posts:** no `layouts:`. A view's
+  `as:` (table, graph, list or detail), `sort:`, `group:`, `tabs:`,
+  `tab:` and `facts:` sit at its top, next to its `columns:`, which every
+  view writes out in full; `hidden: true` keeps a column out of the
+  table. Core's views are `adventures` (the home's list), `adventure`
+  (a post's page), `races` (the table), `race-statistics` (the graphs)
+  and `race` (a race's page).
+- **Pages show posts at `/<page>/<post id>`:** a page with a block of a
+  view `as: detail` is a page of each of its view's posts:
+  `/adventure/<post id>` every post's, `/race/<post id>` every race's.
+  A view block's `link:` is the page its titles and cards open. There
+  is no `/<post id>` and no `/<view>/<post id>`; `/adventure/<post id>`
+  is the canonical address.
+- **Core's pages:** `index` (the home), `adventure`, `races` (year by
+  year), `race-statistics` and `race`.
+- **The menu nests:** a `menu:` entry with `items:` instead of `page:`
+  is a heading over its own entries, and no link.
+- **The owner's name is no link:** no `about:` in `site/index.yaml`;
+  the menu has the links.
+- **Columns' words are every view's:** `columns.<id>` and
+  `values.<id>` in the language files, a view's own under
+  `views.<view>`. The home's title is `pages.index.title`.
 - **The site's own files are in `site/`:** `site/index.yaml` (the
   settings), `site/cover - <alt text>.jpg` (the sidebar photo, named
   like a post's cover) and `site/favicon.svg`. Core's `site/index.yaml`
@@ -11,15 +33,14 @@
   `xl` (narrow to wide) or `full`; without one a post or page is `md`.
   Core's races page is `full`. The themes' frames have
   no width of their own.
-- **Core's pages are every blog's,** like its views: `pages/index` (the
-  home) and `pages/races` (the races tables, by year and year by year).
-  A blog's own page of the same id takes its place.
-- **The home is a page,** `pages/index/index.md`, core's the index view's
-  list. A blog's own takes its place. A view has no
+- **Core's pages are every blog's,** like its views. A blog's own page
+  of the same id takes its place.
+- **The home is a page,** `pages/index/index.md`. A blog's own takes
+  its place. A view has no
   `width:`: it fills the room its page gives it.
 - **A view has no text of its own:** no `label:` in a view or a column,
-  every word is in the language files. The home's title is
-  `views.index.label`; a column without words is headed by its id.
+  every word is in the language files; a column without words is headed
+  by its id.
 
 ## v0.24.0 - 2026-12-29
 

@@ -1,5 +1,10 @@
 // The blog's site/index.yaml, read at build time (lib/site.mjs, lib/vite-plugin-blog.mjs)
 declare module 'virtual:blog-site' {
+  /** An entry of the menu: a link to a page, or a heading over items */
+  export type MenuItem =
+    | { label: string; route: string; id: string; items?: undefined }
+    | { label: string; items: MenuItem[]; route?: undefined; id?: undefined };
+
   const site: {
     title: string;
     shortTitle: string;
@@ -9,8 +14,7 @@ declare module 'virtual:blog-site' {
     base: string;
     email: string;
     colour: string;
-    about?: string;
-    navigation: { label: string; route: string; id?: string }[];
+    navigation: MenuItem[];
     language: string;
     theme: string;
     themes: string[];

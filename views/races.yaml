@@ -1,6 +1,8 @@
-# The races a runner runs or signs up for: each a post tagged race
-# (README, "The home and views of posts"). A column is read by its id from the post's
-# front matter, flat like the rest of it:
+# Every race, a tab a year like the sheets of a spreadsheet: each race a
+# post tagged race (README, "Views of posts"). The races page
+# (pages/races/index.md) shows it, each title opening the race's page.
+# A column is read by its id from the post's front matter, flat like the
+# rest of it:
 #
 #   title: Matterhorn Ultraks
 #   date: 2025-08-22            the day of the race
@@ -20,7 +22,9 @@
 #   category-starters: 70
 #
 # A column is a number unless its type: says otherwise; a text's values
-# can be worded in the language files (values.<column>.<value>).
+# can be worded in the language files (values.<column>.<value>). One
+# with hidden: true isn't shown: a where:, tabs: or computed column
+# needs it.
 #
 # A column with filter: true filters the table by its values (type,
 # rating) or, a number, by ranges of it like the sidebar's filters:
@@ -30,10 +34,12 @@
 # formatting: green its lowest value, red its highest, and in between by
 # where it is between them, over every race (down: the other way).
 #
-# A race's page in the view, /races/<post id>, is the whole post with
-# the facts of its layout `race` (as: detail), and a race's title in the
-# tables links there. Its route there is a race.gpx next to the post
-# (the official course), where there is one, else its route.gpx.
+# The rows are sorted by sort: (- for the other way; by date without it,
+# else by title). tabs: puts a tab per value of a column above them (the
+# oldest first, the newest with -); tab: is the one it opens on: its
+# name, all for the one with every row, or an expression like a computed
+# column's, worked out in the reader's browser: year(today()) is this
+# year's.
 #
 # A blog can have its own views/races.yaml instead of this one, or
 # views/<name>.yaml for something else.
@@ -42,8 +48,9 @@
 where:
   tags: race
 
-# A race's GPX on its page in the view, else the post's own
-routes: race*.gpx
+as: table
+tabs: year
+tab: year(today())
 
 columns:
   title:
@@ -51,24 +58,21 @@ columns:
 
   tags:
     type: tags
+    hidden: true
 
   date:
     type: date
 
   year:
     compute: year(date)
-
-  # One a race: a group's total is its number of races
-  races:
-    compute: count()
-    total: sum
-
-  type:
-    type: text
-    filter: true
+    hidden: true
 
   rating:
     type: stars
+    filter: true
+
+  type:
+    type: text
     filter: true
 
   location:
@@ -113,82 +117,14 @@ columns:
     total: avg
     scale: up
 
-  winner:
-    type: duration
-
   position:
+    hidden: true
 
   starters:
+    hidden: true
 
   percentile:
     compute: position / starters * 100
     unit: "%"
     total: avg
     scale: up
-
-  category-position:
-
-  category-starters:
-
-  finishers:
-
-  # A layout picks rows (where), sorts them (sort, - for the other way; by
-  # date without it, else by title), picks columns, puts a tab per value of
-  # a column above them (tabs, the oldest first, the newest with -; tab:
-  # the one it opens on: its name, all for the one with every row, or an
-  # expression like a computed column's, worked out in the reader's
-  # browser: year(today()) is this year's), or makes a row a value of a
-  # column with the others' totals (group), drawn as a table (as: table)
-  # or a bar chart a column (as: graph).
-  links:
-    type: links
-
-layouts:
-  # Every race of a year, a tab a year like the sheets of a spreadsheet
-  all:
-    tabs: year
-    tab: year(today())
-    columns:
-      [
-        title,
-        date,
-        rating,
-        type,
-        location,
-        distance,
-        ascent,
-        gradient,
-        price,
-        time,
-        pace,
-        percentile,
-      ]
-
-  # A bar chart a column, a bar a year: races, kilometres and metres
-  years:
-    group: year
-    sort: year
-    as: graph
-    columns: [races, distance, ascent]
-
-  # A race's page, /races/<post id>: the whole post, these its facts
-  race:
-    as: detail
-    facts:
-      - location
-      - type
-      - distance
-      - ascent
-      - gradient
-      - time
-      - pace
-      - position
-      - starters
-      - percentile
-      - category-position
-      - category-starters
-      - finishers
-      - winner
-      - price
-      - rating
-      - links

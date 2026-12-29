@@ -146,51 +146,57 @@ themes:
   basecamp: Basislager
   night: Nacht
 
-# Die Wörter der Ansichten von Beiträgen (views/*.yaml): der Name einer
-# Ansicht, die Anzahl eines gruppierten Layouts, die Überschrift jeder
-# Spalte, die Werte einer Auswahl. Die eigene languages/<language>.yaml
-# eines Blogs kann sie umformulieren, und hat die seiner eigenen Ansichten.
-views:
+# Der Titel der Startseite (pages/index/index.md)
+pages:
   index:
-    label: Abenteuer
-    columns:
-      title: Abenteuer
-      date: Datum
-      tags: Tags
-      country: Land
-      region: Region
-      grade: Schwierigkeit
-      fun: Spass-Skala
-      rating: Bewertung
-      distance: Distanz
-      ascent: Höhenmeter
-      gradient: Steigung
-      time: Zeit
-      location: Ort
-      points: Wegpunkte
-      duration: Dauer
-      movingTime: Bewegungszeit
-      links: Links
+    title: Abenteuer
+
+# Die Überschriften der Spalten der Ansichten (views/*.yaml), auch die
+# Namen der Fakten: die aller Ansichten hier, die einer Ansicht unter
+# views.<view>.columns. Die eigene languages/<language>.yaml eines Blogs
+# kann sie umformulieren, und hat die seiner eigenen Spalten.
+columns:
+  title: Abenteuer
+  date: Datum
+  tags: Tags
+  country: Land
+  region: Region
+  grade: Schwierigkeit
+  fun: Spass-Skala
+  rating: Bewertung
+  distance: Distanz
+  ascent: Höhenmeter
+  gradient: Steigung
+  time: Zeit
+  location: Ort
+  points: Wegpunkte
+  duration: Dauer
+  movingTime: Bewegungszeit
+  links: Links
+  year: Jahr
+  races: Läufe
+  type: Art
+  price: Preis
+  pace: Pace
+  winner: Sieger
+  position: Rang
+  starters: Gestartet
+  percentile: Top
+  category-position: Kat.-Rang
+  category-starters: Kat. gestartet
+  finishers: Im Ziel
+
+# Die eigenen Wörter einer Ansicht, wo sie nicht die aller sind
+views:
   races:
     columns:
       title: Lauf
-      date: Datum
-      year: Jahr
-      races: Läufe
-      type: Art
-      rating: Bewertung
       location: Wo
-      distance: Distanz
       ascent: Aufstieg
-      gradient: Steigung
-      price: Preis
-      time: Zeit
-      pace: Pace
-      winner: Sieger
-      position: Rang
-      starters: Gestartet
-      percentile: Top
-      category-position: Kat.-Rang
-      category-starters: Kat. gestartet
-      finishers: Im Ziel
-      links: Links
+  race-statistics:
+    columns:
+      ascent: Aufstieg
+  race:
+    columns:
+      location: Wo
+      ascent: Aufstieg

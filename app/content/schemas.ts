@@ -19,7 +19,7 @@ export const PostSchema = withDefaults({
     { kind: 'field', name: 'published' },
     // Made from the front matter: the numbers, points and rows (lib/facts.mjs)
     { kind: 'field', name: 'facts' },
-    // Its facts on its pages in other views, /races/<id> (lib/facts.mjs)
+    // Its facts on each of its pages, /race/<id>, by the page's view (lib/facts.mjs)
     { kind: 'field', name: 'views' },
     // Only loaded with the single post, the list pages don't need it
     { kind: 'field', name: 'html' },
@@ -36,6 +36,8 @@ export const PageSchema = withDefaults({
     { kind: 'field', name: 'title' },
     { kind: 'field', name: 'html' },
     { kind: 'field', name: 'width' },
+    // A page of a post each: the view as: detail it shows (lib/views.mjs)
+    { kind: 'field', name: 'detail' },
   ],
 });
 
@@ -88,7 +90,7 @@ export interface Post {
   excerpt: string;
   published?: boolean;
   facts?: Facts;
-  /** Its pages in views (/races/<id>): their facts, null without any */
+  /** Its facts on its pages (/race/<id>) by detail view, null without any */
   views?: Record<string, Facts | null>;
   html?: string;
   tags?: string[];
@@ -102,4 +104,6 @@ export interface Page {
   title: string;
   html?: string;
   width?: string;
+  /** A page of a post each, /<page>/<post id>: its view as: detail */
+  detail?: string;
 }

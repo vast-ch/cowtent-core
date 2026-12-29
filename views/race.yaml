@@ -1,0 +1,94 @@
+# A race's page (pages/race/index.md, /race/<post id>): the whole post,
+# these facts first, in this order, each looking like its column says.
+# Its route is a race.gpx next to the post (the official course), where
+# there is one, else its route.gpx.
+#
+# A blog can have its own views/race.yaml instead of this one.
+
+# Its posts: the ones tagged race, on the front page or not
+where:
+  tags: race
+
+as: detail
+
+# A race's GPX on its page, else the post's own
+routes: race*.gpx
+
+facts:
+  - location
+  - type
+  - distance
+  - ascent
+  - gradient
+  - time
+  - pace
+  - position
+  - starters
+  - percentile
+  - category-position
+  - category-starters
+  - finishers
+  - winner
+  - price
+  - rating
+  - links
+
+columns:
+  tags:
+    type: tags
+    hidden: true
+
+  location:
+    type: text
+
+  type:
+    type: text
+    filter: true
+
+  rating:
+    type: stars
+    filter: true
+
+  distance:
+    unit: km
+    decimals: 1
+
+  ascent:
+    unit: m
+
+  gradient:
+    compute: ascent / (distance * 10)
+    unit: "%"
+    decimals: 1
+
+  price:
+    type: money
+
+  time:
+    key: duration
+    type: duration
+
+  pace:
+    compute: time / distance
+    type: pace
+    unit: /km
+
+  winner:
+    type: duration
+
+  position:
+
+  starters:
+
+  percentile:
+    compute: position / starters * 100
+    unit: "%"
+
+  category-position:
+
+  category-starters:
+
+  finishers:
+
+  links:
+    type: links

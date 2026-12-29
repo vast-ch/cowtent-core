@@ -3,9 +3,9 @@ import { service } from '@ember/service';
 
 import { t } from 'ember-intl';
 
-import site from 'virtual:blog-site';
-
 import type RouterService from '@ember/routing/router-service';
+import { menuLabel } from '../content/menu.ts';
+
 import type { Page } from '../content/schemas.ts';
 
 /**
@@ -22,7 +22,7 @@ export class SectionName extends Component {
     const route = this.router.currentRoute;
 
     return route && 'attributes' in route
-      ? (route.attributes as { post?: unknown; page?: Page } | null)
+      ? (route.attributes as { post?: unknown; page?: Page | string } | null)
       : undefined;
   }
 
@@ -30,27 +30,22 @@ export class SectionName extends Component {
   get pageName() {
     const page = this.model?.page;
 
-    if (!page) return undefined;
+    if (!page || typeof page === 'string') return undefined;
 
-    return (
-      site.navigation.find((item) => item.id === page.id)?.label ?? page.title
-    );
+    return menuLabel(page.id) ?? page.title;
   }
 
   get isPosts() {
     const name = this.router.currentRouteName;
 
-    return (
-      name === 'index' ||
-      ((name === 'post' || name === 'view-post') && !!this.model?.post)
-    );
+    return name === 'index' || (name === 'detail' && !!this.model?.post);
   }
 
   <template>
-    {{#if this.model.page}}
-      {{this.pageName}}
-    {{else if this.isPosts}}
+    {{#if this.isPosts}}
       {{t "layout.section-posts"}}
+    {{else if this.model.page}}
+      {{this.pageName}}
     {{else}}
       {{t "not-found.title"}}
     {{/if}}

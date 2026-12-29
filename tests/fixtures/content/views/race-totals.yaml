@@ -1,0 +1,31 @@
+# The races year by year as a table: a row a year, the others' totals
+where:
+  tags: race
+
+as: table
+group: year
+
+columns:
+  tags:
+    type: tags
+    hidden: true
+
+  date:
+    type: date
+    hidden: true
+
+  year:
+    compute: year(date)
+
+  races:
+    compute: count()
+    total: sum
+
+  distance:
+    unit: km
+    decimals: 1
+    total: sum
+
+  ascent:
+    unit: m
+    total: sum

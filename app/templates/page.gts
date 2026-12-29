@@ -1,11 +1,11 @@
 import { ResponsiveImage } from '@responsive-image/ember';
 import { pageTitle } from 'ember-page-title';
-import site from 'virtual:blog-site';
 
 import { Head } from '../components/head.gts';
 import { NotFound } from '../components/not-found.gts';
 import { Prose } from '../components/prose.gts';
 import { pageCover } from '../content/covers.ts';
+import { menuLabel } from '../content/menu.ts';
 import { PROSE_SIZES, photoUrl } from '../content/photo.ts';
 
 import type { TOC } from '@ember/component/template-only';
@@ -18,8 +18,7 @@ const path = (id: string) => (id === 'index' ? '/' : `/page/${id}`);
 // Whether the page's title is the name the menu gives it, which a theme
 // may show over the page already (the alps band, SectionName)
 const isSectionName = (page: Page) =>
-  (site.navigation.find((item) => item.id === page.id)?.label ?? page.title) ===
-  page.title;
+  (menuLabel(page.id) ?? page.title) === page.title;
 
 const previewImage = (id: string) => {
   const cover = pageCover(id);

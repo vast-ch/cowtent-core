@@ -3,10 +3,13 @@ description: A blog for the tests
 owner: Test Writer
 url: https://blog.example.com/trips
 email: writer@example.com
-about: about
 menu:
   - label: Adventures
     page: index
+  - label: Racing
+    items:
+      - label: Races
+        page: races
   - label: About me
     page: about
 language: en

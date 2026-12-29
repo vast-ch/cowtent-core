@@ -144,51 +144,56 @@ themes:
   basecamp: Basecamp
   night: Night
 
-# The words of the views of posts (views/*.yaml): the home's title (views.index.label), the
-# count of a grouped layout, each column's heading, each choice's values. A
-# blog's own languages/<language>.yaml can reword them, and has its own
-# views' words.
-views:
+# The home's title (pages/index/index.md)
+pages:
   index:
-    label: Adventures
-    columns:
-      title: Adventure
-      date: Date
-      tags: Tags
-      country: Country
-      region: Region
-      grade: Grade
-      fun: Fun scale
-      rating: Rating
-      distance: Distance
-      ascent: Altitude gain
-      gradient: Gradient
-      time: Time
-      location: Location
-      points: Points
-      duration: Duration
-      movingTime: Moving time
-      links: Links
+    title: Adventures
+
+# The headings of the views' columns (views/*.yaml), a fact's label too:
+# every view's here, one view's own under views.<view>.columns. A blog's own
+# languages/<language>.yaml can reword them, and has its own columns'.
+columns:
+  title: Adventure
+  date: Date
+  tags: Tags
+  country: Country
+  region: Region
+  grade: Grade
+  fun: Fun scale
+  rating: Rating
+  distance: Distance
+  ascent: Altitude gain
+  gradient: Gradient
+  time: Time
+  location: Location
+  points: Points
+  duration: Duration
+  movingTime: Moving time
+  links: Links
+  year: Year
+  races: Races
+  type: Type
+  price: Price
+  pace: Pace
+  winner: Winner
+  position: Position
+  starters: Starters
+  percentile: Top
+  category-position: Cat. position
+  category-starters: Cat. starters
+  finishers: Finishers
+
+# One view's own words, where they're not every view's
+views:
   races:
     columns:
       title: Race
-      date: Date
-      year: Year
-      races: Races
-      type: Type
-      rating: Rating
       location: Where
-      distance: Distance
       ascent: Ascent
-      gradient: Gradient
-      price: Price
-      time: Time
-      pace: Pace
-      winner: Winner
-      position: Position
-      starters: Starters
-      percentile: Top
-      category-position: Cat. position
-      category-starters: Cat. starters
-      finishers: Finishers
-      links: Links
+  race-statistics:
+    columns:
+      ascent: Ascent
+  race:
+    columns:
+      location: Where
+      ascent: Ascent

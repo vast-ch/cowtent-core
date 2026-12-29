@@ -6,10 +6,15 @@ import { readLanguage } from '../../lib/language.mjs';
 import { readView, readViews } from '../../lib/views.mjs';
 
 const language = readLanguage('/nowhere', 'en');
-const adventures = readViews('/nowhere').get('index');
-const page = adventures.layouts.post;
-const facts = (meta, view = adventures, layout = page) =>
-  factsOf(view, layout, { id: 'a', ...meta }, 'posts/a/index.md', language);
+const adventure = readViews('/nowhere').get('adventure');
+const facts = (meta, view = adventure) =>
+  factsOf(
+    view,
+    view.settings,
+    { id: 'a', ...meta },
+    'posts/a/index.md',
+    language,
+  );
 const text = (html) => html.replace(/<[^>]*>/g, '');
 const rows = (meta, ...more) =>
   facts(meta, ...more).rows.map(({ label, html }) => [label, text(html)]);
@@ -37,7 +42,7 @@ test("a post's page shows every key of its front matter, in its order, but the p
       ['Duration', '9:09:32'],
       ['Position', '289'],
       ['Winner', '4:48:26'],
-      ['Category position', '48'],
+      ['Cat. position', '48'],
       ['Parking', 'Grimsel'],
     ],
     "the view's columns say how theirs look, a value the others",
@@ -128,23 +133,24 @@ test('a map that is no links has no way to show', () => {
   );
 });
 
-test("a detail layout's facts: are its rows, in its order, computed ones too", () => {
+test("a detail view's facts: are its rows, in its order, computed ones too", () => {
   const view = readView('races', {
     columns: {
       distance: { unit: 'km', decimals: 1 },
       ascent: { unit: 'm' },
       gradient: { compute: 'ascent / (distance * 10)', unit: '%', decimals: 1 },
     },
-    layouts: { page: { as: 'detail', facts: ['gradient', 'distance'] } },
+    as: 'detail',
+    facts: ['gradient', 'distance'],
   });
 
   assert.deepEqual(
-    rows({ distance: 10, ascent: 1000, price: 5 }, view, view.layouts.page),
+    rows({ distance: 10, ascent: 1000, price: 5 }, view),
     [
       ['Gradient', '10.0 %'],
       ['Distance', '10.0 km'],
     ],
-    'the words of the races view',
+    "every view's words",
   );
 });
 
@@ -168,16 +174,16 @@ test('the numbers for the sidebar, as written', () => {
   assert.equal(facts({ title: 'Only a title' }), undefined);
 });
 
-test("on a view's page, only the words the front page filters by link to it", () => {
+test("on a race's page, only the words the home filters by link to it", () => {
   const views = readViews('/nowhere');
-  const races = views.get('races');
+  const race = views.get('race');
   const [type, rating] = factsOf(
-    races,
-    races.layouts.race,
+    race,
+    race.settings,
     { id: 'a', tags: ['race'], type: 'Trail', rating: 4 },
     'posts/a/index.md',
     language,
-    views.get('index'),
+    views.get('adventures'),
   ).rows.filter((row) => ['type', 'rating'].includes(row.key));
 
   assert.equal(type.filter, undefined, 'the front page has no type');

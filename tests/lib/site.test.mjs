@@ -123,3 +123,31 @@ test("without site/index.yaml every setting is core's", () => {
   assert.equal(settings.language, 'en');
   assert.deepEqual(settings.navigation, []);
 });
+
+test('the menu: links to pages, and headings over entries of their own', () => {
+  assert.deepEqual(
+    site(
+      'menu:\n  - { label: Home, page: index }\n  - label: Races\n    items:\n      - { label: Year by year, page: races }\n',
+    ).navigation,
+    [
+      { label: 'Home', route: 'index', id: 'index' },
+      {
+        label: 'Races',
+        items: [{ label: 'Year by year', route: 'page', id: 'races' }],
+      },
+    ],
+  );
+  assert.throws(
+    () => site('menu:\n  - { label: Races }\n'),
+    /menu\[0\] \(Races\) needs either page:, the page it links to, or items:/,
+  );
+  assert.throws(
+    () => site('menu:\n  - { label: Races, page: races, items: [] }\n'),
+    /needs either page:/,
+    'a heading is no link',
+  );
+  assert.throws(
+    () => site('menu:\n  - label: R\n    items:\n      - { page: races }\n'),
+    /menu\[0\]\.items\[0\] needs a label:/,
+  );
+});
