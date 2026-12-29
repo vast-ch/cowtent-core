@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.25.0 - 2026-12-29
 
 - **Every YAML file is read the same way** (`lib/yaml.mjs`): the thing
   called `<name>` is `<name>.yaml` or `<name>/index.yaml`, and each
