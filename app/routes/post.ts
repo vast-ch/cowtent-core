@@ -2,11 +2,11 @@ import Route from '@ember/routing/route';
 import { service } from '@ember/service';
 
 import { galleryOf } from '../content/gallery.ts';
-import { routesOf } from '../content/route.ts';
 import { allPosts, findPost } from '../content/requests.ts';
 import { orNotFound } from '../content/not-found.ts';
 
 import type PostController from '../controllers/post.ts';
+import type { PostRoute as Track } from '../content/route.ts';
 import type Store from '../services/store.ts';
 
 export default class PostRoute extends Route {
@@ -29,12 +29,11 @@ export default class PostRoute extends Route {
 
   async model({ post_id }: { post_id: string }) {
     return orNotFound(async () => {
-      const [{ content: post }, { content: posts }, gallery, routes] =
+      const [{ content: post }, { content: posts }, gallery] =
         await Promise.all([
           this.store.request(findPost(post_id)),
           this.store.request(allPosts()),
           galleryOf(post_id),
-          routesOf(post_id),
         ]);
 
       // A post with listed: false isn't among them, and has neither
@@ -45,7 +44,7 @@ export default class PostRoute extends Route {
         newer: index < 0 ? undefined : posts.data[index - 1],
         older: index < 0 ? undefined : posts.data[index + 1],
         gallery,
-        routes,
+        routes: [] as Track[],
         // Its fact box, the adventure view's (views/adventure.yaml)
         facts: post.data.facts,
       };

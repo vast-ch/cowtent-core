@@ -2,7 +2,11 @@
 # the whole post, its facts first, for every post, listed: false too.
 # Every key of the front matter but its title, date and tags is a row,
 # in the order written, each looking like its field says (site/data.yaml),
-# or like its value without one. Its routes are route.gpx, or
-# 01 - route.gpx, 02 - route.gpx...
+# or like its value without one.
 
 as: detail
+
+# The routes on its map: the GPX files in the post's routes folder, each
+# named by its description, a number first to put them in order
+# (routes/01 - Up the ridge.gpx)
+map: 'files("^routes/(?:(?<order>\d+) - )?(?<description>.+)\.gpx$")'

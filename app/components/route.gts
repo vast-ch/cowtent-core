@@ -6,6 +6,7 @@ import Component from '@glimmer/component';
 import { t } from 'ember-intl';
 import { modifier } from 'ember-modifier';
 
+import { routeClasses } from '../content/route-colours.ts';
 import { nearView, routeMap } from '../content/route-map.ts';
 import { Lightbox } from './lightbox.gts';
 
@@ -20,6 +21,10 @@ import type {
 } from '../content/route-map.ts';
 import type { Point } from '../content/schemas.ts';
 import type PostViewService from '../services/post-view.ts';
+
+// The colour of its line on the map (app/content/route-colours.ts)
+const dot = (index: number) =>
+  `mr-1 inline-block size-2.5 rounded-full ${routeClasses(index).bg}`;
 
 interface Args {
   routes: PostRoute[];
@@ -67,6 +72,10 @@ export class Route extends Component<{ Args: Args }> {
   /** Until the map is drawn, the link to the first route on openstreetmap.org */
   get mapLink() {
     return this.args.routes[0]?.map;
+  }
+
+  get isMany() {
+    return this.args.routes.length > 1;
   }
 
   get isOpen() {
@@ -161,6 +170,27 @@ export class Route extends Component<{ Args: Args }> {
             <a href={{this.mapLink}}>{{t "post.route.map"}}</a>
           </div>
         </figure>
+
+        {{! Each GPX to download, a dot of its colour on the map; several
+          each by its description }}
+        <p
+          class="mt-3 text-sm/6 text-slate-700 [&_a]:text-colour-1-700 [&_a]:underline hover:[&_a]:text-colour-1-900"
+          data-test-route-downloads
+        >
+          {{#each @routes as |route index|}}
+            {{if index " · "}}<a
+              href={{route.gpx}}
+              download
+              title={{t "post.route.download"}}
+              class="whitespace-nowrap"
+              data-test-route-download
+            ><span class={{dot index}} aria-hidden="true"></span>{{if
+                this.isMany
+                route.description
+                (t "post.route.download")
+              }}</a>
+          {{/each}}
+        </p>
 
         <Lightbox
           @isOpen={{this.isOpen}}

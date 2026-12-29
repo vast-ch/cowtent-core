@@ -60,7 +60,6 @@ post:
   # The table before the story (the post's facts, lib/facts.mjs)
   facts:
     heading: The facts
-    route: Route
 
   # Read out for the badge of a checklist item, - [x] and the like
   checklist:

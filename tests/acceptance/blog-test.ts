@@ -533,11 +533,11 @@ module('Acceptance | blog', function (hooks) {
       .hasText('T6', 'a word to filter by, a link to the front page filtered');
     assert.dom('[data-test-fact="References"] td').hasText('Route · Strava');
     assert
-      .dom('[data-test-fact-route]')
-      .exists({ count: 1 }, 'one row for all the routes, the last fact');
+      .dom('[data-test-facts] [data-test-route-download]')
+      .doesNotExist("the routes are the map's");
     assert
-      .dom('[data-test-fact-route] td')
-      .hasText('Route 1 · Route 2', 'each to click, like the links');
+      .dom('[data-test-route-downloads]')
+      .hasText('route · route', 'under the map, each by its description');
     assert
       .dom('[data-test-route-download]')
       .hasAttribute('download')
@@ -546,9 +546,6 @@ module('Acceptance | blog', function (hooks) {
     assert
       .dom('[data-test-route-download] .bg-colour-2-600')
       .exists("with a dot of its line's colour");
-    assert
-      .dom('[data-test-fact-route] a[href*="openstreetmap.org"]')
-      .doesNotExist();
   });
 
   test('posts can be filtered by their facts', async function (assert) {
@@ -627,7 +624,7 @@ module('Acceptance | blog', function (hooks) {
     }
   });
 
-  test("a post's route.gpx is a map above the gallery, with its points and photos", async function (assert) {
+  test("a post's routes/route.gpx is a map above the gallery, with its points and photos", async function (assert) {
     await visit(SCRAMBLE);
 
     assert
@@ -651,8 +648,8 @@ module('Acceptance | blog', function (hooks) {
       .hasAttribute('aria-pressed', 'false');
     assert.false(currentURL().includes('lat='), 'a clean address until moved');
     assert
-      .dom('[data-test-route] figcaption')
-      .doesNotExist('its links are in the facts');
+      .dom('[data-test-route] [data-test-route-downloads]')
+      .exists('its downloads under it');
 
     await click('[data-test-route] .route-photo');
 
@@ -850,7 +847,10 @@ module('Acceptance | blog', function (hooks) {
 
     assert
       .dom(`${strip} .route-relief-stretch`)
-      .exists({ count: 2 }, '01 - route.gpx and 02 - route.gpx end to end');
+      .exists(
+        { count: 2 },
+        'routes/01 - route.gpx and 02 - route.gpx end to end',
+      );
     assert
       .dom(`${strip} .route-relief-stretch[data-route="0"]`)
       .hasClass('fill-colour-2-500', 'the first in colour-2');
@@ -899,7 +899,7 @@ module('Acceptance | blog', function (hooks) {
       .hasText('the GPX file', 'a linked GPX stays a link');
   });
 
-  test('a post without route.gpx has no map', async function (assert) {
+  test('a post without routes has no map', async function (assert) {
     await visit('/adventure/2020-05-01-first-munro');
 
     assert.dom('[data-test-route]').doesNotExist();

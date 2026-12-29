@@ -4,6 +4,16 @@
 
 - **References** heads a post's `references:` in its facts (Referenzen in
   German).
+- **A detail view's `map:` says which files are on its map,** worked out
+  for each post by the new `files()`: a JavaScript regular expression on
+  the paths of the post's files, its named groups each file's,
+  `(?<order>…)` the order and `(?<description>…)` its label. Core's
+  views take the post's `routes/` folder:
+  `files("^routes/(?:(?<order>\d+) - )?(?<description>.+)\.gpx$")`.
+- **A post's routes are in its `routes/` folder,** `routes/route.gpx` or
+  `routes/01 - Up the ridge.gpx`, `routes/02 - The gully.gpx`.
+- **The downloads are under the map,** each by its description when
+  there are several; the facts are only the front matter's.
 
 ## v0.26.0 - 2026-12-29
 

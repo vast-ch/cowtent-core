@@ -90,11 +90,7 @@ const Neighbour: TOC<{
         <PostTags @post={{post}} class="mt-5" />
 
         {{#if site.showSource}}
-          <PostSource
-            @post={{post}}
-            @facts={{@model.facts}}
-            @routes={{@model.routes}}
-          />
+          <PostSource @post={{post}} @facts={{@model.facts}} />
         {{/if}}
 
         {{#let (postCover post.id) as |cover|}}
@@ -111,8 +107,8 @@ const Neighbour: TOC<{
         {{/let}}
 
         <div class="mt-10 space-y-12">
-          {{#if (or @model.facts @model.routes.length)}}
-            <Facts @facts={{@model.facts}} @routes={{@model.routes}} />
+          {{#if @model.facts}}
+            <Facts @facts={{@model.facts}} />
           {{/if}}
 
           {{#if post.html}}

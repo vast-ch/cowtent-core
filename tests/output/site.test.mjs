@@ -16,14 +16,14 @@ import {
   readAll,
 } from '../../lib/content.mjs';
 import { coverOf, photosOf } from '../../lib/cover.mjs';
-import { routesOf } from '../../lib/route.mjs';
 import { readSite } from '../../lib/site.mjs';
-import { ADVENTURE, isIn, OWN } from '../../lib/views.mjs';
+import { ADVENTURE, isIn, mapFiles, OWN, readViews } from '../../lib/views.mjs';
 
 const root = resolve(process.env.BLOG_CONTENT ?? '.');
 // Where `cowtent build` writes it (bin/cowtent.mjs): dist where it was run
 const dist = resolve(process.env.BLOG_OUT ?? 'dist');
 const site = readSite(root);
+const views = readViews(root);
 
 const escape = (text) =>
   String(text)
@@ -236,7 +236,7 @@ test("a post's routes are its map, and each listed post's linked in the feed", (
   let routes = 0;
 
   for (const post of posts) {
-    const own = routesOf(dirname(post.path));
+    const own = mapFiles(views.get(ADVENTURE), dirname(post.path));
 
     // Only the listed posts are in the feed
     if (listed.includes(post)) routes += own.length;
@@ -248,7 +248,8 @@ test("a post's routes are its map, and each listed post's linked in the feed", (
   }
 
   assert.equal(
-    rss.match(/\/\d*-?route-[\w-]+\.gpx" download/g)?.length ?? 0,
+    rss.match(/openstreetmap\.org<\/a> · <a href="[^"]+\.gpx" download/g)
+      ?.length ?? 0,
     routes,
     'every route in the feed',
   );

@@ -46,7 +46,7 @@ languages/<code>.yaml   tag names, and any of the core's words reworded
 posts/<slug>/index.md   a post, at /adventure/<slug>, its photos next to it
 posts/<slug>/cover - <alt>.jpg  its cover: "cover - The ridge at dawn.jpg"
 posts/<slug>/gallery/   its gallery: "01 - The view.jpg", the name the caption
-posts/<slug>/route.gpx  its route on the map above the gallery, with its points and photos
+posts/<slug>/routes/    its routes on the map above the gallery: "01 - Up the ridge.gpx"
 pages/<slug>/index.md   a page at /page/<slug>; pages/index/index.md the
                         home (/); optional for core's (see below)
 views/<name>.yaml       optional, a view of posts of its own, or in place
@@ -234,7 +234,7 @@ Pages made from posts, in two parts:
 `/<page>/<post id>`, one for every post of its view (without `where:`,
 every post, `listed: false` too). The page says how a post looks, and
 the address says which post: `/race/2023-07-15-e51` is the E51 on the
-race page. Its routes are the view's `routes:`. Every post's
+race page. Its map is the view's `map:`. Every post's
 `/adventure/<post id>` is its canonical address, the feed's and a
 Markdown link's (`../2021-06-07-an-teallach/index.md`).
 
@@ -328,11 +328,21 @@ gradient:
 - `columns:` is the fields a table shows, in order, or a graph's charts;
   `filter:` the fields of its Filter (below); `facts:` a detail view's
   rows. A list has no columns: only its `filter:`.
-- `routes:` is the GPX files of its posts' pages, by name, `*` any
-  letters: core's race view has `routes: race*.gpx`, a race's
-  `race.gpx` (the official course) next to its `route.gpx`, numbered ones
-  in order. A post without one shows its own: `route.gpx`, or
-  `01 - route.gpx`, `02 - route.gpx`...
+- `map:` is the GPX files on the map of a detail view's pages, worked
+  out for each post by `files()`: a JavaScript regular expression (and
+  its flags, like `i`) on the paths of the post's files, its named
+  groups each file's: `(?<order>…)` a number that puts them in order,
+  `(?<description>…)` its label under the map. Core's adventure and race
+  views:
+
+  ```yaml
+  map: 'files("^routes/(?:(?<order>\d+) - )?(?<description>.+)\.gpx$")'
+  ```
+
+  so a post's map is its `routes/` folder: `routes/route.gpx`, or
+  `routes/01 - Up the ridge.gpx`, `routes/02 - The gully.gpx`. Under the
+  map, a link to download each: one reads Download the GPX, several each
+  by its description.
 
 ### Filters
 

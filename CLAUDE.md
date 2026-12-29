@@ -37,9 +37,10 @@ Assume the data is in the current shape and keep the code simple.
   up to seven, the first colour-1): `lib/colours.mjs` makes their shades,
   served as `virtual:blog-colours.css`, bundled
   after `app.css` (`app/app.ts`).
-- A post's routes are `route.gpx` or numbered like the gallery's photos
-  (`01 - route.gpx`, `lib/route.mjs` with `nameOf` of `lib/gallery.mjs`):
-  one map, one profile end to end, route N in `colour-(N+1)`
+- A post's routes are its detail view's `map:`, worked out by `files()`
+  (`lib/route.mjs`): core's views take its `routes/` folder,
+  `routes/01 - Up the ridge.gpx` numbered and named like the gallery's
+  photos: one map, one profile end to end, route N in `colour-(N+1)`
   (`app/content/route-colours.ts`, the classes of all seven in
   `app/content/theme-colours.ts`), colour-1 the accent. A photo belongs
   to a route by its time (GPS time, or the camera's set right by the

@@ -62,7 +62,6 @@ post:
   # Die Tabelle vor der Geschichte (die Fakten des Beitrags, lib/facts.mjs)
   facts:
     heading: Die Fakten
-    route: Route
 
   # Vorgelesen für das Symbol eines Checklisten-Punkts, - [x] und ähnliche
   checklist:
