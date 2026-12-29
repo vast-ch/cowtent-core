@@ -172,7 +172,6 @@ views:
       movingTime: Bewegungszeit
       links: Links
   races:
-    label: Läufe
     columns:
       title: Lauf
       date: Datum

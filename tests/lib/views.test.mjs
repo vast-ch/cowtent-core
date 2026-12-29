@@ -363,8 +363,13 @@ test('a mistake in a view says where', () => {
     /columns: must be a map, each column under its id/,
   );
   assert.throws(
-    () => template({ columns: { a: { key: 'x', label: { en: 'A' } } } }),
-    /columns: a: label: is text/,
+    () => template({ label: 'Adventures' }),
+    /has unknown label/,
+    'its words are in the language files',
+  );
+  assert.throws(
+    () => template({ columns: { a: { key: 'x', label: 'A' } } }),
+    /columns: a has unknown label/,
   );
   assert.equal(
     template({ columns: { a: null } }).columns[0].type,
@@ -621,7 +626,7 @@ test("a view's words come from the language files, a blog's own first", () => {
   const own = readView('trips', {
     columns: {
       name: { key: 'title', type: 'title' },
-      km: { label: 'Kilometres' },
+      km: null,
       kind: { type: 'text' },
     },
   });
@@ -635,8 +640,8 @@ test("a view's words come from the language files, a blog's own first", () => {
         link: String,
       },
     ),
-    />name<\/th><th[^>]*>Kilometres<\/th>.*>hut<\/td>/,
-    'no words: its label:, else its id or value',
+    />name<\/th><th[^>]*>km<\/th>.*>hut<\/td>/,
+    'no words: its id or value',
   );
 });
 

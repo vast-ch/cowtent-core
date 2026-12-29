@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **A view has no text of its own:** no `label:` in a view or a column,
+  every word is in the language files. The home's title is
+  `views.index.label`; a column without words is headed by its id.
+
 ## v0.24.0 - 2026-12-29
 
 - **The home is the index view,** `views/index.yaml`, as Ember calls its

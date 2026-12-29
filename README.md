@@ -164,7 +164,7 @@ Pages made from posts, in two parts:
 **The home is the view named `index`**, as Ember calls its home route:
 the site's address shows its first layout that isn't `as: detail`
 (core's `all`, every post as the theme lists them), titled by its words
-`views.index.label` (else its `label:`), as wide as its `width:`
+`views.index.label`, as wide as its `width:`
 (core's `5xl`). Its layout `as: detail` is every post's own page,
 `/<post id>`. A blog's own `views/index.yaml` changes both. In
 `site.yaml`'s menu, `page: index` links to the home.
@@ -343,8 +343,8 @@ layouts:
   `values.<column>.<value>` a text column's value (`type: Ultra` as
   Ultralauf). Core's are in `languages/en.yaml` and `de.yaml`; a blog's own
   `languages/<language>.yaml` rewords them (`views.races.columns.ascent:
-Höhenmeter`) and has its own views'. Without words, a column's
-  `label:`, else its id.
+Höhenmeter`) and has its own views'. A view has no text of its own: a
+  column without words is headed by its id.
 - A filter's values are in the column's order, by the cells' values:
   ★☆☆☆☆ to ★★★★★, numbers by number, dates by date, text by text.
 - Numbers and dates align right, text left; `scale: up` colours a number

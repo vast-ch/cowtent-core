@@ -144,7 +144,7 @@ themes:
   basecamp: Basecamp
   night: Night
 
-# The words of the views of posts (views/*.yaml): a view's label, the
+# The words of the views of posts (views/*.yaml): the home's title (views.index.label), the
 # count of a grouped layout, each column's heading, each choice's values. A
 # blog's own languages/<language>.yaml can reword them, and has its own
 # views' words.
@@ -170,7 +170,6 @@ views:
       movingTime: Moving time
       links: Links
   races:
-    label: Races
     columns:
       title: Race
       date: Date

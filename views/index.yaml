@@ -15,9 +15,8 @@
 # value without one (lib/facts.mjs). Its routes are route.gpx, or
 # 01 - route.gpx, 02 - route.gpx...
 #
-# A blog can have its own views/index.yaml instead of this one.
-
-label: Adventures
+# A blog can have its own views/index.yaml instead of this one. The home's
+# title is views.index.label in languages/<language>.yaml, like every word.
 
 # As wide as the posts' cards want, the theme's frame
 width: 5xl
