@@ -1,0 +1,136 @@
+# The fields of a post's front matter: what each one is, so every view
+# shows it the same way (views/*.yaml). A field is read from the key of
+# its name, flat beside the post's title, date and tags:
+#
+#   title: Matterhorn Ultraks
+#   date: 2025-08-22
+#   tags: [race]
+#   location: Zermatt
+#   distance: 27.1
+#
+# type: is what its values are: title, text, date, number, stars, money,
+# duration (h:mm or h:mm:ss), pace, url, tags, points or links.
+# unit: and decimals: are how a number reads (27.1 km). total: is what a
+# table's footer and a graph's bars show of it: sum, avg, min, max or
+# count. scale: up colours a table's column from green at its lowest to
+# red at its highest (down: the other way).
+#
+# key: reads it from another key, the first there of a list
+# (key: [duration, movingTime]); compute: works it out from the other
+# fields with + - * /, parentheses and year(), today(), count(), min(),
+# max(), round().
+#
+# Its words are in languages/<language>.yaml, under data:.
+
+title:
+  type: title
+
+date:
+  type: date
+
+tags:
+  type: tags
+
+# The day it was, for tabs and groups by year
+year:
+  compute: year(date)
+
+location:
+  type: text
+
+# Each one a word, or a list of them (region: [Bern, Fribourg])
+country:
+  type: text
+
+region:
+  type: text
+
+grade:
+  type: text
+
+fun:
+  type: text
+
+rating:
+  type: stars
+
+# The places on the way, in order: { name, altitude, link, latitude, longitude }
+points:
+  type: points
+
+distance:
+  unit: km
+  decimals: 1
+  total: sum
+  scale: up
+
+ascent:
+  unit: m
+  total: sum
+  scale: up
+
+gradient:
+  compute: ascent / (distance * 10)
+  unit: "%"
+  decimals: 1
+  total: avg
+  scale: up
+
+duration:
+  type: duration
+
+movingTime:
+  type: duration
+
+# The duration, else the moving time
+time:
+  key: [duration, movingTime]
+  type: duration
+  total: sum
+  scale: up
+
+# label: URL, a link each
+links:
+  type: links
+
+# A race's: its type in its own words (Trail, Ultra, Sky race)
+type:
+  type: text
+
+price:
+  type: money
+  total: sum
+
+pace:
+  compute: time / distance
+  type: pace
+  unit: /km
+  total: avg
+  scale: up
+
+# The winner's time
+winner:
+  type: duration
+
+# Where it came, of how many
+position:
+
+starters:
+
+finishers:
+
+category-position:
+
+category-starters:
+
+# The top percent it came in
+percentile:
+  compute: position / starters * 100
+  unit: "%"
+  total: avg
+  scale: up
+
+# One a post: with total: sum, how many there are
+races:
+  compute: count()
+  total: sum

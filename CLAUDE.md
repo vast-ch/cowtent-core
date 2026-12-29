@@ -5,6 +5,12 @@ adventuring-misa. A blog is a separate repo (`../cowtent-starter`) with
 `site.yaml`, `cover.jpg`, `posts/`, `pages/` that depends on this package and
 runs `cowtent build` (`bin/cowtent.mjs`).
 
+**No compatibility layers, ever.** When a shape changes (a file, a key, an
+address, a view), change it everywhere and that's it: no code that still
+reads the old shape, no conversion, no fallback, no "moved to" error, no
+redirect, no shim in the tests either. A blog in an old shape may fail.
+Assume the data is in the current shape and keep the code simple.
+
 - `bin/cowtent.mjs` runs Vite in this package's folder (Babel, Embroider and Vite
   read their config from the working folder) and passes the blog's folder as
   `BLOG_CONTENT`, the output as `BLOG_OUT`.

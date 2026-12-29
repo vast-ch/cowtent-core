@@ -151,11 +151,10 @@ pages:
   index:
     title: Abenteuer
 
-# Die Überschriften der Spalten der Ansichten (views/*.yaml), auch die
-# Namen der Fakten: die aller Ansichten hier, die einer Ansicht unter
-# views.<view>.columns. Die eigene languages/<language>.yaml eines Blogs
-# kann sie umformulieren, und hat die seiner eigenen Spalten.
-columns:
+# Die Wörter der Felder (site/data.yaml): die Überschrift einer Spalte,
+# der Name eines Filters und eines Fakts. Die aller Ansichten hier, die
+# einer Ansicht unter views.<view>.data.
+data:
   title: Abenteuer
   date: Datum
   tags: Tags
@@ -189,14 +188,14 @@ columns:
 # Die eigenen Wörter einer Ansicht, wo sie nicht die aller sind
 views:
   races-all:
-    columns:
+    data:
       title: Lauf
       location: Wo
       ascent: Aufstieg
   races-statistics:
-    columns:
+    data:
       ascent: Aufstieg
   race:
-    columns:
+    data:
       location: Wo
       ascent: Aufstieg

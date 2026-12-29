@@ -1,5 +1,5 @@
 # The races year by year: a bar chart a column, a bar a year (as: graph,
-# group: a row a value of that column, the others' totals). The page
+# group: a row a value of that field, the others' totals). The page
 # pages/races-statistics/index.md shows it.
 
 # Its posts: the ones tagged race, on the front page or not
@@ -10,29 +10,8 @@ as: graph
 group: year
 sort: year
 
+# A chart each, its bars their total a year
 columns:
-  tags:
-    type: tags
-    hidden: true
-
-  date:
-    type: date
-    hidden: true
-
-  year:
-    compute: year(date)
-    hidden: true
-
-  # One a race: a group's total is its number of races
-  races:
-    compute: count()
-    total: sum
-
-  distance:
-    unit: km
-    decimals: 1
-    total: sum
-
-  ascent:
-    unit: m
-    total: sum
+  - races
+  - distance
+  - ascent

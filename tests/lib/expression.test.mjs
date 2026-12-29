@@ -35,7 +35,7 @@ test('a column without a value, or a division by zero, leaves it empty', () => {
 });
 
 test('a mistake in an expression says what it is', () => {
-  assert.throws(() => parse('pace * 2', names), /no column pace/);
+  assert.throws(() => parse('pace * 2', names), /no field pace/);
   assert.throws(() => parse('distance +', names), /ends too soon/);
   assert.throws(() => parse('(distance', names), /expected "\)"/);
   assert.throws(() => parse('distance ^ 2', names), /"\^" is not/);

@@ -6,7 +6,8 @@ import { readLanguage } from '../../lib/language.mjs';
 import { readView, readViews } from '../../lib/views.mjs';
 
 const language = readLanguage('/nowhere', 'en');
-const adventure = readViews('/nowhere').get('adventure');
+const views = readViews('/nowhere');
+const adventure = views.get('adventure');
 const facts = (meta, view = adventure) =>
   factsOf(
     view,
@@ -14,6 +15,7 @@ const facts = (meta, view = adventure) =>
     { id: 'a', ...meta },
     'posts/a/index.md',
     language,
+    views.get('adventures'),
   );
 const text = (html) => html.replace(/<[^>]*>/g, '');
 const rows = (meta, ...more) =>
@@ -49,10 +51,10 @@ test("a post's page shows every key of its front matter, in its order, but the p
   );
 });
 
-test('a key no column describes looks like its value', () => {
+test('a key no field describes looks like its value', () => {
   const [, , , website, dates, list] = facts({
-    price: 'CHF 173',
-    finishers: 2.5,
+    fee: 'CHF 173',
+    bib: 2.5,
     start: '6:30',
     website: 'https://example.com/race',
     day: '2025-08-22',
@@ -60,10 +62,10 @@ test('a key no column describes looks like its value', () => {
   }).rows;
 
   assert.deepEqual(
-    rows({ price: 'CHF 173', finishers: 2.5, start: '6:30' }),
+    rows({ fee: 'CHF 173', bib: 2.5, start: '6:30' }),
     [
-      ['Price', 'CHF 173'],
-      ['Finishers', '2.5'],
+      ['Fee', 'CHF 173'],
+      ['Bib', '2.5'],
       ['Start', '6:30:00'],
     ],
     'text, a number with its decimals, h:mm a duration',
@@ -76,7 +78,7 @@ test('a key no column describes looks like its value', () => {
   assert.equal(list.html, 'Gleckstein, Schreckhorn');
 });
 
-test('the words to filter by link to the front page, the stars too', () => {
+test('the words the home filters by link to it, the stars too', () => {
   const [country, region, rating] = facts({
     country: 'Switzerland',
     region: ['Bern', 'Fribourg'],
@@ -135,11 +137,6 @@ test('a map that is no links has no way to show', () => {
 
 test("a detail view's facts: are its rows, in its order, computed ones too", () => {
   const view = readView('races', {
-    columns: {
-      distance: { unit: 'km', decimals: 1 },
-      ascent: { unit: 'm' },
-      gradient: { compute: 'ascent / (distance * 10)', unit: '%', decimals: 1 },
-    },
     as: 'detail',
     facts: ['gradient', 'distance'],
   });

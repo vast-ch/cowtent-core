@@ -21,10 +21,6 @@ url: ""
 # "Send me a note" under posts
 email: ""
 
-# The links under Explore: each a label: and the page: it opens (index
-# is the home), or a label: over the items: under it, which is no link
-menu: []
-
 # The words around the posts, and the tags' names: languages/en.yaml
 language: en
 

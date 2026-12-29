@@ -1,64 +1,8 @@
 # An adventure's page (pages/adventure/index.md, /adventure/<post id>):
 # the whole post, its facts first, for every post, listed: false too.
-# Without facts: every key of the front matter but its title, date and
-# tags is a row, in the order written, each looking like its column below
-# says, or like its value without one (lib/facts.mjs). Its routes are
-# route.gpx, or 01 - route.gpx, 02 - route.gpx...
+# Every key of the front matter but its title, date and tags is a row,
+# in the order written, each looking like its field says (site/data.yaml),
+# or like its value without one. Its routes are route.gpx, or
+# 01 - route.gpx, 02 - route.gpx...
 
 as: detail
-
-columns:
-  title:
-    type: title
-
-  date:
-    type: date
-
-  location:
-    type: text
-
-  # Each a link to every adventure with it, a list of them too
-  country:
-    type: text
-    filter: true
-
-  region:
-    type: text
-    filter: true
-
-  grade:
-    type: text
-    filter: true
-
-  fun:
-    type: text
-    filter: true
-
-  rating:
-    type: stars
-    filter: true
-
-  # Places on the way, in order (name, altitude, link, latitude, longitude)
-  points:
-    type: points
-
-  distance:
-    unit: km
-    decimals: 1
-
-  ascent:
-    unit: m
-
-  gradient:
-    compute: ascent / (distance * 10)
-    unit: "%"
-    decimals: 1
-
-  duration:
-    type: duration
-
-  movingTime:
-    type: duration
-
-  links:
-    type: links

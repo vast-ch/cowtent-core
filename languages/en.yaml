@@ -149,10 +149,10 @@ pages:
   index:
     title: Adventures
 
-# The headings of the views' columns (views/*.yaml), a fact's label too:
-# every view's here, one view's own under views.<view>.columns. A blog's own
-# languages/<language>.yaml can reword them, and has its own columns'.
-columns:
+# The words of the fields (site/data.yaml): a column's heading, a
+# filter's and a fact's label. Every view's here, one view's own under
+# views.<view>.data.
+data:
   title: Adventure
   date: Date
   tags: Tags
@@ -186,14 +186,14 @@ columns:
 # One view's own words, where they're not every view's
 views:
   races-all:
-    columns:
+    data:
       title: Race
       location: Where
       ascent: Ascent
   races-statistics:
-    columns:
+    data:
       ascent: Ascent
   race:
-    columns:
+    data:
       location: Where
       ascent: Ascent

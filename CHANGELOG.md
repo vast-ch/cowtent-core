@@ -2,11 +2,19 @@
 
 ## Unreleased
 
+- **What each field is, in one place: `site/data.yaml`** (type, unit,
+  decimals, key, compute, total, scale), the same in every view, a
+  blog's own `data:` adding fields or taking the place of core's. A view
+  only picks: `columns:` the fields a table shows (or a graph's charts),
+  `filter:` its Filter's, `facts:` a detail view's rows. The words of a
+  field are `data.<field>`
+  in the language files, a view's own under `views.<view>.data`.
+- **The site folder:** `site/index.yaml` is the settings, any other
+  `site/<name>.yaml` the setting `<name>:` of it. The menu is
+  `site/menu.yaml`.
 - **A view is one way of showing posts:** no `layouts:`. A view's
   `as:` (table, graph, list or detail), `sort:`, `group:`, `tabs:`,
-  `tab:` and `facts:` sit at its top, next to its `columns:`, which every
-  view writes out in full; `hidden: true` keeps a column out of the
-  table. Core's views are `adventures` (the home's list), `adventure`
+  `tab:`, `facts:`, `columns:` and `filter:` sit at its top. Core's views are `adventures` (the home's list), `adventure`
   (a post's page), `races-all` (the table), `races-statistics` (the graphs)
   and `race` (a race's page).
 - **Pages show posts at `/<page>/<post id>`:** a page with a block of a
@@ -21,9 +29,7 @@
   is a heading over its own entries, and no link.
 - **The owner's name is no link:** no `about:` in `site/index.yaml`;
   the menu has the links.
-- **Columns' words are every view's:** `columns.<id>` and
-  `values.<id>` in the language files, a view's own under
-  `views.<view>`. The home's title is `pages.index.title`.
+- **The home's title** is `pages.index.title` in the language files.
 - **The site's own files are in `site/`:** `site/index.yaml` (the
   settings), `site/cover - <alt text>.jpg` (the sidebar photo, named
   like a post's cover) and `site/favicon.svg`. Core's `site/index.yaml`

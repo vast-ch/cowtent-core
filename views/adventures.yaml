@@ -1,63 +1,21 @@
 # Every adventure, as the theme lists them, newest first: every post on
-# the front page (no where:), with a Filter by each column with filter:
-# true, ranges for the numbers (README, "Views of posts"). The home
-# (pages/index/index.md) shows it, each card opening the adventure's page.
+# the front page (no where:). The home (pages/index/index.md) shows it,
+# each card opening the adventure's page.
 #
-# A column is read by its id from the post's front matter, flat beside
-# its title, date and tags; a number unless its type: says otherwise.
+# filter: is the Filter over them, a row each of these fields
+# (site/data.yaml): their words, or ranges of a number like < 20 km.
 
 as: list
 sort: -date
 
-columns:
-  title:
-    type: title
-
-  date:
-    type: date
-
-  tags:
-    type: tags
-    filter: true
-
-  # Words to filter by, each one a list of them too (region: [Bern, Fribourg])
-  country:
-    type: text
-    filter: true
-
-  region:
-    type: text
-    filter: true
-
-  grade:
-    type: text
-    filter: true
-
-  fun:
-    type: text
-    filter: true
-
-  rating:
-    type: stars
-    filter: true
-
-  distance:
-    unit: km
-    decimals: 1
-    filter: true
-
-  ascent:
-    unit: m
-    filter: true
-
-  gradient:
-    compute: ascent / (distance * 10)
-    unit: "%"
-    decimals: 1
-    filter: true
-
-  # The duration, else the moving time
-  time:
-    key: [duration, movingTime]
-    type: duration
-    filter: true
+filter:
+  - tags
+  - country
+  - region
+  - grade
+  - fun
+  - rating
+  - distance
+  - ascent
+  - gradient
+  - time
