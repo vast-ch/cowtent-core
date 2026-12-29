@@ -94,15 +94,18 @@ and the feed use the 960 px one.
   Netlify's 18 minutes.
 - `cowtent optimise` (`pnpm optimise` in a blog) makes a blog's photos
   that: AVIF, covering 1600×1200, only GPS and capture time kept, the
-  Markdown linking them following (`lib/optimise.mjs`). Its GPX files
+  Markdown linking them following (`lib/optimise.mjs`). The originals
+  go to the Trash (a Mac's, a Linux desktop's), so they can be put back;
+  without one they're deleted. Its GPX files
   too: each track at most 1500 points, the ones that keep its shape, with
   their elevation and time (the time puts photos without GPS on the
   route), heart rate and the other extras gone. A watch's GPX goes from
   a few MB to about 100 KB. What wouldn't get smaller stays as it is, so
   it can run again and again. Give it files or folders to do only those;
   `--staged` does what git is about to commit and stages the result in
-  its place (the starter's pre-commit hook). HEIC it can't read: sharp
-  can only on an Apple device.
+  its place (the starter's pre-commit hook). An iPhone's HEIC it reads on
+  a Mac, with the Mac's own `sips`; elsewhere it says to export it as
+  JPEG.
 - JPEG XL is explored and left for later: the image library under
   @responsive-image/vite-plugin (sharp) can't read or write it yet.
 

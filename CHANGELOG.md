@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.25.0 - 2026-12-29
+
+- **`cowtent optimise` reads an iPhone's HEIC on a Mac,** with the Mac's
+  own `sips`, keeping where and when it was taken like any other photo.
+- **The originals go to the Trash** (a Mac's, a Linux desktop's), so
+  they can be put back; without one they're deleted.
+
 ## v0.24.0 - 2026-12-29
 
 - **The home is the index view,** `views/index.yaml`, as Ember calls its
