@@ -40,7 +40,10 @@ export class SectionName extends Component {
   get isPosts() {
     const name = this.router.currentRouteName;
 
-    return name === 'index' || (name === 'post' && !!this.model?.post);
+    return (
+      name === 'index' ||
+      ((name === 'post' || name === 'view-post') && !!this.model?.post)
+    );
   }
 
   <template>

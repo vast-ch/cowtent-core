@@ -35,7 +35,7 @@ The home page (Adventures) of the dummy blog of the tests
 ## A blog's folder
 
 ```
-site.yaml               title, owner, menu, home, language, theme,
+site.yaml               title, owner, menu, language, theme,
                         colours (lib/site.mjs)
 languages/<code>.yaml   tag names, and any of the core's words reworded
 cover.jpg               the sidebar photo
@@ -44,9 +44,9 @@ posts/<slug>/index.md   a post at /<slug>, its photos next to it
 posts/<slug>/cover.jpg  its cover: "cover - The ridge at dawn.jpg", the rest the alt text
 posts/<slug>/gallery/   its gallery: "01 - The view.jpg", the name the caption
 posts/<slug>/route.gpx  its route on the map above the gallery, with its points and photos
-pages/<slug>/index.md   a page at /page/<slug>; the site's address opens
-                        home: (pages/adventures, every post as a list)
-views/<name>.yaml       optional, a view of posts of its own (see below)
+pages/<slug>/index.md   a page at /page/<slug>
+views/<name>.yaml       optional, a view of posts of its own, or the home
+                        (views/index.yaml, see below)
 public/                 optional, copied as is
 ```
 
@@ -132,7 +132,7 @@ position: 289
 - Everything else is data. A view (below) says how a key looks; nothing
   says which keys there may be. A key no view knows is shown like its
   value, so a misspelt one is a row of its own, not a mistake.
-- **The fact box** before the story is the adventures view's layout
+- **The fact box** before the story is the index view's layout
   `post` (`as: detail`, `lib/facts.mjs`). Core's has no `facts:`, so it
   shows every key but the post's own, in the order written. A key looks
   like the view's column of its name says (its words, type, unit,
@@ -143,23 +143,38 @@ position: 289
   way (`name`, `altitude`, `link`, `latitude`, `longitude`, a pin each
   on the route's map); a map of links (`label: URL`). Its label is the
   column's words, else the key: `category-position` reads Category
-  position, `Parking` as it is. A blog's own `views/adventures.yaml` can
+  position, `Parking` as it is. A blog's own `views/index.yaml` can
   give the layout `facts: [location, distance, …]`, its rows in that
   order, computed columns too.
 - The numbers the sidebar filters by are read from `rating`, `distance`,
   `ascent` and `duration` (else `movingTime`) (`lib/fact-limits.mjs`).
 
-## Views of posts
+## The home and views of posts
 
 Pages made from posts, in two parts:
 
 1. **A view**, `views/<name>.yaml`: which posts are its rows (`where:`),
    their columns, and named layouts, each drawn as a table
    (`as: table`), bar charts (`as: graph`), the theme's list of posts
-   (`as: list`) or a post's page (`as: detail`). Core has `races` and
-   `adventures`.
+   (`as: list`) or a post's page (`as: detail`). Core has `index` and
+   `races`.
 2. **A `view` block** on a page: a view and a layout of it, or its own
    settings, with its filter.
+
+**The home is the view named `index`**, as Ember calls its home route:
+the site's address shows its first layout that isn't `as: detail`
+(core's `all`, every post as the theme lists them), titled by its words
+`views.index.label` (else its `label:`), as wide as its `width:`
+(core's `5xl`). Its layout `as: detail` is every post's own page,
+`/<post id>`. A blog's own `views/index.yaml` changes both. In
+`site.yaml`'s menu, `page: index` links to the home.
+
+**A post's page in a view**, `/<view>/<post id>` (`/races/2023-07-15-e51`),
+is there for every post of a view with a layout `as: detail`: the whole
+post, its facts the layout's and its routes the view's `routes:`. A
+post's title in the view's tables links there. Its own page,
+`/<post id>`, is the canonical one. A view's name is its address: a
+word, not `page`.
 
 A race is a post tagged `race`, its keys explained in `views/races.yaml`:
 
@@ -193,7 +208,14 @@ layout: all
 - A view (`views/<name>.yaml`) picks its posts with `where:`, like a
   layout's (`where: { tags: race }`, by its columns), any post, on the
   front page or not. Without `where:`, every listed post is a row:
-  core's `adventures`.
+  core's `index`.
+- `routes:` is the GPX files of its posts' pages in it, by name, `*` any
+  letters: core's races view has `routes: race*.gpx`, a race's
+  `race.gpx` (the official course) next to its `route.gpx`, numbered ones
+  in order. A post without
+  one shows its own. The index view's are the posts' own pages':
+  `route.gpx`, or `01 - route.gpx`, `02 - route.gpx`...
+- `width:` is the home's width, the index view's (`3xl` … `7xl`, `full`).
 - `columns:` is a map, each column under its id, in the order of the
   table. A column is read from the front matter key of its id
   (`distance`), or from where its `key:` says (`time: { key: duration }`,
@@ -252,14 +274,15 @@ layout: all
   colour-2...).
   The races view's `years` layout is one: races, distance and ascent.
 - `as: list` draws the rows as the theme lists posts (its `post-list.gts`),
-  with the layout's tabs and filter over them: the adventures view's
-  `all` layout, newest first, filtered by tags, rating and ranges of
+  with the layout's tabs and filter over them: the index view's
+  `all` layout, the home, newest first, filtered by tags, rating and ranges of
   distance, altitude gain, gradient and time. The build writes the table
   hidden, with each row's post (`data-post`); the browser draws the list
   from it.
 - `as: detail` is a post's page, its fact box (above): `facts:` its rows,
-  else every key. The adventures view's `post` layout is a post's own
-  page; it isn't a block's.
+  else every key. The index view's `post` layout is a post's own page,
+  the races view's `race` a race's page in it (`/races/<post id>`); it
+  isn't a block's.
 - `tabs:` puts a tab per value of a column above the table, like the
   sheets of a spreadsheet (`tabs: year`, the oldest first; `-year` the newest). The column
   leaves the table, and the filter and the totals are the tab's.

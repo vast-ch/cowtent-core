@@ -19,6 +19,8 @@ export const PostSchema = withDefaults({
     { kind: 'field', name: 'published' },
     // Made from the front matter: the numbers, points and rows (lib/facts.mjs)
     { kind: 'field', name: 'facts' },
+    // Its facts on its pages in other views, /races/<id> (lib/facts.mjs)
+    { kind: 'field', name: 'views' },
     // Only loaded with the single post, the list pages don't need it
     { kind: 'field', name: 'html' },
     // Ids like munro or rating/4-stars, named in translations/
@@ -86,6 +88,8 @@ export interface Post {
   excerpt: string;
   published?: boolean;
   facts?: Facts;
+  /** Its pages in views (/races/<id>): their facts, null without any */
+  views?: Record<string, Facts | null>;
   html?: string;
   tags?: string[];
   /** 3xl … 7xl or full, Tailwind's container sizes (lib/width.mjs) */

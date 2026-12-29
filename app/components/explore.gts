@@ -12,6 +12,8 @@ import type { TOC } from '@ember/component/template-only';
 const RSS = `${import.meta.env.BASE_URL}rss.xml`;
 
 const noop = () => {};
+// A page's link has its id; the home's (page: index) none
+const isPage = (item: { route: string }) => item.route === 'page';
 
 /**
  * The links of the sidebar, also in the mobile menu, which closes itself
@@ -34,7 +36,7 @@ export const Explore: TOC<{
           <span class="text-colour-1-600" aria-hidden="true">→</span>
           <LinkTo
             @route={{item.route}}
-            @models={{if item.id (array item.id) (array)}}
+            @models={{if (isPage item) (array item.id) (array)}}
             class="hover:text-colour-1-700"
             {{on "click" (if @onNavigate @onNavigate noop)}}
           >{{item.label}}</LinkTo>

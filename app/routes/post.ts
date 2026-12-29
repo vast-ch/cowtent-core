@@ -46,6 +46,8 @@ export default class PostRoute extends Route {
         older: index < 0 ? undefined : posts.data[index + 1],
         gallery,
         routes,
+        // Its fact box, the index view's (views/index.yaml)
+        facts: post.data.facts,
       };
     });
   }

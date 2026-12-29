@@ -151,7 +151,7 @@ themes:
 # Spalte, die Werte einer Auswahl. Die eigene languages/<language>.yaml
 # eines Blogs kann sie umformulieren, und hat die seiner eigenen Ansichten.
 views:
-  adventures:
+  index:
     label: Abenteuer
     columns:
       title: Abenteuer
@@ -194,3 +194,4 @@ views:
       category-position: Kat.-Rang
       category-starters: Kat. gestartet
       finishers: Im Ziel
+      links: Links

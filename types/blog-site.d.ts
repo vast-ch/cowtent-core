@@ -10,8 +10,6 @@ declare module 'virtual:blog-site' {
     email: string;
     colour: string;
     about?: string;
-    /** The page the site's address opens: / goes to /page/<home> */
-    home: string;
     navigation: { label: string; route: string; id?: string }[];
     language: string;
     theme: string;
@@ -27,6 +25,14 @@ declare module 'virtual:blog-site' {
   // The core's languages/<language>.yaml, with the blog's own on top
   // (lib/language.mjs), flattened: post.facts.heading
   export const language: { locale: string; messages: Record<string, string> };
+}
+
+// The site's home, the index view's first layout as a page (views/index.yaml,
+// lib/vite-plugin-blog.mjs): its title and width, and its HTML
+declare module 'virtual:blog-home' {
+  const page: { id: string; title: string; width?: string };
+  export default page;
+  export const html: string;
 }
 
 // The limits of the sidebar's filters of the facts, a group's each

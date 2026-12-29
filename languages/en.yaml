@@ -149,7 +149,7 @@ themes:
 # blog's own languages/<language>.yaml can reword them, and has its own
 # views' words.
 views:
-  adventures:
+  index:
     label: Adventures
     columns:
       title: Adventure
@@ -192,3 +192,4 @@ views:
       category-position: Cat. position
       category-starters: Cat. starters
       finishers: Finishers
+      links: Links

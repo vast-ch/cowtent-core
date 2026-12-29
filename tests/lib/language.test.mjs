@@ -35,7 +35,7 @@ test("the blog's own words win, key by key", () => {
   );
 
   assert.equal(language.t('post.facts.heading'), 'Zahlen');
-  assert.equal(language.t('views.adventures.columns.distance'), 'Distanz');
+  assert.equal(language.t('views.index.columns.distance'), 'Distanz');
   assert.equal(tagName(language, 'alp'), 'Alp');
 });
 

@@ -1,18 +1,23 @@
 import Route from '@ember/routing/route';
 import { service } from '@ember/service';
 
-import site from 'virtual:blog-site';
+import { findPage } from '../content/requests.ts';
+import { orNotFound } from '../content/not-found.ts';
 
-import type RouterService from '@ember/routing/router-service';
+import type Store from '../services/store.ts';
 
 /**
- * The site's address opens its home: page (site.yaml), the adventures by
- * default (pages/adventures, a list of every post)
+ * The site's address: the home, a page made of the index view's first
+ * layout (views/index.yaml), every post as a list by default
  */
 export default class IndexRoute extends Route {
-  @service declare router: RouterService;
+  @service declare store: Store;
 
-  beforeModel() {
-    this.router.replaceWith('page', site.home);
+  async model() {
+    return orNotFound(async () => {
+      const { content } = await this.store.request(findPage('index'));
+
+      return { page: content.data };
+    });
   }
 }
