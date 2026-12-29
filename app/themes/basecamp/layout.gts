@@ -55,13 +55,15 @@ export const Layout: TOC<{
           class="shrink-0"
           aria-label={{t "layout.homepage"}}
         >
-          <ResponsiveImage
-            @src={{cover}}
-            @width={{80}}
-            alt=""
-            loading="eager"
-            class="size-20 rounded-full border-2 border-stone-900 object-cover shadow-[5px_5px_0_var(--color-mustard)]"
-          />
+          {{#if cover}}
+            <ResponsiveImage
+              @src={{cover}}
+              @width={{80}}
+              alt=""
+              loading="eager"
+              class="size-20 rounded-full border-2 border-stone-900 object-cover shadow-[5px_5px_0_var(--color-mustard)]"
+            />
+          {{/if}}
         </LinkTo>
         <div class="min-w-0 flex-1">
           <p class="font-display text-5xl font-bold text-stone-900">
@@ -88,7 +90,7 @@ export const Layout: TOC<{
     </div>
 
     <div
-      class="mx-auto w-full max-w-7xl flex-1 px-4 py-10 has-[[data-page-width]]:max-w-none sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-12 lg:px-8"
+      class="mx-auto w-full flex-1 px-4 py-10 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-12 lg:px-8"
     >
       <main class="min-w-0">
         {{yield}}

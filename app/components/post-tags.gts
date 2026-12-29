@@ -11,8 +11,8 @@ import type { TOC } from '@ember/component/template-only';
 import type { Post } from '../content/schemas.ts';
 
 /**
- * A post's tags, as chips in their colours: each a link to the home page
- * (the index view, views/index.yaml) filtered by it
+ * A post's tags, as chips in their colours: each a link to the home
+ * filtered by it
  */
 export const PostTags: TOC<{
   Element: HTMLUListElement;

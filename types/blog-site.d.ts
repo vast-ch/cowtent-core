@@ -1,5 +1,10 @@
-// The blog's site.yaml, read at build time (lib/site.mjs, lib/vite-plugin-blog.mjs)
+// The blog's site/index.yaml, read at build time (lib/site.mjs, lib/vite-plugin-blog.mjs)
 declare module 'virtual:blog-site' {
+  /** An entry of the menu: a link to a page, or a heading over items */
+  export type MenuItem =
+    | { label: string; route: string; id: string; items?: undefined }
+    | { label: string; items: MenuItem[]; route?: undefined; id?: undefined };
+
   const site: {
     title: string;
     shortTitle: string;
@@ -9,8 +14,7 @@ declare module 'virtual:blog-site' {
     base: string;
     email: string;
     colour: string;
-    about?: string;
-    navigation: { label: string; route: string; id?: string }[];
+    navigation: MenuItem[];
     language: string;
     theme: string;
     themes: string[];
@@ -27,14 +31,6 @@ declare module 'virtual:blog-site' {
   export const language: { locale: string; messages: Record<string, string> };
 }
 
-// The site's home, the index view's first layout as a page (views/index.yaml,
-// lib/vite-plugin-blog.mjs): its title and width, and its HTML
-declare module 'virtual:blog-home' {
-  const page: { id: string; title: string; width?: string };
-  export default page;
-  export const html: string;
-}
-
 // The limits of the sidebar's filters of the facts, a group's each
 // (lib/fact-limits.mjs): { distance: [10, 20, 50, 100], ... }
 declare module 'virtual:blog-limits' {
@@ -42,10 +38,10 @@ declare module 'virtual:blog-limits' {
   export default limits;
 }
 
-// The blog's cover.jpg, the sidebar photo
+// The sidebar photo, site/cover - <alt text>.jpg; undefined without one
 declare module 'virtual:blog-cover' {
   import type { ImageData } from '@responsive-image/core';
 
-  const image: ImageData;
+  const image: ImageData | undefined;
   export default image;
 }

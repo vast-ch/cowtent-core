@@ -80,7 +80,7 @@ with static assets**, and is moving new projects to Workers (**verify**).
   `404.html`. Nothing new for core.
 - Address: Pages sets `CF_PAGES_URL`, but that's the URL of the single
   deployment, not the production one (**verify**). Without a production
-  URL in the environment, the user writes `url:` in site.yaml, as on any
+  URL in the environment, the user writes `url:` in site/index.yaml, as on any
   host with its own domain. Or core takes `CF_PAGES_BRANCH === 'main'` plus
   the project name to build `https://<project>.pages.dev` (**verify**).
 - Plan: try Workers first. If `wrangler.jsonc` can carry everything, the

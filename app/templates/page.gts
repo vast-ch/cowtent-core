@@ -1,16 +1,16 @@
 import { ResponsiveImage } from '@responsive-image/ember';
 import { pageTitle } from 'ember-page-title';
-import site from 'virtual:blog-site';
 
 import { Head } from '../components/head.gts';
 import { NotFound } from '../components/not-found.gts';
 import { Prose } from '../components/prose.gts';
 import { pageCover } from '../content/covers.ts';
+import { menuLabel } from '../content/menu.ts';
 import { PROSE_SIZES, photoUrl } from '../content/photo.ts';
 
 import type { TOC } from '@ember/component/template-only';
 import type { Page } from '../content/schemas.ts';
-import { wideOf, widthClass } from '../content/width.ts';
+import { widthOf, widthClass } from '../content/width.ts';
 
 // The home's is the site's address
 const path = (id: string) => (id === 'index' ? '/' : `/page/${id}`);
@@ -18,8 +18,7 @@ const path = (id: string) => (id === 'index' ? '/' : `/page/${id}`);
 // Whether the page's title is the name the menu gives it, which a theme
 // may show over the page already (the alps band, SectionName)
 const isSectionName = (page: Page) =>
-  (site.navigation.find((item) => item.id === page.id)?.label ?? page.title) ===
-  page.title;
+  (menuLabel(page.id) ?? page.title) === page.title;
 
 const previewImage = (id: string) => {
   const cover = pageCover(id);
@@ -42,7 +41,7 @@ const previewImage = (id: string) => {
 
       <article
         class="mx-auto {{widthClass page.width}}"
-        data-page-width={{wideOf page.width}}
+        data-page-width={{widthOf page.width}}
       >
         <h1
           class="font-display text-4xl font-semibold text-stone-900 sm:text-5xl"

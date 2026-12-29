@@ -18,14 +18,16 @@ import { Prose } from '../components/prose.gts';
 import { Route } from '../components/route.gts';
 import { postCover } from '../content/covers.ts';
 import { PROSE_SIZES, photoUrl } from '../content/photo.ts';
-import { wideOf, widthClass } from '../content/width.ts';
+import { widthOf, widthClass } from '../content/width.ts';
 
 import type { TOC } from '@ember/component/template-only';
 import type { GalleryPhoto } from '../content/gallery.ts';
 import type { PostRoute } from '../content/route.ts';
 import type { Facts as FactRows, Post } from '../content/schemas.ts';
+import { ADVENTURE, postOn } from '../content/links.ts';
 
-const path = (id: string) => `/${id}`;
+// Its address wherever it's named, on whichever page it's shown
+const path = (id: string) => `/${ADVENTURE}/${id}`;
 
 const previewImage = (id: string) => {
   const cover = postCover(id);
@@ -39,8 +41,8 @@ const Neighbour: TOC<{
   Args: { post: Post; label: string };
 }> = <template>
   <LinkTo
-    @route="post"
-    @model={{@post.id}}
+    @route="detail"
+    @models={{postOn undefined @post.id}}
     ...attributes
     class="block rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200 hover:ring-colour-1-300"
   >
@@ -71,7 +73,7 @@ const Neighbour: TOC<{
 
       <article
         class="relative mx-auto {{widthClass post.width}}"
-        data-page-width={{wideOf post.width}}
+        data-page-width={{widthOf post.width}}
       >
         <DraftRibbon @post={{post}} />
 

@@ -1,8 +1,6 @@
 import type { Handler, NextFn } from '@warp-drive/core/request';
 import type { RequestContext } from '@warp-drive/core/types/request';
 
-import home from 'virtual:blog-home';
-
 import { schemas } from './schemas.ts';
 
 /**
@@ -12,7 +10,7 @@ import { schemas } from './schemas.ts';
  *   GET /posts                 all posts, newest first
  *   GET /posts/<id>            one post, with its HTML
  *   GET /pages/<id>            one page, with its HTML
- *   GET /pages/index           the home, the index view (views/index.yaml)
+ *   GET /pages/index           the home, pages/index/index.md
  *
  * The front matter of every file is bundled; the HTML of a post or page
  * is a separate chunk, loaded when that post is opened.
@@ -29,20 +27,31 @@ const META = {
     import: 'default',
     eager: true,
   }),
-  pages: import.meta.glob<Meta | null>('@content/pages/*/index.md', {
-    query: '?meta',
-    import: 'default',
-    eager: true,
-  }),
+  // Core's first, so that the blog's own of the same id take their place
+  pages: {
+    ...import.meta.glob<Meta | null>('/pages/*/index.md', {
+      query: '?meta',
+      import: 'default',
+      eager: true,
+    }),
+    ...import.meta.glob<Meta | null>('@content/pages/*/index.md', {
+      query: '?meta',
+      import: 'default',
+      eager: true,
+    }),
+  },
 };
 
 const HTML: Partial<Record<keyof typeof META, Record<string, Loader>>> = {
   posts: import.meta.glob<string>('@content/posts/*/index.md', {
     import: 'default',
   }),
-  pages: import.meta.glob<string>('@content/pages/*/index.md', {
-    import: 'default',
-  }),
+  pages: {
+    ...import.meta.glob<string>('/pages/*/index.md', { import: 'default' }),
+    ...import.meta.glob<string>('@content/pages/*/index.md', {
+      import: 'default',
+    }),
+  },
 };
 
 const TYPES = {
@@ -63,12 +72,6 @@ const INDEX = {
   posts: byId('posts'),
   pages: byId('pages'),
 };
-
-// The home: a page made of the index view, its HTML loaded when opened
-const HOME = 'virtual:blog-home';
-
-INDEX.pages.set(home.id, { path: HOME, meta: home });
-HTML.pages![HOME] = () => import('virtual:blog-home').then((m) => m.html);
 
 // The front page's: a post with listed: false only has its own page
 // (lib/content.mjs)

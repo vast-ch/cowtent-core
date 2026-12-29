@@ -2,14 +2,20 @@
 
 The platform of an outdoor blog (proof of concept), extracted from
 adventuring-misa. A blog is a separate repo (`../cowtent-starter`) with
-`site.yaml`, `cover.jpg`, `posts/`, `pages/` that depends on this package and
+`site/`, `languages/`, `posts/`, `pages/`, `views/` that depends on this package and
 runs `cowtent build` (`bin/cowtent.mjs`).
+
+**No compatibility layers, ever.** When a shape changes (a file, a key, an
+address, a view), change it everywhere and that's it: no code that still
+reads the old shape, no conversion, no fallback, no "moved to" error, no
+redirect, no shim in the tests either. A blog in an old shape may fail.
+Assume the data is in the current shape and keep the code simple.
 
 - `bin/cowtent.mjs` runs Vite in this package's folder (Babel, Embroider and Vite
   read their config from the working folder) and passes the blog's folder as
   `BLOG_CONTENT`, the output as `BLOG_OUT`.
 - `vite.config.mjs`: `@content` is the blog's folder (the fixtures in
-  `EMBER_ENV=test`), `lib/site.mjs` reads its site.yaml.
+  `EMBER_ENV=test`), `lib/site.mjs` reads its `site/` (`lib/yaml.mjs`).
 - `lib/vite-plugin-blog.mjs`: Markdown modules, `virtual:blog-site` (settings
   and translations with the blog's tag names), `virtual:blog-cover`,
   `virtual:blog-limits` (the sidebar's filter ranges, the sidebar's
@@ -27,7 +33,7 @@ runs `cowtent build` (`bin/cowtent.mjs`).
   colour: colour-1 is links, buttons and highlights. Use them, never a
   fixed colour, for the theme's colours; all seven tell things apart (a
   route per day). Night's run the other way (50 the darkest).
-  A blog can put its own over them, `colours:` in site.yaml (a list of
+  A blog can put its own over them, `colours:` in site/index.yaml (a list of
   up to seven, the first colour-1): `lib/colours.mjs` makes their shades,
   served as `virtual:blog-colours.css`, bundled
   after `app.css` (`app/app.ts`).
@@ -55,8 +61,8 @@ runs `cowtent build` (`bin/cowtent.mjs`).
   `@utility`s, and other libraries' elements (MapLibre's). No `@apply`
   blocks for our own elements; a class name like `route-play` stays as a
   hook for the tests.
-- Tag names come from the blog's site.yaml; `translations/en-us.json` has only
-  the app's own (the fact filters).
+- Every word is in `languages/<code>.yaml`, core's and the blog's over
+  them; tag names under `tags:`.
 - `pnpm test` (QUnit, fixtures), `pnpm build && pnpm test:output`, `pnpm lint`.
 - Test locally, not in prod: every push runs CI here, and a blog's push
   builds it on GitHub Pages or Netlify. Check a change in a blog with a

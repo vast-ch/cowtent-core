@@ -100,16 +100,18 @@ export class MobileNav extends Component<{ Element: HTMLDivElement }> {
         @route="index"
         class="flex min-w-0 items-center gap-2.5 font-bold text-slate-900"
       >
-        <span
-          class="relative size-8 shrink-0 overflow-hidden rounded-full ring-1 ring-black/10"
-        >
-          <ResponsiveImage
-            @src={{cover}}
-            @width={{32}}
-            alt=""
-            class="size-full object-cover"
-          />
-        </span>
+        {{#if cover}}
+          <span
+            class="relative size-8 shrink-0 overflow-hidden rounded-full ring-1 ring-black/10"
+          >
+            <ResponsiveImage
+              @src={{cover}}
+              @width={{32}}
+              alt=""
+              class="size-full object-cover"
+            />
+          </span>
+        {{/if}}
         <span class="truncate">{{site.title}}</span>
       </LinkTo>
     </div>

@@ -1,2 +1,2 @@
-// The home is a page, made of the index view (app/routes/index.ts)
+// The home is the page pages/index/index.md (app/routes/index.ts)
 export { default } from './page.gts';

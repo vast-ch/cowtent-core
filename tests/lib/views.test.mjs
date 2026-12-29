@@ -5,10 +5,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
-  detailOf,
-  hasPages,
-  readSpec,
+  fieldsOf,
+  isDetail,
   readView,
+  readSpec,
   readViews,
   renderTable,
   routeMatches,
@@ -22,7 +22,10 @@ import { formatNumber, SEPARATOR, totalOf } from '../../lib/table-format.mjs';
 
 const language = readLanguage('/nowhere', 'en');
 const templates = readViews('/nowhere');
-const races = templates.get('races');
+const races = templates.get('races-all');
+// A view of its own fields, not site/data.yaml's
+const own = (name, fields, raw = {}) =>
+  readView(name, raw, `views/${name}.yaml`, fieldsOf(fields));
 const fail = (message) => {
   throw new Error(message);
 };
@@ -85,7 +88,11 @@ test('a post has its values, read and worked out', () => {
   assert.equal(values.percentile, 25);
   assert.deepEqual(values.price, { amount: 150, currency: 'CHF' });
   assert.ok(Math.abs(values.gradient - 3000 / 270) < 1e-9);
-  assert.equal(values.winner, 210);
+  assert.equal(
+    valuesOf(templates.get('race'), posts[0]).winner,
+    210,
+    "the race page's columns",
+  );
   assert.equal(valuesOf(races, posts[2]).pace, undefined, 'no time, no pace');
 });
 
@@ -113,14 +120,14 @@ test('a wrong value says which and why', () => {
     /position must be a plain number/,
   );
   assert.throws(
-    () => valuesOf(races, post({ winner: '3h' })),
+    () => valuesOf(templates.get('race'), post({ winner: '3h' })),
     /winner must be h:mm or h:mm:ss/,
   );
   assert.throws(
     () => valuesOf(races, post({ rating: 6 })),
     /rating must be 1, 2, 3, 4 or 5/,
   );
-  const links = readView('links', { columns: { site: { type: 'url' } } });
+  const links = own('links', { site: { type: 'url' } }, { columns: ['site'] });
 
   assert.throws(
     () => valuesOf(links, { id: 'x', site: 'race.example.com' }),
@@ -132,7 +139,7 @@ test('a wrong value says which and why', () => {
   );
 });
 
-test('a layout picks its rows and sorts them', () => {
+test('a view picks its rows and sorts them', () => {
   const ids = (settings) =>
     rowsOf(races, posts, settings).map((row) => row.post.id);
 
@@ -143,14 +150,15 @@ test('a layout picks its rows and sorts them', () => {
   );
   assert.deepEqual(
     rowsOf(
-      readView('huts', {
-        where: { kind: 'hut' },
-        columns: {
+      own(
+        'huts',
+        {
           name: { key: 'title', type: 'title' },
           kind: { type: 'text' },
           beds: {},
         },
-      }),
+        { where: { kind: 'hut' }, columns: ['name', 'beds'] },
+      ),
       [
         { id: 'b', path: 'b.md', title: 'Blüemlisalp', kind: 'hut', beds: 9 },
         { id: 'a', path: 'a.md', title: 'Almagell', kind: 'hut', beds: 4 },
@@ -182,18 +190,30 @@ test('a layout picks its rows and sorts them', () => {
 test('a view block is a table to sort and filter, with its totals', () => {
   const html = renderTable(
     readSpec(
-      'view: races\nwhere: { type: [Sky race, Ultra] }\ncolumns: [title, date, distance, ascent, time]',
+      'view: races-all\nlink: race\ntabs: null\nwhere: { type: [Sky race, Ultra] }\ncolumns: [title, date, distance, ascent, time]',
       templates,
       fail,
     ),
     { posts, language, link: (id) => `/blog/${id}` },
   );
 
-  assert.match(html, /^<table data-sort="" data-filter="" data-table="races">/);
   assert.match(
     html,
-    /<td data-value="Sky"><a href="\/blog\/races\/sky">Sky<\/a><\/td>/,
-    "a race's title links to its page in the view, which has as: detail",
+    /^<table data-sort="" data-filter="" data-table="races-all">/,
+  );
+  assert.match(
+    html,
+    /<td data-value="Sky"><a href="\/blog\/race\/sky">Sky<\/a><\/td>/,
+    "a race's title links to the page of link:, a race's page",
+  );
+  assert.match(
+    renderTable(readSpec('view: races-all\ntabs: null', templates, fail), {
+      posts,
+      language,
+      link: String,
+    }),
+    /<td data-value="Sky">Sky<\/td>/,
+    'without link:, no link',
   );
   assert.match(
     html,
@@ -219,10 +239,10 @@ test('a view block is a table to sort and filter, with its totals', () => {
   assert.match(html, /<td>16:00:00<\/td>/, 'the time, summed');
 });
 
-test('a layout with tabs: a tab a value of a column, which leaves the table', () => {
+test('a view with tabs: a tab a value of a column, which leaves the table', () => {
   const html = renderTable(
     readSpec(
-      'view: races\nlayout: all\nwhere: { type: [Sky race, Ultra] }',
+      'view: races-all\nwhere: { type: [Sky race, Ultra] }',
       templates,
       fail,
     ),
@@ -231,15 +251,15 @@ test('a layout with tabs: a tab a value of a column, which leaves the table', ()
 
   assert.match(
     html,
-    /^<table data-sort="" data-filter="" data-table="races" data-tabs="\[&quot;2024&quot;,&quot;2025&quot;\]" data-tab-label="Year" data-tab-id="year" data-tab-default="year\(today\(\)\)">/,
-    'the oldest first, as the graphs, opening on this year',
+    /^<table data-sort="" data-filter="" data-table="races-all" data-tabs="\[&quot;2025&quot;,&quot;2024&quot;\]" data-tab-label="Year" data-tab-id="year" data-tab-default="year\(today\(\)\)">/,
+    'the newest first, opening on this year',
   );
   assert.match(html, /<tr data-tab="2025"><td data-value="Sky">/);
   assert.match(html, /<tr data-tab="2024"><td data-value="Ultra">/);
   assert.doesNotMatch(html, />Year<\/th>/, 'no column of its own');
 
   const byType = renderTable(
-    readSpec('view: races\ntabs: type', templates, fail),
+    readSpec('view: races-all\ntabs: type', templates, fail),
     { posts, language, link: String },
   );
 
@@ -248,23 +268,30 @@ test('a layout with tabs: a tab a value of a column, which leaves the table', ()
     /data-tabs="\[&quot;Sky race&quot;,&quot;Trail&quot;,&quot;Ultra&quot;\]"/,
   );
   assert.throws(
-    () => readSpec('view: races\ntab: 2025', templates, fail),
+    () => readSpec('view: races-all\ntabs: null\ntab: 2025', templates, fail),
     /tab: is the tab it opens on, it needs tabs:/,
   );
   assert.throws(
-    () =>
-      readSpec('view: races\nlayout: all\ntab: year(now())', templates, fail),
+    () => readSpec('view: races-all\ntab: year(now())', templates, fail),
     /tab: there is no function now\(\)/,
   );
 });
 
-test('a layout grouped by a column has a row a value, with the totals', () => {
+test('a view grouped by a column has a row a value, with the totals', () => {
+  const totals = new Map([
+    ...templates,
+    [
+      'totals',
+      readView('totals', {
+        where: { tags: 'race' },
+        group: 'year',
+        sort: '-year',
+        columns: ['year', 'races', 'distance', 'ascent', 'price'],
+      }),
+    ],
+  ]);
   const html = renderTable(
-    readSpec(
-      'view: races\nlayout: years\nas: table\nsort: -year\nwhere: { type: [Sky race, Ultra] }\ncolumns: [races, distance, ascent, price]',
-      templates,
-      fail,
-    ),
+    readSpec('view: totals\nwhere: { type: [Sky race, Ultra] }', totals, fail),
     { posts, language, link: String },
   );
   const rows = html.match(/<tbody>.*<\/tbody>/)[0].match(/<tr>.*?<\/tr>/g);
@@ -276,14 +303,11 @@ test('a layout grouped by a column has a row a value, with the totals', () => {
   );
   assert.match(rows[1], /2024/);
   assert.doesNotMatch(
-    renderTable(
-      readSpec(
-        'view: races\nlayout: years\nas: table\ncolumns: [distance]',
-        templates,
-        fail,
-      ),
-      { posts, language, link: String },
-    ),
+    renderTable(readSpec('view: totals\ncolumns: [distance]', totals, fail), {
+      posts,
+      language,
+      link: String,
+    }),
     />Races<\/th>/,
     'no count unless its columns have races',
   );
@@ -297,12 +321,12 @@ test('a layout grouped by a column has a row a value, with the totals', () => {
 
 test("as: graph is the charts' data, no table", () => {
   const html = renderTable(
-    readSpec(
-      'view: races\nlayout: years\nwhere: { type: [Sky race, Ultra] }',
-      templates,
-      fail,
-    ),
-    { posts, language, link: String },
+    readSpec('view: races-statistics', templates, fail),
+    {
+      posts,
+      language,
+      link: String,
+    },
   );
 
   assert.doesNotMatch(html, /<table/, 'nothing drawn to be replaced');
@@ -323,11 +347,11 @@ test("as: graph is the charts' data, no table", () => {
     'what it says to a screen reader',
   );
   assert.throws(
-    () => readSpec('view: races\nlayout: all\nas: graph', templates, fail),
+    () => readView('g', { as: 'graph', columns: ['distance'] }),
     /as: graph draws a group:/,
   );
   assert.throws(
-    () => readSpec('view: races\nlayout: years\nas: chart', templates, fail),
+    () => readView('g', { as: 'chart', columns: ['distance'] }),
     /as: is table \(the default\), graph, list or detail, got "chart"/,
   );
 });
@@ -335,115 +359,129 @@ test("as: graph is the charts' data, no table", () => {
 test('a mistake in a view block says what it is', () => {
   assert.throws(
     () => readSpec('view: done', templates, fail),
-    /needs a view:, one of index, races/,
+    /needs a view:, one of adventure, adventures, /,
   );
   assert.throws(
-    () => readSpec('view: races\nlayout: soon', templates, fail),
-    /no layout soon, only all, years/,
+    () => readSpec('view: races-all\nlayout: all', templates, fail),
+    /unknown layout/,
+    'a view is one way of showing posts',
   );
   assert.throws(
-    () => readSpec('view: races\nsort: speed', templates, fail),
-    /sort: there is no column speed/,
+    () => readSpec('view: adventures', templates, fail),
+    /a list's posts open a page, say which: link:/,
   );
   assert.throws(
-    () => readSpec('view: races\nlimit: 3', templates, fail),
+    () => readSpec('view: race\nsort: rating', templates, fail),
+    /race is a post's page, just view:/,
+  );
+  assert.throws(
+    () => readSpec('view: races-all\nsort: speed', templates, fail),
+    /sort: there is no field speed/,
+  );
+  assert.throws(
+    () => readSpec('view: races-all\nlimit: 3', templates, fail),
     /unknown limit/,
   );
 });
 
 test('a mistake in a view says where', () => {
-  const template = (raw) => readView('t', raw, 'views/t.yaml');
+  const view = (raw) => readView('t', raw, 'views/t.yaml');
 
   assert.throws(
-    () => template({ columns: {} }),
-    /views\/t.yaml: columns: must be a map, each column under its id/,
+    () => view({ columns: ['speed'] }),
+    /views\/t.yaml: columns: there is no field speed in site\/data.yaml/,
   );
   assert.throws(
-    () => template({ columns: [{ key: 'x' }] }),
-    /columns: must be a map, each column under its id/,
+    () => view({ columns: ['distance'], filter: ['speed'] }),
+    /filter: there is no field speed in site\/data.yaml/,
   );
   assert.throws(
-    () => template({ columns: { a: { key: 'x', label: { en: 'A' } } } }),
-    /columns: a: label: is text/,
-  );
-  assert.equal(
-    template({ columns: { a: null } }).columns[0].type,
-    'number',
-    'a column with nothing under it is a number',
+    () => view({ label: 'Adventures', columns: ['distance'] }),
+    /has unknown label/,
+    'its words are in the language files',
   );
   assert.throws(
-    () =>
-      template({
-        columns: { a: { key: 'x', type: 'text', values: ['b'] } },
-      }),
-    /columns: a has unknown values/,
+    () => view({ where: { b: 1 }, columns: ['distance'] }),
+    /where: there is no field b/,
   );
   assert.throws(
-    () => template({ where: { b: 1 }, columns: { a: { key: 'x' } } }),
-    /where: there is no column b/,
+    () => view({ columns: ['distance'], facts: ['distance'] }),
+    /facts: is for a post's page, as: detail/,
   );
   assert.throws(
-    () =>
-      template({
-        columns: { a: { key: 'x' } },
-        layouts: { v: { as: 'table', facts: ['a'] } },
-      }),
-    /layouts.v: facts: is for a post's page, as: detail/,
-  );
-  assert.throws(
-    () => template({ columns: { a: { key: 'x', compute: '1' } } }),
-    /a has key: or compute:, not both/,
-  );
-  assert.throws(
-    () => template({ columns: { a: { key: 'x', type: 'colour' } } }),
-    /type: colour is not one of/,
-  );
-  assert.throws(
-    () =>
-      template({
-        columns: { a: { compute: 'b + 1' }, b: { compute: 'a + 1' } },
-      }),
-    /needs itself/,
-  );
-  assert.throws(
-    () => template({ columns: { a: { compute: 'c * 2' } } }),
-    /no column c/,
-  );
-  assert.throws(
-    () =>
-      template({
-        columns: { a: { key: 'x' } },
-        layouts: { v: { group: 'b' } },
-      }),
-    /layouts.v: group: there is no column b/,
+    () => view({ columns: ['distance'], group: 'b' }),
+    /group: there is no field b/,
   );
 });
 
-test("a blog's own view takes the place of core's", () => {
+test('a mistake in site/data.yaml says which field', () => {
+  const data = (map) => fieldsOf(map);
+
+  assert.equal(
+    data({ a: null })[0].type,
+    'number',
+    'a field with nothing under it is a number',
+  );
+  assert.throws(
+    () => data({ a: { key: 'x', label: 'A' } }),
+    /site\/data.yaml: a has unknown label/,
+  );
+  assert.throws(
+    () => data({ a: { type: 'text', filter: true } }),
+    /a has unknown filter/,
+    'a view says what it filters by',
+  );
+  assert.throws(
+    () => data({ a: { key: 'x', compute: '1' } }),
+    /a has key: or compute:, not both/,
+  );
+  assert.throws(
+    () => data({ a: { key: 'x', type: 'colour' } }),
+    /type: colour is not one of/,
+  );
+  assert.throws(
+    () => data({ a: { compute: 'b + 1' }, b: { compute: 'a + 1' } }),
+    /needs itself/,
+  );
+  assert.throws(() => data({ a: { compute: 'c * 2' } }), /no field c/);
+});
+
+test("a blog's own view takes the place of core's, its own fields core's", () => {
   const blog = mkdtempSync(join(tmpdir(), 'cowtent-'));
 
   mkdirSync(join(blog, 'views'));
+  mkdirSync(join(blog, 'site'));
   writeFileSync(
-    join(blog, 'views', 'races.yaml'),
-    'where: { kind: run }\ncolumns:\n  name: { key: title, type: title }\n  kind: { type: text }\n',
+    join(blog, 'site', 'data.yaml'),
+    'kind: { type: text }\nbeds: { total: sum }\ndistance: { unit: mi }\n',
+  );
+  writeFileSync(
+    join(blog, 'views', 'races-all.yaml'),
+    'where: { kind: run }\ncolumns: [title, kind]\n',
   );
   writeFileSync(
     join(blog, 'views', 'huts.yaml'),
-    'columns:\n  name: { key: title, type: title }\n  beds: { total: sum }\n',
+    'columns: [title, beds, distance]\n',
   );
 
   const own = readViews(blog);
+  const field = (id) => own.get('huts').columns.find((c) => c.id === id);
 
-  assert.deepEqual(own.get('races').where, { kind: 'run' });
-  assert.deepEqual(
-    own.get('huts').columns.map((c) => c.id),
-    ['name', 'beds'],
-  );
+  assert.deepEqual(own.get('races-all').where, { kind: 'run' });
+  assert.deepEqual(own.get('huts').settings.columns, [
+    'title',
+    'beds',
+    'distance',
+  ]);
+  assert.equal(field('beds').total, 'sum', "the blog's own field");
+  assert.equal(field('distance').unit, 'mi', "in the place of core's");
+  assert.equal(field('distance').decimals, undefined, 'all of it');
+  assert.equal(field('title').type, 'title', "core's");
 });
 
 test('a ```view block in the Markdown becomes the table', async () => {
   const html = await renderPage(
-    'Mine:\n\n```view\nview: races\ncolumns: [title, rating]\n```\n',
+    'Mine:\n\n```view\nview: races-all\ntabs: null\ncolumns: [title, rating]\n```\n',
     {
       resolveAsset: (url) => url,
       link: (id) => id,
@@ -457,7 +495,10 @@ test('a ```view block in the Markdown becomes the table', async () => {
     },
   );
 
-  assert.match(html, /<table data-sort="" data-filter="" data-table="races">/);
+  assert.match(
+    html,
+    /<table data-sort="" data-filter="" data-table="races-all">/,
+  );
   assert.match(html, /★★★★☆/);
   assert.doesNotMatch(html, /<code/);
 });
@@ -504,7 +545,7 @@ test('prices in several currencies have no total', () => {
     },
   ];
   const html = renderTable(
-    readSpec('view: races\ncolumns: [title, price]', templates, fail),
+    readSpec('view: races-all\ncolumns: [title, price]', templates, fail),
     { posts: mixed, language, link: String },
   );
 
@@ -523,7 +564,7 @@ test('prices in several currencies have no total', () => {
 test('a column with scale: is coloured between the lowest and the highest of every row', () => {
   const html = renderTable(
     readSpec(
-      'view: races\nwhere: { type: [Sky race, Ultra] }\ncolumns: [title, distance, ascent, price]',
+      'view: races-all\nwhere: { type: [Sky race, Ultra] }\ncolumns: [title, distance, ascent, price]',
       templates,
       fail,
     ),
@@ -555,16 +596,15 @@ test('a column with scale: is coloured between the lowest and the highest of eve
     'no scale: no colour',
   );
 
-  const down = readView('t', {
-    columns: {
-      name: { key: 'title', type: 'title' },
-      position: { scale: 'down' },
-    },
-  });
+  const down = own(
+    't',
+    { name: { key: 'title', type: 'title' }, position: { scale: 'down' } },
+    { columns: ['name', 'position'] },
+  );
 
   assert.match(
     renderTable(
-      { template: down, settings: {} },
+      { template: down, settings: down.settings },
       {
         posts: [
           { id: 'a', path: 'a.md', title: 'A', position: 50 },
@@ -578,17 +618,11 @@ test('a column with scale: is coloured between the lowest and the highest of eve
     'down: the lower, the darker',
   );
   assert.throws(
-    () =>
-      readView('t', {
-        columns: { a: { key: 'x', scale: 'sideways' } },
-      }),
+    () => fieldsOf({ a: { key: 'x', scale: 'sideways' } }),
     /scale: is up \(the lowest green, the highest red\) or down/,
   );
   assert.throws(
-    () =>
-      readView('t', {
-        columns: { a: { key: 'x', type: 'text', scale: 'up' } },
-      }),
+    () => fieldsOf({ a: { key: 'x', type: 'text', scale: 'up' } }),
     /only numbers have a scale:/,
   );
 });
@@ -599,13 +633,13 @@ test("a view's words come from the language files, a blog's own first", () => {
   mkdirSync(join(blog, 'languages'));
   writeFileSync(
     join(blog, 'languages', 'de.yaml'),
-    'views:\n  races:\n    columns:\n      ascent: Höhenmeter\n    values:\n      type:\n        Ultra: Ultralauf\n',
+    'views:\n  races-all:\n    data:\n      ascent: Höhenmeter\n    values:\n      type:\n        Ultra: Ultralauf\n',
   );
 
   const german = readLanguage(blog, 'de');
   const html = renderTable(
     readSpec(
-      'view: races\ncolumns: [title, type, distance, ascent]',
+      'view: races-all\ncolumns: [title, type, distance, ascent]',
       templates,
       fail,
     ),
@@ -618,35 +652,31 @@ test("a view's words come from the language files, a blog's own first", () => {
   assert.match(html, />Ultralauf<\/td>/, "a text's value, worded");
   assert.match(html, />Sky race<\/td>/, 'else as it is');
 
-  const own = readView('trips', {
-    columns: {
-      name: { key: 'title', type: 'title' },
-      km: { label: 'Kilometres' },
-      kind: { type: 'text' },
-    },
-  });
+  const trips = own(
+    'trips',
+    { name: { key: 'title', type: 'title' }, km: null, kind: { type: 'text' } },
+    { columns: ['name', 'km', 'kind'] },
+  );
 
   assert.match(
     renderTable(
-      { template: own, settings: {} },
+      { template: trips, settings: trips.settings },
       {
         posts: [{ id: 'a', path: 'a.md', title: 'A', km: 3, kind: 'hut' }],
         language,
         link: String,
       },
     ),
-    />name<\/th><th[^>]*>Kilometres<\/th>.*>hut<\/td>/,
-    'no words: its label:, else its id or value',
+    />name<\/th><th[^>]*>km<\/th>.*>hut<\/td>/,
+    'no words: its id or value',
   );
 });
 
-test('a column without key: is the key of its name in the front matter', () => {
-  const huts = readView('huts', {
-    columns: {
-      title: { type: 'title' },
-      beds: { total: 'sum' },
-      height: { key: 'altitude' },
-    },
+test('a field without key: is the key of its name in the front matter', () => {
+  const huts = own('huts', {
+    title: { type: 'title' },
+    beds: { total: 'sum' },
+    height: { key: 'altitude' },
   });
 
   assert.deepEqual(
@@ -660,13 +690,13 @@ test('a column without key: is the key of its name in the front matter', () => {
       'g.md',
     ),
     { title: 'Glecksteinhütte', beds: 72, height: 2317 },
-    'a key no column reads is left alone',
+    'a key no field reads is left alone',
   );
 });
 
 test('a view without where: lists every post on the front page', () => {
   const html = renderTable(
-    readSpec('view: index\nlayout: all', templates, fail),
+    readSpec('view: adventures\nlink: adventure', templates, fail),
     {
       posts: [
         {
@@ -693,7 +723,7 @@ test('a view without where: lists every post on the front page', () => {
 
   assert.match(
     html,
-    /^<table data-sort="" data-filter="" data-list="" hidden=""/,
+    /^<table data-sort="" data-filter="" data-list="" data-link="adventure" hidden=""/,
     'drawn as the theme lists posts, not as a table',
   );
   assert.deepEqual(
@@ -722,25 +752,25 @@ test("the package has core's views, which a blog reads from it", () => {
   assert.ok(pkg.files.includes('views'), 'views/ is in files');
 });
 
-test("a view with a layout as: detail has a page of each post, but the index's are the posts' own", () => {
+test("a view as: detail is a post's page, every post's without where:", () => {
   const views = readViews('/nowhere');
 
-  assert.equal(detailOf(views.get('races')).facts[0], 'location');
-  assert.ok(hasPages(views.get('races')), '/races/<post id>');
-  assert.ok(!hasPages(views.get('index')), '/<post id> itself');
-  assert.ok(
-    !hasPages(readView('huts', { columns: { title: { type: 'title' } } })),
-    'no layout as: detail, no pages',
-  );
+  assert.equal(views.get('race').settings.facts[0], 'location');
+  assert.ok(isDetail(views.get('race')));
+  assert.ok(isDetail(views.get('adventure')));
+  assert.ok(!isDetail(views.get('races-all')));
 });
 
-test("a view's name is its address, and page is a page's", () => {
+test("a view's name is a word", () => {
   const blog = mkdtempSync(join(tmpdir(), 'cowtent-'));
 
   mkdirSync(join(blog, 'views'));
-  writeFileSync(join(blog, 'views', 'page.yaml'), 'columns: { title: {} }\n');
+  writeFileSync(
+    join(blog, 'views', 'My view.yaml'),
+    'columns: { title: {} }\n',
+  );
 
-  assert.throws(() => readViews(blog), /a view's name is its address/);
+  assert.throws(() => readViews(blog), /a view's name is a word/);
 });
 
 test("routes: picks a view's GPX files by name, else the post's route.gpx", () => {
@@ -765,11 +795,12 @@ test("routes: picks a view's GPX files by name, else the post's route.gpx", () =
     'none, its own',
   );
   assert.throws(
-    () => readView('r', { routes: 'race', columns: { a: {} } }),
+    () => readView('r', { routes: 'race' }),
     /routes: is a GPX file name/,
   );
   assert.throws(
-    () => readView('r', { width: 'huge', columns: { a: {} } }),
-    /width must be one of/,
+    () => readView('r', { width: '5xl' }),
+    /has unknown width/,
+    'a view fills the room its page gives it',
   );
 });

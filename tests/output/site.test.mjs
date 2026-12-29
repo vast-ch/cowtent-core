@@ -9,11 +9,16 @@ import { dirname, join, resolve } from 'node:path';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { isListed, readAll } from '../../lib/content.mjs';
+import {
+  detailPagesOf,
+  isListed,
+  pagesOf,
+  readAll,
+} from '../../lib/content.mjs';
 import { coverOf, photosOf } from '../../lib/cover.mjs';
 import { routesOf } from '../../lib/route.mjs';
 import { readSite } from '../../lib/site.mjs';
-import { hasPages, isIn, OWN, readViews } from '../../lib/views.mjs';
+import { ADVENTURE, isIn, OWN } from '../../lib/views.mjs';
 
 const root = resolve(process.env.BLOG_CONTENT ?? '.');
 // Where `cowtent build` writes it (bin/cowtent.mjs): dist where it was run
@@ -43,10 +48,11 @@ const posts = readAll(root, 'posts');
 // listed: false has its page, but isn't on the front page or in the feed
 const listed = posts.filter((post) => isListed(post, post.path));
 
-test('the address opens the index view, a list of every post but the unlisted ones', () => {
+test('the address opens the home, a list of every post but the unlisted ones', () => {
   const html = page('/');
 
-  assert.ok(html.includes('data-table="index"'), 'views/index.yaml');
+  assert.ok(html.includes('data-table="adventures"'), 'views/adventures.yaml');
+  assert.match(html, /data-page-width="md"/, 'md, the default');
 
   // The table the list is drawn from (as: list, lib/views.mjs)
   for (const post of posts) {
@@ -60,7 +66,7 @@ test('the address opens the index view, a list of every post but the unlisted on
 
 for (const post of posts) {
   test(`post ${post.id}`, () => {
-    const html = page(`/${post.id}`);
+    const html = page(`/${ADVENTURE}/${post.id}`);
 
     assert.equal(titleOf(html), escape(`${post.title} - ${site.title}`));
     assert.match(html, /class="prose/);
@@ -103,18 +109,20 @@ for (const post of posts) {
   });
 }
 
-// A post's page in a view (/races/<id>): the whole post, the view's facts,
-// its own page the canonical one
-for (const view of [...readViews(root).values()].filter(hasPages)) {
+// A post's page on each page of a detail view (/race/<id>): the whole
+// post, the view's facts, its adventure page the canonical one
+for (const [id, view] of detailPagesOf(root)) {
   for (const post of posts.filter((one) => isIn(view, one))) {
-    test(`${view.name}/${post.id}`, () => {
-      const html = page(`/${view.name}/${post.id}`);
+    test(`${id}/${post.id}`, () => {
+      const html = page(`/${id}/${post.id}`);
 
       assert.equal(titleOf(html), escape(`${post.title} - ${site.title}`));
       assert.match(
         html,
-        new RegExp(`<link rel="canonical" href="[^"]*/${post.id}">`),
-        'its own page is the canonical one',
+        new RegExp(
+          `<link rel="canonical" href="[^"]*/${ADVENTURE}/${post.id}">`,
+        ),
+        'its adventure page is the canonical one',
       );
     });
   }
@@ -126,12 +134,20 @@ test('drafts are left out', () => {
   for (const draft of readAll(root, 'posts', { drafts: true }).filter(
     (post) => post.published === false,
   )) {
-    assert.ok(!existsSync(join(dist, draft.id)), `${draft.id} prerendered`);
+    assert.ok(
+      !existsSync(join(dist, ADVENTURE, draft.id)),
+      `${draft.id} prerendered`,
+    );
     assert.ok(!rss.includes(`/${draft.id}<`), `${draft.id} in the feed`);
   }
 });
 
-for (const { id, title, source } of readAll(root, 'pages')) {
+// Core's pages too, the home at / (lib/content.mjs)
+const details = detailPagesOf(root);
+
+for (const { id, title, source } of pagesOf(root).filter(
+  (page) => page.id !== 'index' && !details.has(page.id),
+)) {
   test(`page ${id}`, () => {
     const html = page(`/page/${id}`);
 
@@ -158,7 +174,7 @@ test('the RSS feed has every listed post, with absolute image URLs', () => {
 
   for (const post of posts)
     assert.equal(
-      rss.includes(`/${post.id}</link>`),
+      rss.includes(`/${ADVENTURE}/${post.id}</link>`),
       listed.includes(post),
       post.id,
     );
@@ -173,7 +189,7 @@ test('the RSS feed has every listed post, with absolute image URLs', () => {
 
 test('every link and file of the site is under its base path', () => {
   // On https://blog.example.com/trips the site is everything under /trips/
-  for (const url of ['/', `/${posts[0].id}`, '/404']) {
+  for (const url of ['/', `/${ADVENTURE}/${posts[0].id}`, '/404']) {
     const html =
       url === '/404' ? readFileSync(join(dist, '404.html'), 'utf8') : page(url);
     const paths = [
@@ -200,7 +216,7 @@ test("the stylesheet has Frontile's classes, for the mobile menu", () => {
 });
 
 test('every map is OpenStreetMap, worldwide: no swisstopo left', () => {
-  const pages = posts.map(({ id }) => page(`/${id}`)).join('');
+  const pages = posts.map(({ id }) => page(`/${ADVENTURE}/${id}`)).join('');
 
   // A post's own text may name or link swisstopo; no route opens on it
   assert.doesNotMatch(pages, /geo\.admin\.ch\/[^"]*layers=/);
@@ -225,7 +241,7 @@ test("a post's routes are its map, and each listed post's linked in the feed", (
     // Only the listed posts are in the feed
     if (listed.includes(post)) routes += own.length;
     assert.equal(
-      page(`/${post.id}`).includes('data-test-route'),
+      page(`/${ADVENTURE}/${post.id}`).includes('data-test-route'),
       own.length > 0,
       `${post.id}: a map only with routes`,
     );
@@ -253,7 +269,7 @@ test('the site installs as an app, with icons that exist', () => {
     assert.ok(existsSync(join(dist, icon.src)), icon.src);
 
   // Every page, not only the front page: a post can be the first one opened
-  for (const html of [page('/'), page(`/${posts[0].id}`)]) {
+  for (const html of [page('/'), page(`/${ADVENTURE}/${posts[0].id}`)]) {
     assert.ok(
       html.includes(
         `<link rel="manifest" href="${site.base}manifest.webmanifest">`,
@@ -275,7 +291,7 @@ test('the service worker precaches every prerendered page', () => {
   const sw = readFileSync(join(dist, 'sw.js'), 'utf8');
 
   for (const post of posts)
-    assert.ok(sw.includes(`url:"${post.id}/index.html"`), post.id);
+    assert.ok(sw.includes(`url:"${ADVENTURE}/${post.id}/index.html"`), post.id);
 
   assert.doesNotMatch(sw, /\.woff2"/, 'precaches fonts the site does not use');
   assert.doesNotMatch(sw, /url:"gpx\//);

@@ -7,13 +7,46 @@ import { t } from 'ember-intl';
 import site from 'virtual:blog-site';
 
 import type { TOC } from '@ember/component/template-only';
+import type { MenuItem } from 'virtual:blog-site';
 
 // From the site's base: /rss.xml, or /blog/rss.xml
 const RSS = `${import.meta.env.BASE_URL}rss.xml`;
 
 const noop = () => {};
 // A page's link has its id; the home's (page: index) none
-const isPage = (item: { route: string }) => item.route === 'page';
+const isPage = (item: MenuItem) => item.route === 'page';
+
+/**
+ * Entries of the menu: a link, or a heading (no link) over its own
+ * entries, indented under it
+ */
+const MenuItems: TOC<{
+  Args: { items: MenuItem[]; onNavigate?: () => void };
+}> = <template>
+  {{#each @items as |item|}}
+    {{#if item.items}}
+      <li class="flex flex-col gap-3" data-menu-group>
+        <span class="flex items-center gap-2 text-stone-500">
+          <span class="text-colour-1-600" aria-hidden="true">↓</span>
+          <span data-menu-heading>{{item.label}}</span>
+        </span>
+        <ul role="list" class="flex flex-col gap-3 pl-6">
+          <MenuItems @items={{item.items}} @onNavigate={{@onNavigate}} />
+        </ul>
+      </li>
+    {{else}}
+      <li class="flex items-center gap-2">
+        <span class="text-colour-1-600" aria-hidden="true">→</span>
+        <LinkTo
+          @route={{item.route}}
+          @models={{if (isPage item) (array item.id) (array)}}
+          class="hover:text-colour-1-700"
+          {{on "click" (if @onNavigate @onNavigate noop)}}
+        >{{item.label}}</LinkTo>
+      </li>
+    {{/if}}
+  {{/each}}
+</template>;
 
 /**
  * The links of the sidebar, also in the mobile menu, which closes itself
@@ -31,17 +64,7 @@ export const Explore: TOC<{
       role="list"
       class="mt-4 flex flex-col gap-3 text-base/7 font-semibold text-slate-900"
     >
-      {{#each site.navigation as |item|}}
-        <li class="flex items-center gap-2">
-          <span class="text-colour-1-600" aria-hidden="true">→</span>
-          <LinkTo
-            @route={{item.route}}
-            @models={{if (isPage item) (array item.id) (array)}}
-            class="hover:text-colour-1-700"
-            {{on "click" (if @onNavigate @onNavigate noop)}}
-          >{{item.label}}</LinkTo>
-        </li>
-      {{/each}}
+      <MenuItems @items={{site.navigation}} @onNavigate={{@onNavigate}} />
       <li class="flex items-center gap-2">
         <span class="text-colour-1-600" aria-hidden="true">→</span>
         <a href={{RSS}} class="hover:text-colour-1-700">{{t

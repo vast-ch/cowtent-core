@@ -127,7 +127,7 @@ post:
     onMap: Auf der Karte zeigen
 
   # Der Knopf unter einem Beitrag, und die E-Mail, die er beginnt
-  # (email: in site.yaml)
+  # (email: in site/index.yaml)
   feedback:
     button: Schreib mir einen Kommentar
     greeting: "Hallo {name},"
@@ -140,58 +140,62 @@ not-found:
   heading: Abseits der Karte
   back: Zurück zu allen Abenteuern
 
-# Die Themes, zur Auswahl wenn site.yaml theme-switcher: true hat
+# Die Themes, zur Auswahl wenn site/index.yaml theme-switcher: true hat
 themes:
   alps: Alpen
   basecamp: Basislager
   night: Nacht
 
-# Die Wörter der Ansichten von Beiträgen (views/*.yaml): der Name einer
-# Ansicht, die Anzahl eines gruppierten Layouts, die Überschrift jeder
-# Spalte, die Werte einer Auswahl. Die eigene languages/<language>.yaml
-# eines Blogs kann sie umformulieren, und hat die seiner eigenen Ansichten.
-views:
+# Der Titel der Startseite (pages/index/index.md)
+pages:
   index:
-    label: Abenteuer
-    columns:
-      title: Abenteuer
-      date: Datum
-      tags: Tags
-      country: Land
-      region: Region
-      grade: Schwierigkeit
-      fun: Spass-Skala
-      rating: Bewertung
-      distance: Distanz
-      ascent: Höhenmeter
-      gradient: Steigung
-      time: Zeit
-      location: Ort
-      points: Wegpunkte
-      duration: Dauer
-      movingTime: Bewegungszeit
-      links: Links
-  races:
-    label: Läufe
-    columns:
+    title: Abenteuer
+
+# Die Wörter der Felder (site/data.yaml): die Überschrift einer Spalte,
+# der Name eines Filters und eines Fakts. Die aller Ansichten hier, die
+# einer Ansicht unter views.<view>.data.
+data:
+  title: Abenteuer
+  date: Datum
+  tags: Tags
+  country: Land
+  region: Region
+  grade: Schwierigkeit
+  fun: Spass-Skala
+  rating: Bewertung
+  distance: Distanz
+  ascent: Höhenmeter
+  gradient: Steigung
+  time: Zeit
+  location: Ort
+  points: Wegpunkte
+  duration: Dauer
+  movingTime: Bewegungszeit
+  links: Links
+  year: Jahr
+  races: Läufe
+  type: Art
+  price: Preis
+  pace: Pace
+  winner: Sieger
+  position: Rang
+  starters: Gestartet
+  percentile: Top
+  category-position: Kat.-Rang
+  category-starters: Kat. gestartet
+  finishers: Im Ziel
+
+# Die eigenen Wörter einer Ansicht, wo sie nicht die aller sind
+views:
+  races-all:
+    data:
       title: Lauf
-      date: Datum
-      year: Jahr
-      races: Läufe
-      type: Art
-      rating: Bewertung
       location: Wo
-      distance: Distanz
       ascent: Aufstieg
-      gradient: Steigung
-      price: Preis
-      time: Zeit
-      pace: Pace
-      winner: Sieger
-      position: Rang
-      starters: Gestartet
-      percentile: Top
-      category-position: Kat.-Rang
-      category-starters: Kat. gestartet
-      finishers: Im Ziel
-      links: Links
+  races-statistics:
+    data:
+      ascent: Aufstieg
+  race:
+    data:
+      location: Wo
+      ascent: Aufstieg

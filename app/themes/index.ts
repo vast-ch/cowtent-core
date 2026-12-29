@@ -16,8 +16,8 @@ export interface Theme {
   /** The frame of every page: header, sidebar, footer, the page in it */
   Layout: ComponentLike<{ Element: HTMLElement; Blocks: { default: [] } }>;
   /** The posts on the front page */
-  PostList: ComponentLike<{ Args: { posts: Post[] } }>;
+  PostList: ComponentLike<{ Args: { posts: Post[]; link?: string } }>;
 }
 
-// The names are lib/themes.mjs's, which site.yaml's `theme:` is checked against
+// The names are lib/themes.mjs's, which site/index.yaml's `theme:` is checked against
 export const THEMES: Record<string, Theme> = { alps, basecamp, night };

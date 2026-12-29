@@ -6,24 +6,19 @@ width: full
 Every race:
 
 ```view
-view: races
-layout: all
+view: races-all
+link: race
 tab: all
 ```
 
 Every race, by year:
 
 ```view
-view: races
-group: year
-columns: [races, distance, ascent]
+view: race-totals
 ```
 
 The same as graphs, a bar chart a column:
 
 ```view
-view: races
-layout: years
-as: graph
-columns: [races, distance, ascent]
+view: races-statistics
 ```

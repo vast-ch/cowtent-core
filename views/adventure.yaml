@@ -1,0 +1,8 @@
+# An adventure's page (pages/adventure/index.md, /adventure/<post id>):
+# the whole post, its facts first, for every post, listed: false too.
+# Every key of the front matter but its title, date and tags is a row,
+# in the order written, each looking like its field says (site/data.yaml),
+# or like its value without one. Its routes are route.gpx, or
+# 01 - route.gpx, 02 - route.gpx...
+
+as: detail

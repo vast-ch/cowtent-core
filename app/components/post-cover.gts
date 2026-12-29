@@ -6,6 +6,7 @@ import { postCover } from '../content/covers.ts';
 
 import type { TOC } from '@ember/component/template-only';
 import type { Post } from '../content/schemas.ts';
+import { postOn } from '../content/links.ts';
 
 /**
  * A post's cover on the front page, a link to the post that screen readers
@@ -14,14 +15,14 @@ import type { Post } from '../content/schemas.ts';
  */
 export const PostCover: TOC<{
   Element: HTMLAnchorElement;
-  Args: { post: Post; sizes: string; imageClass?: string };
+  Args: { post: Post; sizes: string; imageClass?: string; link?: string };
   Blocks: { else: [] };
 }> = <template>
   {{#let (postCover @post.id) as |cover|}}
     {{#if cover}}
       <LinkTo
-        @route="post"
-        @model={{@post.id}}
+        @route="detail"
+        @models={{postOn @link @post.id}}
         tabindex="-1"
         aria-hidden="true"
         ...attributes

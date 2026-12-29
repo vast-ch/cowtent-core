@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds or serves the blog in the current folder (site.yaml, posts/,
+// Builds or serves the blog in the current folder (site/index.yaml, posts/,
 // pages/) with this platform:
 //
 //   cowtent build   → dist/, then checks every post and page made it in

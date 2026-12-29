@@ -1,0 +1,62 @@
+# Every race, a tab a year like the sheets of a spreadsheet: each race a
+# post tagged race. The page pages/races-all/index.md shows it, each title
+# opening the race's page. A race's fields, flat in its front matter
+# (site/data.yaml says what each one is):
+#
+#   title: Matterhorn Ultraks
+#   date: 2025-08-22            the day of the race
+#   tags: [race]
+#   location: Zermatt
+#   distance: 27.1              km
+#   ascent: 3011                m
+#   duration: "6:45:49"         h:mm:ss, the race's time
+#   type: Sky race
+#   rating: 5                   how much I want it, 1 to 5 stars
+#   price: CHF 149
+#   winner: "3:25:06"           the winner's time
+#   position: 128               overall, of the starters
+#   starters: 230
+#   finishers: 190
+#   category-position: 49
+#   category-starters: 70
+#
+# sort: orders the rows by a field (- the other way). tabs: puts a tab
+# per value of a field above them (- the newest first); tab: is the one
+# it opens on: its name, all for the one with every row, or an
+# expression worked out in the reader's browser: year(today()) is this
+# year's.
+
+# Its posts: the ones tagged race, on the front page or not
+where:
+  tags: race
+
+as: table
+# The newest year first, the newest race first in it
+sort: -date
+tabs: -year
+tab: year(today())
+
+# The table's columns, in order
+columns:
+  - title
+  - date
+  - rating
+  - type
+  - location
+  - distance
+  - ascent
+  - gradient
+  - price
+  - time
+  - pace
+  - percentile
+
+# The Filter over it, a row each: their values, or ranges of a number
+# like < 20 km
+filter:
+  - rating
+  - type
+  - distance
+  - ascent
+  - gradient
+  - time

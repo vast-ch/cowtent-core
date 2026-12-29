@@ -1,0 +1,8 @@
+- label: Adventures
+  page: index
+- label: Racing
+  items:
+    - label: Races
+      page: races-all
+- label: About me
+  page: about

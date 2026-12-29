@@ -7,8 +7,7 @@ import { orNotFound } from '../content/not-found.ts';
 import type Store from '../services/store.ts';
 
 /**
- * The site's address: the home, a page made of the index view's first
- * layout (views/index.yaml), every post as a list by default
+ * The site's address: the home, the page pages/index/index.md
  */
 export default class IndexRoute extends Route {
   @service declare store: Store;

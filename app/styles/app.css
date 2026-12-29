@@ -165,7 +165,7 @@ html:has(dialog[open]) {
 }
 
 /*
- * A code block with its file's name on top (```yaml title="site.yaml",
+ * A code block with its file's name on top (```yaml title="site/index.yaml",
  * lib/markdown.mjs): the name is a tab on the block.
  */
 .prose figure.code-file {

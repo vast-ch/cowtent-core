@@ -7,13 +7,20 @@ import {
   readFileSync,
   writeFileSync,
 } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import sharp from 'sharp';
 
 import { exifOf } from '../../lib/gallery.mjs';
-import { optimise, simplify, simplifyGpx } from '../../lib/optimise.mjs';
+import {
+  canReadHeic,
+  optimise,
+  simplify,
+  simplifyGpx,
+} from '../../lib/optimise.mjs';
 
 const track = (count) =>
   `<?xml version="1.0"?><gpx><trk><name>Up &amp; down</name><trkseg>${Array.from(
@@ -81,7 +88,10 @@ test('a photo becomes AVIF covering 1600×1200, keeping where and when, the Mark
   );
   writeFileSync(join(post, 'route.gpx'), track(5000));
 
-  await optimise([photo, join(post, 'route.gpx')], { log: () => {} });
+  await optimise([photo, join(post, 'route.gpx')], {
+    log: () => {},
+    remove: (file) => rm(file),
+  });
 
   const avif = join(post, 'gallery', '01 - A view.avif');
   const { width, height, format } = await sharp(avif).metadata();
@@ -95,3 +105,55 @@ test('a photo becomes AVIF covering 1600×1200, keeping where and when, the Mark
       track(5000).length / 2,
   );
 });
+
+test(
+  "an iPhone's HEIC becomes AVIF on a Mac, keeping where and when",
+  { skip: !canReadHeic() && 'HEIC is read only on a Mac' },
+  async () => {
+    const post = mkdtempSync(join(tmpdir(), 'optimise-heic-'));
+    const jpeg = join(post, 'photo.jpg');
+    const heic = join(post, 'IMG_0001.HEIC');
+
+    await sharp({
+      create: {
+        width: 4032,
+        height: 3024,
+        channels: 3,
+        noise: { type: 'gaussian', mean: 128, sigma: 60 },
+      },
+    })
+      .withExif({
+        IFD2: { DateTimeOriginal: '2024:07:20 09:15:00' },
+        IFD3: {
+          GPSLatitudeRef: 'N',
+          GPSLatitude: '46/1 30/1 0/1',
+          GPSLongitudeRef: 'E',
+          GPSLongitude: '7/1 45/1 0/1',
+        },
+      })
+      .jpeg({ quality: 95 })
+      .toFile(jpeg);
+    execFileSync(
+      '/usr/bin/sips',
+      ['-s', 'format', 'heic', jpeg, '--out', heic],
+      {
+        stdio: 'ignore',
+      },
+    );
+    await rm(jpeg);
+    writeFileSync(join(post, 'index.md'), 'Look: ![A view](./IMG_0001.HEIC)\n');
+
+    await optimise([heic], { log: () => {}, remove: (file) => rm(file) });
+
+    const avif = join(post, 'IMG_0001.avif');
+    const { width, height } = await sharp(avif).metadata();
+
+    assert.equal(existsSync(heic), false);
+    assert.deepEqual([width, height], [1600, 1200]);
+    assert.deepEqual((await exifOf(avif)).position, [46.5, 7.75]);
+    assert.match(
+      readFileSync(join(post, 'index.md'), 'utf8'),
+      /\(\.\/IMG_0001\.avif\)/,
+    );
+  },
+);

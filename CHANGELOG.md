@@ -1,5 +1,47 @@
 # Changelog
 
+## v0.25.0 - 2026-12-29
+
+- **Every YAML file is read the same way** (`lib/yaml.mjs`): the thing
+  called `<name>` is `<name>.yaml` or `<name>/index.yaml`, and each
+  `<name>/<key>.yaml` next to it is its key `<key>:`, in `site/`,
+  `views/` and `languages/`.
+- **The site's own files are in `site/`:** `site/index.yaml` (the
+  settings), `site/menu.yaml` (the links under Explore),
+  `site/data.yaml` (the fields, below), `site/cover - <alt text>.jpg`
+  (the sidebar photo, named like a post's cover) and `site/favicon.svg`.
+  Core's `site/` has every setting, explained; a blog's changes the ones
+  it names. Without a photo, the sidebar has none.
+- **What each field of the front matter is, in one place:**
+  `site/data.yaml` (`type`, `unit`, `decimals`, `key`, `compute`,
+  `total`, `scale`), the same in every view. A blog's own `data:` adds
+  fields or takes the place of core's of the same name. A field's words
+  are `data.<field>` in the language files, a view's own under
+  `views.<view>.data`.
+- **A view is one way of showing posts:** `as:` (table, graph, list or
+  detail), `where:`, `sort:`, `group:`, `tabs:`, `tab:`, and which
+  fields it uses: `columns:` (a table's columns, a graph's charts),
+  `filter:` (its Filter), `facts:` (a detail view's rows). Core's views:
+  `adventures` (the home's list), `adventure` (a post's page),
+  `races-all` (the races table, the newest year and race first),
+  `races-statistics` (the graphs) and `race` (a race's page). A view has
+  no width and no words of its own.
+- **Pages show views, and posts at `/<page>/<post id>`:** a page with a
+  block of a view `as: detail` is a page of each of its view's posts:
+  `/adventure/<post id>` every post's (its canonical address),
+  `/race/<post id>` every race's. A view block's `link:` is the page its
+  titles and cards open. Core's pages, every blog's unless it has its
+  own of the same id: `index` (the home, titled by `pages.index.title`),
+  `adventure`, `races-all`, `races-statistics` and `race`.
+- **The menu nests:** an entry with `items:` instead of `page:` is a
+  heading over its own entries, and no link. The owner's name is plain
+  text.
+- **Widths on Frontile's scale:** a page's or post's `width:` is `xs`,
+  `sm`, `md`, `lg`, `xl` (narrow to wide) or `full`; without one, `md`.
+  Core's races-all and races-statistics pages are `full`.
+- **`cowtent optimise`** reads HEIC photos on a Mac and moves the
+  originals to the Trash.
+
 ## v0.24.0 - 2026-12-29
 
 - **The home is the index view,** `views/index.yaml`, as Ember calls its

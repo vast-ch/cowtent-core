@@ -27,9 +27,9 @@ const built = spawnSync('pnpm', ['build'], { cwd: core, stdio: 'inherit' });
 
 if (built.status !== 0) throw new Error('The build of the dummy blog failed');
 
-// The test blog lives under a path (its url: in site.yaml)
+// The test blog lives under a path (its url: in site/index.yaml)
 const site = readFileSync(
-  join(core, 'tests/fixtures/content/site.yaml'),
+  join(core, 'tests/fixtures/content/site/index.yaml'),
   'utf8',
 );
 const base = `${new URL(/^url: (.+)$/m.exec(site)[1]).pathname.replace(/\/+$/, '')}/`;

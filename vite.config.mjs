@@ -19,7 +19,7 @@ import { blog, faviconOf } from './lib/vite-plugin-blog.mjs';
 // The test build runs in the browser only, nothing to prerender
 const isTest = process.env.EMBER_ENV === 'test';
 
-// The blog: a folder with site.yaml, posts/ and pages/ (bin/blog.mjs passes
+// The blog: a folder with site/index.yaml, posts/ and pages/ (bin/blog.mjs passes
 // the one it runs in). The tests run against a few dummy posts that only
 // change with the tests. The app imports the Markdown as @content/…
 const content = isTest
@@ -27,7 +27,7 @@ const content = isTest
   : resolve(process.env.BLOG_CONTENT ?? 'content');
 const site = readSite(content);
 const language = readLanguage(content, site.language);
-// Where the site starts on its host, from its address (site.yaml's url:,
+// Where the site starts on its host, from its address (site/index.yaml's url:,
 // or SITE_URL): /, or /cowtent-starter/ on GitHub Pages. The tests run at /.
 const base = isTest ? '/' : site.base;
 const outDir = resolve(process.env.BLOG_OUT ?? 'dist');

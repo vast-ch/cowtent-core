@@ -80,13 +80,15 @@ export const Layout: TOC<{
         <div class="space-y-10 px-10 py-12">
           <div data-test-profile>
             <LinkTo @route="index" aria-label={{t "layout.homepage"}}>
-              <ResponsiveImage
-                @src={{cover}}
-                @width={{320}}
-                alt=""
-                loading="eager"
-                class="aspect-square w-full rounded-3xl object-cover shadow-lg ring-1 ring-black/5"
-              />
+              {{#if cover}}
+                <ResponsiveImage
+                  @src={{cover}}
+                  @width={{320}}
+                  alt=""
+                  loading="eager"
+                  class="aspect-square w-full rounded-3xl object-cover shadow-lg ring-1 ring-black/5"
+                />
+              {{/if}}
             </LinkTo>
             <p class="mt-8 font-display text-3xl font-semibold text-stone-900">
               <LinkTo @route="index">{{site.title}}</LinkTo>
@@ -143,7 +145,7 @@ export const Layout: TOC<{
         {{! A post or page starts where the section name above it does }}
         {{! The title of a post or page takes the section name's place }}
         <main
-          class="max-w-5xl px-4 pt-8 pb-12 has-[[data-page-width]]:max-w-none sm:px-6 lg:px-12 lg:pt-10 [&_article]:ml-0
+          class="px-4 pt-8 pb-12 sm:px-6 lg:px-12 lg:pt-10 [&_article]:ml-0
             {{TITLE}}"
         >
           {{yield}}
