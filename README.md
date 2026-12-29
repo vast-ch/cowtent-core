@@ -161,13 +161,15 @@ Pages made from posts, in two parts:
 2. **A `view` block** on a page: a view and a layout of it, or its own
    settings, with its filter.
 
-**The home is the view named `index`**, as Ember calls its home route:
-the site's address shows its first layout that isn't `as: detail`
-(core's `all`, every post as the theme lists them), titled by its words
-`views.index.label`, as wide as its `width:`
-(core's `5xl`). Its layout `as: detail` is every post's own page,
-`/<post id>`. A blog's own `views/index.yaml` changes both. In
-`site.yaml`'s menu, `page: index` links to the home.
+**The home is the page `pages/index/index.md`**, as Ember calls its home
+route: core's has the index view's layout `all` in it (every post as the
+theme lists them) and `width: 5xl`, titled by its words
+`views.index.label`. A blog's own `pages/index/index.md` takes its
+place, its width and text its own. A view has no width: it fills the
+room its page gives it. **The view named `index`** is the home's posts,
+and its layout `as: detail` every post's own page, `/<post id>`; a
+blog's own `views/index.yaml` changes both. In `site.yaml`'s menu,
+`page: index` links to the home.
 
 **A post's page in a view**, `/<view>/<post id>` (`/races/2023-07-15-e51`),
 is there for every post of a view with a layout `as: detail`: the whole
@@ -215,7 +217,6 @@ layout: all
   in order. A post without
   one shows its own. The index view's are the posts' own pages':
   `route.gpx`, or `01 - route.gpx`, `02 - route.gpx`...
-- `width:` is the home's width, the index view's (`3xl` … `7xl`, `full`).
 - `columns:` is a map, each column under its id, in the order of the
   table. A column is read from the front matter key of its id
   (`distance`), or from where its `key:` says (`time: { key: duration }`,

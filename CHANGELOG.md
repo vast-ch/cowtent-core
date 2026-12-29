@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **The home is a page,** `pages/index/index.md`, core's the index view's
+  list at `width: 5xl`. A blog's own takes its place. A view has no
+  `width:`: it fills the room its page gives it.
 - **A view has no text of its own:** no `label:` in a view or a column,
   every word is in the language files. The home's title is
   `views.index.label`; a column without words is headed by its id.

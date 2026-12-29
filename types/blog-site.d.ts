@@ -27,12 +27,16 @@ declare module 'virtual:blog-site' {
   export const language: { locale: string; messages: Record<string, string> };
 }
 
-// The site's home, the index view's first layout as a page (views/index.yaml,
-// lib/vite-plugin-blog.mjs): its title and width, and its HTML
+// The site's home, a page: the blog's pages/index/index.md, else core's
+// (lib/content.mjs, lib/vite-plugin-blog.mjs): its HTML, and ?meta its
+// title and width like any page's
 declare module 'virtual:blog-home' {
+  const html: string;
+  export default html;
+}
+declare module 'virtual:blog-home?meta' {
   const page: { id: string; title: string; width?: string };
   export default page;
-  export const html: string;
 }
 
 // The limits of the sidebar's filters of the facts, a group's each

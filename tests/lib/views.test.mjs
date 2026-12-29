@@ -774,7 +774,8 @@ test("routes: picks a view's GPX files by name, else the post's route.gpx", () =
     /routes: is a GPX file name/,
   );
   assert.throws(
-    () => readView('r', { width: 'huge', columns: { a: {} } }),
-    /width must be one of/,
+    () => readView('r', { width: '5xl', columns: { a: {} } }),
+    /has unknown width/,
+    'a view fills the room its page gives it',
   );
 });

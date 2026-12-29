@@ -143,6 +143,7 @@
     "bin",
     "lib",
     "views",
+    "pages",
     "languages",
     "types",
     "index.html",

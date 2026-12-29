@@ -3,11 +3,10 @@
 # and its facts, flat beside them (country, region, grade, fun, rating
 # and the numbers).
 #
-# The site's address shows its first layout, `all`: the posts as the
-# theme lists them, with a Filter by each of them, ranges for distance,
-# altitude gain, gradient and time, under its label (in the language
-# files, views.index.label) and as wide as its width: (README, "The home
-# and views of posts").
+# The site's home (core's pages/index/index.md) shows its layout `all`:
+# the posts as the theme lists them, with a Filter by each of them,
+# ranges for distance, altitude gain, gradient and time (README, "The
+# home and views of posts"). A view fills whatever room its page gives it.
 #
 # Its layout `post` (as: detail) is a post's own page, /<post id>: with
 # no facts: of its own, every key of the front matter is a row, in the
@@ -15,11 +14,7 @@
 # value without one (lib/facts.mjs). Its routes are route.gpx, or
 # 01 - route.gpx, 02 - route.gpx...
 #
-# A blog can have its own views/index.yaml instead of this one. The home's
-# title is views.index.label in languages/<language>.yaml, like every word.
-
-# As wide as the posts' cards want, the theme's frame
-width: 5xl
+# A blog can have its own views/index.yaml instead of this one.
 
 columns:
   title:
