@@ -11,11 +11,10 @@ import {
   readSpec,
   readViews,
   renderTable,
-  routeMatches,
+  mapFiles,
   rowsOf,
   valuesOf,
 } from '../../lib/views.mjs';
-import { routesOf } from '../../lib/route.mjs';
 import { readLanguage } from '../../lib/language.mjs';
 import { renderPage } from '../../lib/markdown.mjs';
 import { formatNumber, SEPARATOR, totalOf } from '../../lib/table-format.mjs';
@@ -809,30 +808,36 @@ test("a view's name is a word", () => {
   assert.throws(() => readViews(blog), /a view's name is a word/);
 });
 
-test("routes: picks a view's GPX files by name, else the post's route.gpx", () => {
+test("map: a post's page's routes, worked out by files() in its folder", () => {
   const post = mkdtempSync(join(tmpdir(), 'cowtent-'));
 
-  for (const file of ['route.gpx', 'race.gpx', '02 - race day.gpx', 'x.jpg']) {
+  for (const file of ['route.gpx', 'race.gpx', 'x.jpg']) {
     writeFileSync(join(post, file), '');
   }
 
-  assert.ok(routeMatches('race*.gpx', 'Race.gpx'));
-  assert.ok(!routeMatches('race*.gpx', 'route.gpx'));
-  assert.deepEqual(routesOf(post), ['route.gpx']);
-  assert.deepEqual(routesOf(post, 'race*.gpx'), ['race.gpx']);
+  const race = readView('r', {
+    as: 'detail',
+    map: 'files("^race\\.gpx$")',
+  });
+
+  assert.deepEqual(mapFiles(race, post), [
+    { file: 'race.gpx', order: undefined, description: 'race' },
+  ]);
   assert.deepEqual(
-    routesOf(post, '*race*.gpx'),
-    ['02 - race day.gpx', 'race.gpx'],
-    'numbered first, like the photos',
+    mapFiles(readView('r', { as: 'detail', map: 'files(".*")' }), post).map(
+      ({ file }) => file,
+    ),
+    ['race.gpx', 'route.gpx'],
+    'only GPX files',
   );
-  assert.deepEqual(
-    routesOf(post, 'official.gpx'),
-    ['route.gpx'],
-    'none, its own',
+  assert.deepEqual(mapFiles(readView('r', { as: 'detail' }), post), []);
+  assert.throws(
+    () => readView('r', { as: 'table', map: 'files(".gpx")' }),
+    /map: is a post's page's, as: detail/,
   );
   assert.throws(
-    () => readView('r', { routes: 'race' }),
-    /routes: is a GPX file name/,
+    () => readView('r', { as: 'detail', map: 'files("(")' }),
+    /map: Invalid regular expression/,
   );
   assert.throws(
     () => readView('r', { width: '5xl' }),

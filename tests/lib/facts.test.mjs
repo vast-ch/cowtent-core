@@ -157,7 +157,6 @@ test('the numbers for the sidebar, as written', () => {
     distance: 12,
     ascent: 600,
     duration: '4:00',
-    movingTime: '3:30',
   });
 
   delete numbers.rows;
@@ -166,7 +165,6 @@ test('the numbers for the sidebar, as written', () => {
     distance: 12,
     ascent: 600,
     duration: '4:00',
-    movingTime: '3:30',
   });
   assert.equal(facts({ title: 'Only a title' }), undefined);
 });

@@ -1,7 +1,6 @@
 # A race's page (pages/race/index.md, /race/<post id>): the whole post,
 # these facts first, in this order, each looking like its field says
-# (site/data.yaml). Its route is a race.gpx next to the post (the
-# official course), where there is one, else its route.gpx.
+# (site/data.yaml).
 
 # Its posts: the ones tagged race, on the front page or not
 where:
@@ -9,8 +8,20 @@ where:
 
 as: detail
 
-# A race's GPX on its page, else the post's own
-routes: race*.gpx
+# The routes on its map: the GPX files in the post's routes folder, each
+# named by its description, a number first to put them in order
+# (routes/01 - Up the ridge.gpx)
+map: 'files("^routes/(?:(?<order>\d+) - )?(?<description>.+)\.gpx$")'
+
+# Its gallery, under the map: the photos in the post's gallery folder,
+# each named by its caption, a number first to put them in order
+# (gallery/01 - The view.jpg); the cover and the others without a number
+# where they were taken among them
+gallery: 'files("^gallery/(?:(?<order>\d+) - |cover - )?(?<description>.+)\.(?:avif|jpe?g|png|webp)$", "i")'
+
+# Its cover, above the facts: the photo in the post's gallery folder
+# named cover, its alt text after " - " (gallery/cover - The ridge.jpg)
+cover: 'files("^gallery/cover(?: - (?<description>.+))?\.(?:avif|jpe?g|png|webp)$", "i")'
 
 facts:
   - location

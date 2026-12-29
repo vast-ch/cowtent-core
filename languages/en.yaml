@@ -60,7 +60,6 @@ post:
   # The table before the story (the post's facts, lib/facts.mjs)
   facts:
     heading: The facts
-    route: Route
 
   # Read out for the badge of a checklist item, - [x] and the like
   checklist:
@@ -168,8 +167,7 @@ data:
   location: Location
   points: Points
   duration: Duration
-  movingTime: Moving time
-  references: Links
+  references: References
   year: Year
   races: Races
   type: Type

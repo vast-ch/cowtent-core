@@ -1,11 +1,13 @@
 import { findPage } from '../content/requests.ts';
-import { routesOf, viewRoutesOf } from '../content/route.ts';
+import { galleryOf } from '../content/gallery.ts';
+import { mapOf } from '../content/route.ts';
 import PostRoute from './post.ts';
 
 /**
  * A post's page, /<page>/<post id>: a page with a view block of a view
  * as: detail (/adventure/<id>, /race/<id>). The whole post, its facts by
- * that view and its routes by the view's routes: (lib/views.mjs).
+ * that view, its cover, routes and gallery by the view's cover:, map:
+ * and gallery: (lib/views.mjs).
  */
 export default class DetailRoute extends PostRoute {
   async model({ page_id, post_id }: { page_id: string; post_id: string }) {
@@ -24,18 +26,20 @@ export default class DetailRoute extends PostRoute {
     // Not a post of the view: the 404 page
     if (!model || facts === undefined) return null;
 
-    const own = await viewRoutesOf(post_id, view);
+    const [routes, gallery] = await Promise.all([
+      mapOf(post_id, view),
+      galleryOf(post_id, view),
+    ]);
 
     return {
       ...model,
       // Its page, for the links to the newer and the older post
       page: page_id,
       facts: facts ?? undefined,
-      routes: own ?? (await routesOf(post_id)),
-      // The photos' routes are the post's own, not these
-      gallery: own
-        ? model.gallery.map((photo) => ({ ...photo, route: null, along: null }))
-        : model.gallery,
+      routes,
+      // Its view, for its cover
+      view,
+      gallery,
     };
   }
 }

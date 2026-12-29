@@ -147,6 +147,8 @@ export class SmartTable extends Component<{
     list?: boolean;
     /** A list's: the page its posts' cards open (links: title: in its block) */
     link?: string;
+    /** Its view, a list's posts' covers its cover: (lib/views.mjs) */
+    view?: string;
     words: TableWords;
   };
 }> {
@@ -627,7 +629,11 @@ export class SmartTable extends Component<{
       {{#if @list}}
         <div class="mt-6">
           {{#if this.posts.length}}
-            <ThemePostList @posts={{this.posts}} @link={{@link}} />
+            <ThemePostList
+              @posts={{this.posts}}
+              @link={{@link}}
+              @view={{@view}}
+            />
           {{else if this.allPosts}}
             <p class="text-stone-600">{{@words.empty}}</p>
           {{/if}}

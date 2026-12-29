@@ -16,7 +16,9 @@ export interface Theme {
   /** The frame of every page: header, sidebar, footer, the page in it */
   Layout: ComponentLike<{ Element: HTMLElement; Blocks: { default: [] } }>;
   /** The posts on the front page */
-  PostList: ComponentLike<{ Args: { posts: Post[]; link?: string } }>;
+  PostList: ComponentLike<{
+    Args: { posts: Post[]; link?: string; view?: string };
+  }>;
 }
 
 // The names are lib/themes.mjs's, which site/index.yaml's `theme:` is checked against

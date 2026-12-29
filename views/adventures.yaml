@@ -7,6 +7,10 @@
 as: list
 sort: -date
 
+# Each card's photo: the post's cover, the photo in its gallery folder
+# named cover (gallery/cover - The ridge.jpg)
+cover: 'files("^gallery/cover(?: - (?<description>.+))?\.(?:avif|jpe?g|png|webp)$", "i")'
+
 filter:
   - tags
   - country

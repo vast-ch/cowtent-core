@@ -62,7 +62,6 @@ post:
   # Die Tabelle vor der Geschichte (die Fakten des Beitrags, lib/facts.mjs)
   facts:
     heading: Die Fakten
-    route: Route
 
   # Vorgelesen für das Symbol eines Checklisten-Punkts, - [x] und ähnliche
   checklist:
@@ -170,8 +169,7 @@ data:
   location: Ort
   points: Wegpunkte
   duration: Dauer
-  movingTime: Bewegungszeit
-  references: Links
+  references: Referenzen
   year: Jahr
   races: Läufe
   type: Art

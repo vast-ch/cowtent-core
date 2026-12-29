@@ -475,7 +475,7 @@ module('Acceptance | blog', function (hooks) {
     assert.dom('img[data-test-cover]').doesNotExist('no photo, no cover');
   });
 
-  test('the gallery: the cover first, then the gallery folder, its file names the captions, in the order of their numbers', async function (assert) {
+  test("the gallery: its view's gallery:, the file names the captions, in the order of their numbers, the others where they were taken or last", async function (assert) {
     await visit(SCRAMBLE);
 
     const alts = [
@@ -483,9 +483,9 @@ module('Acceptance | blog', function (hooks) {
     ].map((img) => img.getAttribute('alt'));
 
     assert.deepEqual(alts, [
-      'Hands on the rock',
       'The first photo',
       'A grey ridge under cloud',
+      'Hands on the rock',
       'The third photo',
     ]);
   });
@@ -531,13 +531,13 @@ module('Acceptance | blog', function (hooks) {
     assert
       .dom('[data-test-fact="Grade"] a')
       .hasText('T6', 'a word to filter by, a link to the front page filtered');
-    assert.dom('[data-test-fact="Links"] td').hasText('Route · Strava');
+    assert.dom('[data-test-fact="References"] td').hasText('Route · Strava');
     assert
-      .dom('[data-test-fact-route]')
-      .exists({ count: 1 }, 'one row for all the routes, the last fact');
+      .dom('[data-test-facts] [data-test-route-download]')
+      .doesNotExist("the routes are the map's");
     assert
-      .dom('[data-test-fact-route] td')
-      .hasText('Route 1 · Route 2', 'each to click, like the links');
+      .dom('[data-test-route-downloads]')
+      .hasText('route · route', 'under the map, each by its description');
     assert
       .dom('[data-test-route-download]')
       .hasAttribute('download')
@@ -546,9 +546,6 @@ module('Acceptance | blog', function (hooks) {
     assert
       .dom('[data-test-route-download] .bg-colour-2-600')
       .exists("with a dot of its line's colour");
-    assert
-      .dom('[data-test-fact-route] a[href*="openstreetmap.org"]')
-      .doesNotExist();
   });
 
   test('posts can be filtered by their facts', async function (assert) {
@@ -627,7 +624,7 @@ module('Acceptance | blog', function (hooks) {
     }
   });
 
-  test("a post's route.gpx is a map above the gallery, with its points and photos", async function (assert) {
+  test("a post's routes/route.gpx is a map above the gallery, with its points and photos", async function (assert) {
     await visit(SCRAMBLE);
 
     assert
@@ -638,8 +635,8 @@ module('Acceptance | blog', function (hooks) {
       .exists('right above the gallery');
     assert
       .dom('[data-test-route] .route-photo')
-      .exists({ count: 2 }, 'the cover and the photo with GPS')
-      .hasAttribute('title', 'Hands on the rock', 'the cover first');
+      .exists({ count: 2 }, 'the photos with GPS, the cover too')
+      .hasAttribute('title', 'The first photo', "in the gallery's order");
     assert
       .dom('[data-test-route] .route-layers')
       .includesText('Route')
@@ -651,14 +648,14 @@ module('Acceptance | blog', function (hooks) {
       .hasAttribute('aria-pressed', 'false');
     assert.false(currentURL().includes('lat='), 'a clean address until moved');
     assert
-      .dom('[data-test-route] figcaption')
-      .doesNotExist('its links are in the facts');
+      .dom('[data-test-route] [data-test-route-downloads]')
+      .exists('its downloads under it');
 
     await click('[data-test-route] .route-photo');
 
     assert
       .dom('[data-test-lightbox] img')
-      .hasAttribute('alt', 'Hands on the rock', "the photo's pin opens it");
+      .hasAttribute('alt', 'The first photo', "the photo's pin opens it");
   });
 
   test("a photo on the map is a bubble on a pin, the pin's tip where it was taken", async function (assert) {
@@ -692,7 +689,7 @@ module('Acceptance | blog', function (hooks) {
       .doesNotExist("in the photo's place");
     assert
       .dom('.route-map-lightbox .route-photo.is-shown')
-      .hasAttribute('title', 'Hands on the rock', 'the photo stands out on it');
+      .hasAttribute('title', 'The first photo', 'the photo stands out on it');
     assert
       .dom('.route-map-lightbox .maplibregl-map')
       .exists({ count: 1 }, "one map: the page's, moved into the lightbox");
@@ -710,17 +707,17 @@ module('Acceptance | blog', function (hooks) {
       .dom('[data-test-lightbox] img')
       .hasAttribute(
         'alt',
-        'Hands on the rock',
+        'The first photo',
         'its pin opens the photo instead',
       );
-
-    await click('[data-test-lightbox-next]');
-    assert.dom('[data-test-lightbox-on-map]').exists('the next one has GPS');
 
     await click('[data-test-lightbox-next]');
     assert
       .dom('[data-test-lightbox-on-map]')
       .doesNotExist('a photo without GPS has no way to the map');
+
+    await click('[data-test-lightbox-next]');
+    assert.dom('[data-test-lightbox-on-map]').exists('the cover has GPS');
   });
 
   test("the address keeps the post's map, photo and switches", async function (assert) {
@@ -850,7 +847,10 @@ module('Acceptance | blog', function (hooks) {
 
     assert
       .dom(`${strip} .route-relief-stretch`)
-      .exists({ count: 2 }, '01 - route.gpx and 02 - route.gpx end to end');
+      .exists(
+        { count: 2 },
+        'routes/01 - route.gpx and 02 - route.gpx end to end',
+      );
     assert
       .dom(`${strip} .route-relief-stretch[data-route="0"]`)
       .hasClass('fill-colour-2-500', 'the first in colour-2');
@@ -899,7 +899,7 @@ module('Acceptance | blog', function (hooks) {
       .hasText('the GPX file', 'a linked GPX stays a link');
   });
 
-  test('a post without route.gpx has no map', async function (assert) {
+  test('a post without routes has no map', async function (assert) {
     await visit('/adventure/2020-05-01-first-munro');
 
     assert.dom('[data-test-route]').doesNotExist();

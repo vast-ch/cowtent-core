@@ -4,7 +4,7 @@
  * route on Strava. Hovered, it tells how far it is from the start and to
  * the end, how much is climbed and still to climb there, and the map
  * shows a walker on that spot; played, the walker walks the route. A
- * post's routes (01 - route.gpx, 02 - route.gpx, …) are one relief end to
+ * post's routes (routes/01 - route.gpx, routes/02 - route.gpx, …) are one relief end to
  * end, each stretch in its route's colour (app/content/route-colours.ts);
  * a click on one zooms in on it, and a button back out.
  */

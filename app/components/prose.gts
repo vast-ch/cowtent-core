@@ -51,6 +51,8 @@ interface Mounted {
   list: boolean;
   /** A list's: the page its posts' cards open (links: title: in its block) */
   link?: string;
+  /** Its view, a list's posts' covers its cover: */
+  view?: string;
 }
 
 /**
@@ -164,6 +166,7 @@ export class Prose extends Component<{
             sort: table.hasAttribute('data-sort'),
             list: table.hasAttribute('data-list'),
             link: table.dataset.link,
+            view: table.dataset.table,
             filter: table.hasAttribute('data-filter'),
           },
         ];
@@ -197,6 +200,7 @@ export class Prose extends Component<{
           @sort={{table.sort}}
           @list={{table.list}}
           @link={{table.link}}
+          @view={{table.view}}
           @filter={{table.filter}}
           @words={{hash
             filter=(t "post.table.filter")

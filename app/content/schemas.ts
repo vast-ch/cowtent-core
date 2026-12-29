@@ -69,7 +69,6 @@ export interface Facts {
   ascent?: number;
   /** h:mm or h:mm:ss */
   duration?: string;
-  movingTime?: string;
   /** The table to show: labels are text, values HTML */
   // A stars row has them, for Stars; a filtered one, what it picks in the
   // front page's filter (app/content/table-filter.ts)

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { renderFeed, renderPage } from '../../lib/markdown.mjs';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -11,7 +11,7 @@ import {
   nearestRoute,
   pointAtTime,
   routeAtTime,
-  routesOf,
+  filesOf,
   timeSpanOf,
   trackOf,
 } from '../../lib/route.mjs';
@@ -107,28 +107,40 @@ test('the feed links the map instead', async () => {
   );
 });
 
-test("a post's routes: route.gpx, or numbered like the gallery's photos", () => {
+test("files(): a post's files by a regular expression on their paths, its named groups each's", () => {
   const dir = mkdtempSync(join(tmpdir(), 'cowtent-routes-'));
 
+  mkdirSync(join(dir, 'routes'));
   for (const file of [
-    '02 - route.gpx',
-    '1 route.gpx',
-    '10 - route.gpx',
-    'the-gully.gpx',
-    'notes.md',
+    'routes/02 - The gully.gpx',
+    'routes/10 - Down.gpx',
+    'routes/1 - Up.gpx',
+    'routes/route.gpx',
+    'routes/notes.md',
+    'embedded.gpx',
   ])
     writeFileSync(join(dir, file), '');
 
-  assert.deepEqual(routesOf(dir), [
-    '1 route.gpx',
-    '02 - route.gpx',
-    '10 - route.gpx',
+  const pattern = String.raw`^routes/(?:(?<order>\d+) - )?(?<description>.+)\.gpx$`;
+
+  assert.deepEqual(filesOf(dir, pattern), [
+    { file: 'routes/1 - Up.gpx', order: 1, description: 'Up' },
+    { file: 'routes/02 - The gully.gpx', order: 2, description: 'The gully' },
+    { file: 'routes/10 - Down.gpx', order: 10, description: 'Down' },
+    { file: 'routes/route.gpx', order: undefined, description: 'route' },
   ]);
-
-  const single = mkdtempSync(join(tmpdir(), 'cowtent-routes-'));
-
-  writeFileSync(join(single, 'route.gpx'), '');
-  assert.deepEqual(routesOf(single), ['route.gpx']);
+  assert.deepEqual(
+    filesOf(dir, String.raw`^EMBEDDED\.(?<kind>gpx)$`, 'i'),
+    [
+      {
+        file: 'embedded.gpx',
+        kind: 'gpx',
+        order: undefined,
+        description: 'embedded',
+      },
+    ],
+    'flags, any other group kept, the name without its folder and extension',
+  );
 });
 
 test('a photo belongs to the route it was taken during, or the closest in time', () => {

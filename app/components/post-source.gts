@@ -11,7 +11,6 @@ import { Facts } from './facts.gts';
 import { Lightbox } from './lightbox.gts';
 import { Prose } from './prose.gts';
 
-import type { PostRoute } from '../content/route.ts';
 import type { Facts as FactRows, Post } from '../content/schemas.ts';
 
 type Pair = [markdown: number, post: number];
@@ -131,7 +130,7 @@ const together = modifier((grid: HTMLElement, [html]: [string | undefined]) => {
  * scrolled together. On a phone, one above the other.
  */
 export class PostSource extends Component<{
-  Args: { post: Post; facts?: FactRows; routes?: PostRoute[] };
+  Args: { post: Post; facts?: FactRows };
 }> {
   @tracked isOpen = false;
   @tracked html?: string;
@@ -195,7 +194,7 @@ export class PostSource extends Component<{
           <h1 class="font-display text-3xl font-semibold">{{@post.title}}</h1>
           <div class="mt-8">
             {{#if @facts}}
-              <Facts @facts={{@facts}} @routes={{@routes}} />
+              <Facts @facts={{@facts}} />
             {{/if}}
             {{#if @post.html}}
               <Prose @html={{@post.html}} />
