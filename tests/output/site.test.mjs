@@ -48,7 +48,7 @@ const posts = readAll(root, 'posts');
 // listed: false has its page, but isn't on the front page or in the feed
 const listed = posts.filter((post) => isListed(post, post.path));
 
-test('the address opens the index view, a list of every post but the unlisted ones', () => {
+test('the address opens the home, a list of every post but the unlisted ones', () => {
   const html = page('/');
 
   assert.ok(html.includes('data-table="adventures"'), 'views/adventures.yaml');

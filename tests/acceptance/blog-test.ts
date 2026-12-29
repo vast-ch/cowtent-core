@@ -203,9 +203,9 @@ module('Acceptance | blog', function (hooks) {
     assert.dom('[data-test-filter]').doesNotExist();
   });
 
-  test('the address opens the index view, a list a tag filters', async function (assert) {
+  test('the address opens the home, a list a tag filters', async function (assert) {
     await visit('/');
-    assert.strictEqual(currentURL(), '/', 'views/index.yaml, no redirect');
+    assert.strictEqual(currentURL(), '/', 'pages/index/index.md, no redirect');
     assert.dom('h1').hasText('Adventures', 'its label');
 
     await waitFor('[data-test-post]');

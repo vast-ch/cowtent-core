@@ -43,7 +43,7 @@ export const Facts: TOC<{
           <tr data-test-fact={{row.label}} data-fact-key={{row.key}}>
             <th scope="row" class={{TH}}>{{row.label}}</th>
             <td class={{TD}}>{{#if row.filter}}{{#let row.filter as |f|}}
-                  {{! Each a link to the home (the index view), picked }}
+                  {{! Each a link to the home, picked }}
                   {{#each f.values as |value index|}}{{if index ", "}}<LinkTo
                       @route="index"
                       @query={{hash filter=(pickOne f.key value)}}

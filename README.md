@@ -44,7 +44,7 @@ site/cover - <alt>.jpg  optional, the sidebar photo, the rest the alt text
 site/favicon.svg        optional, the icon of the site and the app
 languages/<code>.yaml   tag names, and any of the core's words reworded
 posts/<slug>/index.md   a post, at /adventure/<slug>, its photos next to it
-posts/<slug>/cover.jpg  its cover: "cover - The ridge at dawn.jpg", the rest the alt text
+posts/<slug>/cover - <alt>.jpg  its cover: "cover - The ridge at dawn.jpg"
 posts/<slug>/gallery/   its gallery: "01 - The view.jpg", the name the caption
 posts/<slug>/route.gpx  its route on the map above the gallery, with its points and photos
 pages/<slug>/index.md   a page at /page/<slug>; pages/index/index.md the
@@ -58,9 +58,8 @@ public/                 optional, copied as is
 `adventure`, `races-all`, `races-statistics` and `race`, and the pages
 `index` (the home), `adventure`, `races-all`, `races-statistics` and `race`
 (see below). A blog's own file of the same name takes the place of
-core's; without it, core's is there.
-
-The starter has a copy of each, to look at and change.
+core's; without it, core's is there. The starter has a copy of each, to
+look at and change.
 
 ### YAML files
 
@@ -91,7 +90,7 @@ and the `page:` it opens (`index` the home), or a `label:` over
       page: races-statistics
 ```
 
-Its `package.json`:
+A blog's `package.json`:
 
 ```json
 {
@@ -169,7 +168,7 @@ position: 289
 
 - The post's own six keys are what core runs on: the title, the date
   (the order of posts, the feed), the tags, `published: false` a draft,
-  `listed: false` off the front page, the feed and the filters, `width`.
+  `listed: false` off the home, the feed and the filters, `width`.
 - Everything else is data. `site/data.yaml` (below) says how a key
   looks; nothing says which keys there may be. A key it doesn't know is
   shown like its value, so a misspelt one is a row of its own, not a
@@ -459,7 +458,7 @@ gets the newest cowtent-core.
 ## Languages
 
 Every word around the posts is in `languages/<code>.yaml` here (`en`,
-`de`), grouped by where it shows up: `sidebar`, `post`, `views`,
+`de`), grouped by where it shows up: `sidebar`, `post`, `data`,
 `post.gallery`, `filters`... A blog picks one with `language:` in its
 site/index.yaml, and its own `languages/<code>.yaml` has the names of its tags
 under `tags:` and can reword any of the core's words: its keys win, the rest

@@ -2,52 +2,45 @@
 
 ## Unreleased
 
-- **What each field is, in one place: `site/data.yaml`** (type, unit,
-  decimals, key, compute, total, scale), the same in every view, a
-  blog's own `data:` adding fields or taking the place of core's. A view
-  only picks: `columns:` the fields a table shows (or a graph's charts),
-  `filter:` its Filter's, `facts:` a detail view's rows. The words of a
-  field are `data.<field>`
-  in the language files, a view's own under `views.<view>.data`.
-- **Every YAML file is read the same way:** `<name>.yaml` or
-  `<name>/index.yaml`, and each `<name>/<key>.yaml` its key `<key>:`, in
-  `site/`, `views/` and `languages/`. The menu is `site/menu.yaml`, the
-  `menu:` of `site/index.yaml`.
-- **A view is one way of showing posts:** no `layouts:`. A view's
-  `as:` (table, graph, list or detail), `sort:`, `group:`, `tabs:`,
-  `tab:`, `facts:`, `columns:` and `filter:` sit at its top. Core's views are `adventures` (the home's list), `adventure`
-  (a post's page), `races-all` (the table), `races-statistics` (the graphs)
-  and `race` (a race's page).
-- **Pages show posts at `/<page>/<post id>`:** a page with a block of a
-  view `as: detail` is a page of each of its view's posts:
-  `/adventure/<post id>` every post's, `/race/<post id>` every race's.
-  A view block's `link:` is the page its titles and cards open. There
-  is no `/<post id>` and no `/<view>/<post id>`; `/adventure/<post id>`
-  is the canonical address.
-- **Core's pages:** `index` (the home), `adventure`, `races-all` (year by
-  year, the newest year and race first), `races-statistics` and `race`.
-- **The menu nests:** a `menu:` entry with `items:` instead of `page:`
-  is a heading over its own entries, and no link.
-- **The owner's name is no link:** no `about:` in `site/index.yaml`;
-  the menu has the links.
-- **The home's title** is `pages.index.title` in the language files.
+- **Every YAML file is read the same way** (`lib/yaml.mjs`): the thing
+  called `<name>` is `<name>.yaml` or `<name>/index.yaml`, and each
+  `<name>/<key>.yaml` next to it is its key `<key>:`, in `site/`,
+  `views/` and `languages/`.
 - **The site's own files are in `site/`:** `site/index.yaml` (the
-  settings), `site/cover - <alt text>.jpg` (the sidebar photo, named
-  like a post's cover) and `site/favicon.svg`. Core's `site/index.yaml`
-  has every setting at its default, explained; a blog's has the ones it
-  changes. Without a photo, the sidebar has none.
-- **Widths on Frontile's scale:** `width:` is `xs`, `sm`, `md`, `lg`,
-  `xl` (narrow to wide) or `full`; without one a post or page is `md`.
-  Core's races-all and races-statistics pages are `full`. The themes' frames have
-  no width of their own.
-- **Core's pages are every blog's,** like its views. A blog's own page
-  of the same id takes its place.
-- **The home is a page,** `pages/index/index.md`. A blog's own takes
-  its place. A view has no
-  `width:`: it fills the room its page gives it.
-- **A view has no text of its own:** no `label:` in a view or a column,
-  every word is in the language files; a column without words is headed
-  by its id.
+  settings), `site/menu.yaml` (the links under Explore),
+  `site/data.yaml` (the fields, below), `site/cover - <alt text>.jpg`
+  (the sidebar photo, named like a post's cover) and `site/favicon.svg`.
+  Core's `site/` has every setting, explained; a blog's changes the ones
+  it names. Without a photo, the sidebar has none.
+- **What each field of the front matter is, in one place:**
+  `site/data.yaml` (`type`, `unit`, `decimals`, `key`, `compute`,
+  `total`, `scale`), the same in every view. A blog's own `data:` adds
+  fields or takes the place of core's of the same name. A field's words
+  are `data.<field>` in the language files, a view's own under
+  `views.<view>.data`.
+- **A view is one way of showing posts:** `as:` (table, graph, list or
+  detail), `where:`, `sort:`, `group:`, `tabs:`, `tab:`, and which
+  fields it uses: `columns:` (a table's columns, a graph's charts),
+  `filter:` (its Filter), `facts:` (a detail view's rows). Core's views:
+  `adventures` (the home's list), `adventure` (a post's page),
+  `races-all` (the races table, the newest year and race first),
+  `races-statistics` (the graphs) and `race` (a race's page). A view has
+  no width and no words of its own.
+- **Pages show views, and posts at `/<page>/<post id>`:** a page with a
+  block of a view `as: detail` is a page of each of its view's posts:
+  `/adventure/<post id>` every post's (its canonical address),
+  `/race/<post id>` every race's. A view block's `link:` is the page its
+  titles and cards open. Core's pages, every blog's unless it has its
+  own of the same id: `index` (the home, titled by `pages.index.title`),
+  `adventure`, `races-all`, `races-statistics` and `race`.
+- **The menu nests:** an entry with `items:` instead of `page:` is a
+  heading over its own entries, and no link. The owner's name is plain
+  text.
+- **Widths on Frontile's scale:** a page's or post's `width:` is `xs`,
+  `sm`, `md`, `lg`, `xl` (narrow to wide) or `full`; without one, `md`.
+  Core's races-all and races-statistics pages are `full`.
+- **`cowtent optimise`** reads HEIC photos on a Mac and moves the
+  originals to the Trash.
 
 ## v0.24.0 - 2026-12-29
 

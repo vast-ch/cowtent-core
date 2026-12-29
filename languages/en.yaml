@@ -125,7 +125,7 @@ post:
     next: Next photo
     onMap: Show on the map
 
-  # The button under a post, and the email it starts (site.yaml's email:)
+  # The button under a post, and the email it starts (site/index.yaml's email:)
   feedback:
     button: Send me a comment
     greeting: "Hi {name},"
@@ -138,7 +138,7 @@ not-found:
   heading: Off the map
   back: Back to all adventures
 
-# The themes, in the theme switcher (theme-switcher: true in site.yaml)
+# The themes, in the theme switcher (theme-switcher: true in site/index.yaml)
 themes:
   alps: Alps
   basecamp: Basecamp

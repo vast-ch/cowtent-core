@@ -412,10 +412,6 @@ test('a mistake in a view says where', () => {
     () => view({ columns: ['distance'], group: 'b' }),
     /group: there is no field b/,
   );
-  assert.throws(
-    () => view({ columns: ['distance'], layouts: {} }),
-    /has unknown layouts/,
-  );
 });
 
 test('a mistake in site/data.yaml says which field', () => {

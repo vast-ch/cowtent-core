@@ -127,7 +127,7 @@ post:
     onMap: Auf der Karte zeigen
 
   # Der Knopf unter einem Beitrag, und die E-Mail, die er beginnt
-  # (email: in site.yaml)
+  # (email: in site/index.yaml)
   feedback:
     button: Schreib mir einen Kommentar
     greeting: "Hallo {name},"
@@ -140,7 +140,7 @@ not-found:
   heading: Abseits der Karte
   back: Zurück zu allen Abenteuern
 
-# Die Themes, zur Auswahl wenn site.yaml theme-switcher: true hat
+# Die Themes, zur Auswahl wenn site/index.yaml theme-switcher: true hat
 themes:
   alps: Alpen
   basecamp: Basislager
