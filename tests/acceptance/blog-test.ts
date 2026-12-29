@@ -1099,17 +1099,17 @@ module('Acceptance | blog', function (hooks) {
     assert.dom('[data-test-not-found]').exists('not a race: not found');
   });
 
-  test('a table of posts with tabs: a tab a year, the oldest first', async function (assert) {
+  test('a table of posts with tabs: a tab a year, the newest first', async function (assert) {
     await visit('/page/races');
 
-    // Every race, tabs: year (views/races.yaml)
+    // Every race, tabs: -year (views/races.yaml)
     const all = document.querySelectorAll('.smart-table')[0]!;
 
     assert.deepEqual(
       [...all.querySelectorAll('.smart-table-tab')].map((tab) =>
         tab.textContent.trim(),
       ),
-      ['2022', '2024', '2027', 'All'],
+      ['2027', '2024', '2022', 'All'],
       'a tab a year, then every row',
     );
     assert.dom('th', all).doesNotIncludeText('Year');
@@ -1145,7 +1145,7 @@ module('Acceptance | blog', function (hooks) {
 
     assert.dom('.smart-table').exists({ count: 2 }, 'a table a block');
 
-    // Every race: the all layout, opening on its All tab (tab: all)
+    // Every race, opening on its All tab (tab: all)
     const table = () => document.querySelectorAll('.smart-table')[0]!;
     const names = () =>
       [...table().querySelectorAll('tbody tr')].map((row) =>
@@ -1155,17 +1155,17 @@ module('Acceptance | blog', function (hooks) {
       [...table().querySelectorAll('th')].find(
         (th) => th.textContent.trim() === name,
       )!;
-    // Distance is the 6th column of the "all" layout (views/races.yaml)
+    // Distance is the 6th column of the races view (views/races.yaml)
     const distance = () =>
       table().querySelector('tfoot [data-key="c5"]')!.textContent.trim();
 
     assert.deepEqual(
       names(),
-      ['A big skyrace', 'An unlisted ultra', 'A planned trail'],
-      'the oldest first, as the view sorts them',
+      ['A planned trail', 'An unlisted ultra', 'A big skyrace'],
+      'the newest first, as the view sorts them',
     );
     assert
-      .dom('tbody tr:last-child td a', table())
+      .dom('tbody tr:first-child td a', table())
       .hasAttribute(
         'href',
         '/race/2027-06-12-a-planned-trail',
@@ -1197,7 +1197,7 @@ module('Acceptance | blog', function (hooks) {
         .getAttribute('style');
 
     assert.ok(
-      scale(3)!.includes(
+      scale(1)!.includes(
         'var(--color-warning-mild) 0%, var(--color-success-mild)',
       ),
       'the shortest race, all green',

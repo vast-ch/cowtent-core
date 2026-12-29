@@ -16,7 +16,7 @@
   is no `/<post id>` and no `/<view>/<post id>`; `/adventure/<post id>`
   is the canonical address.
 - **Core's pages:** `index` (the home), `adventure`, `races` (year by
-  year), `race-statistics` and `race`.
+  year, the newest year and race first), `race-statistics` and `race`.
 - **The menu nests:** a `menu:` entry with `items:` instead of `page:`
   is a heading over its own entries, and no link.
 - **The owner's name is no link:** no `about:` in `site/index.yaml`;
@@ -31,7 +31,7 @@
   changes. Without a photo, the sidebar has none.
 - **Widths on Frontile's scale:** `width:` is `xs`, `sm`, `md`, `lg`,
   `xl` (narrow to wide) or `full`; without one a post or page is `md`.
-  Core's races page is `full`. The themes' frames have
+  Core's races and race-statistics pages are `full`. The themes' frames have
   no width of their own.
 - **Core's pages are every blog's,** like its views. A blog's own page
   of the same id takes its place.

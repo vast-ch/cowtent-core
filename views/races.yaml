@@ -49,7 +49,9 @@ where:
   tags: race
 
 as: table
-tabs: year
+# The newest year first, the newest race first in it
+sort: -date
+tabs: -year
 tab: year(today())
 
 columns:
