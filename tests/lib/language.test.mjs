@@ -35,7 +35,7 @@ test("the blog's own words win, key by key", () => {
   );
 
   assert.equal(language.t('post.facts.heading'), 'Zahlen');
-  assert.equal(language.t('post.facts.distance'), 'Distanz');
+  assert.equal(language.t('views.adventures.columns.distance'), 'Distanz');
   assert.equal(tagName(language, 'alp'), 'Alp');
 });
 
@@ -58,10 +58,7 @@ test('a dash that parts no two words is a minus and stays', () => {
 test('a text fills in its values', () => {
   const language = readLanguage(blog({}), 'en');
 
-  assert.equal(
-    language.t('post.facts.time', { hours: 5, minutes: 36 }),
-    '5 h 36 min',
-  );
+  assert.equal(language.t('filters.ascent-under', { value: 1500 }), '< 1500 m');
 });
 
 test('every core language has every English key', async () => {

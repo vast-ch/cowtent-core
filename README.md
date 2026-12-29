@@ -1,7 +1,7 @@
 # cowtent-core
 
 **cowtent** = cow + tent = content, the platform of an outdoor blog. Markdown posts with photos, a gallery,
-facts (distance, ascent, time), checklists, tables that sort and filter, pages made from posts (lists, tables and graphs, each with its filter), a post's Markdown next to it, a post's routes on OpenStreetMap, in 3D too, with their points and photos, tags and filters, themes, an RSS feed,
+flat front matter shown as facts (distance, ascent, time), checklists, tables that sort and filter, views of posts (lists, tables, graphs and pages, each with its filter), a post's Markdown next to it, a post's routes on OpenStreetMap, in 3D too, with their points and photos, tags and filters, themes, an RSS feed,
 prerendered to a static site. Ember 7 (compatless) on Vite, WarpDrive,
 Tailwind CSS 4.
 
@@ -46,7 +46,7 @@ posts/<slug>/gallery/   its gallery: "01 - The view.jpg", the name the caption
 posts/<slug>/route.gpx  its route on the map above the gallery, with its points and photos
 pages/<slug>/index.md   a page at /page/<slug>; the site's address opens
                         home: (pages/adventures, every post as a list)
-tables/<name>.yaml      optional, a table of posts of its own (see below)
+views/<name>.yaml       optional, a view of posts of its own (see below)
 public/                 optional, copied as is
 ```
 
@@ -106,81 +106,123 @@ and the feed use the 960 px one.
 - JPEG XL is explored and left for later: the image library under
   @responsive-image/vite-plugin (sharp) can't read or write it yet.
 
-## Tables of posts
+## A post's front matter
 
-Pages made from posts, in three parts:
-
-1. **A template**, `tables/<name>.yaml`: which posts are rows, their
-   columns, and named views. Core has `races` and `adventures`.
-2. **The posts**: a race is a post with a `race:` block; for
-   `adventures`, every post is a row.
-3. **A `table` block** on a page: a template and a view, drawn as a
-   table (`as: table`), bar charts (`as: graph`) or the theme's list of
-   posts (`as: list`), each with its filter.
-
-A race's block, every field explained in `tables/races.yaml`:
+Flat: every key at the top, the post's own and its data side by side.
 
 ```yaml
-race:
-  date: 2025-08-22
-  location: Zermatt
-  distance: 27.1
-  ascent: 3011
-  time: "6:45:49"
-  type: Sky race
-  price: CHF 149
-  winner: "3:25:06"
-  position: 128
-  starters: 230
+title: E51 # the post's own: title, date, tags,
+date: 2023-07-15 # published, listed, width
+tags: [race, trail-running]
+location: Grindelwald # its data: any key, any value
+country: Switzerland
+rating: 5
+distance: 53
+ascent: 2783
+duration: "9:09:32"
+links:
+  Strava: https://www.strava.com/activities/9456266356
+type: Trail
+position: 289
 ```
 
-A page shows it with a block, a view of the template or its own settings
+- The post's own six keys are what core runs on: the title, the date
+  (the order of posts, the feed), the tags, `published: false` a draft,
+  `listed: false` off the front page, the feed and the filters, `width`.
+- Everything else is data. A view (below) says how a key looks; nothing
+  says which keys there may be. A key no view knows is shown like its
+  value, so a misspelt one is a row of its own, not a mistake.
+- **The fact box** before the story is the adventures view's layout
+  `post` (`as: detail`, `lib/facts.mjs`). Core's has no `facts:`, so it
+  shows every key but the post's own, in the order written. A key looks
+  like the view's column of its name says (its words, type, unit,
+  decimals; a text or stars column with `filter: true` links to the
+  front page filtered by it), or like its value without one: text,
+  Markdown links too; a number with its decimals; `h:mm` or `h:mm:ss` a
+  duration; a date; a URL a link; a list; `points:` the places on the
+  way (`name`, `altitude`, `link`, `latitude`, `longitude`, a pin each
+  on the route's map); a map of links (`label: URL`). Its label is the
+  column's words, else the key: `category-position` reads Category
+  position, `Parking` as it is. A blog's own `views/adventures.yaml` can
+  give the layout `facts: [location, distance, …]`, its rows in that
+  order, computed columns too.
+- The numbers the sidebar filters by are read from `rating`, `distance`,
+  `ascent` and `duration` (else `movingTime`) (`lib/fact-limits.mjs`).
+
+## Views of posts
+
+Pages made from posts, in two parts:
+
+1. **A view**, `views/<name>.yaml`: which posts are its rows (`where:`),
+   their columns, and named layouts, each drawn as a table
+   (`as: table`), bar charts (`as: graph`), the theme's list of posts
+   (`as: list`) or a post's page (`as: detail`). Core has `races` and
+   `adventures`.
+2. **A `view` block** on a page: a view and a layout of it, or its own
+   settings, with its filter.
+
+A race is a post tagged `race`, its keys explained in `views/races.yaml`:
+
+```yaml
+title: Matterhorn Ultraks
+date: 2025-08-22
+tags: [race]
+location: Zermatt
+distance: 27.1
+ascent: 3011
+duration: "6:45:49"
+type: Sky race
+price: CHF 149
+winner: "3:25:06"
+position: 128
+starters: 230
+```
+
+A page shows it with a block, a layout of the view or its own settings
 (`where`, `sort`, `columns`, `group`, `as`):
 
 ````md
-```table
-template: races
-view: all
+```view
+view: races
+layout: all
 ```
 ````
 
-### Templates and columns
+### Views and columns
 
-- A template (`tables/<name>.yaml`) names the block of its posts
-  (`from: race`), its columns and its views. A post with that block is a
-  row, and every key in the block must be a column. Without `from:`,
-  every listed post is a row, its columns read from its front
-  matter: core's `adventures` (`title`, `date`, `tags`, `facts.distance`...).
+- A view (`views/<name>.yaml`) picks its posts with `where:`, like a
+  layout's (`where: { tags: race }`, by its columns), any post, on the
+  front page or not. Without `where:`, every listed post is a row:
+  core's `adventures`.
 - `columns:` is a map, each column under its id, in the order of the
-  table. A column is read by its id from the block (`distance` is
-  `race.distance`), else from the post's own front matter (`title`), or
-  from where its `key:` says (`time: { key: race.duration }`, a list for
-  the first that's there). Or it's worked out from the others:
+  table. A column is read from the front matter key of its id
+  (`distance`), or from where its `key:` says (`time: { key: duration }`,
+  a list for the first that's there:
+  `key: [duration, movingTime]`). Or it's worked out from the others:
   `compute: ascent / (distance * 10)`, with numbers, the other columns,
   `+ - * /`, parentheses and the functions `year()`, `today()`,
   `count()`, `min()`, `max()`, `round()` (`lib/expression.mjs`).
   `count()` is one a row: with `total: sum` it counts the rows, a
-  group's in a grouped view (the races template's `races`, races a year)
+  group's in a grouped layout (the races view's `races`, races a year)
   and the footer's.
 - A column is a number unless its `type:` says otherwise: text, title,
-  date, stars, money, duration, pace or url. One with nothing under it
-  (`position:`) is a number read by its id. A number shows `decimals:`
-  after the point (none by default, so a year reads 2025) and groups its
-  thousands from 10,000 up, then its `unit:`. A column can have a
-  `total:` (sum, avg, min, max, count) for the footer, `filter: true`
-  (below) and `scale:`. A `type: tags` column is a post's tags, and a
-  text column can hold a list (`region: [Bern, Fribourg]`).
+  date, stars, money, duration, pace, url, tags, points or links. One
+  with nothing under it (`position:`) is a number read by its id. A
+  number shows `decimals:` after the point (none by default, so a year
+  reads 2025) and groups its thousands from 10,000 up, then its `unit:`.
+  A column can have a `total:` (sum, avg, min, max, count) for the
+  footer, `filter: true` (below) and `scale:`. A `type: tags` column is a
+  post's tags, and a text column can hold a list
+  (`region: [Bern, Fribourg]`).
 - A text column takes any value its posts have; a typo is one more value
   in the filter. Its values can be worded in the language files (below).
-- The block is the table's; a post's `facts:` are its article's, and the
-  fact box shows only those.
 
 ### Filters
 
 - `filter: true` on a column makes it a row of the Filter: its values,
   each one of a list or of a post's tags. A number filters by up to five
   ranges, `< 20 km` … `> 50 km`, worked out at build time from the
-  table's values (`lib/limits.mjs`) and written on its header and cells.
+  view's values (`lib/limits.mjs`) and written on its header and cells.
 - A choice that would leave no row, with what's picked in the other
   columns, is struck through. Two picks in one column are either; picks
   in different columns are both.
@@ -190,15 +232,15 @@ view: all
   to bookmark or send. A post's tags and the words of its facts link to
   the home page with theirs picked.
 
-### Views: rows, groups, graphs and lists
+### Layouts: rows, groups, graphs, lists and pages
 
-- A view picks rows (`where: { type: [Trail, Ultra] }`), sorts them
+- A layout picks rows (`where: { type: [Trail, Ultra] }`), sorts them
   (`sort: -date`; without it by the date column, the oldest first, else
   by the title), picks columns, or makes a row a value of a column with
   the others' totals (`group: year`; a count only if its columns have
-  one, like `races`). A block can say the same, over its
-  view's or instead of one.
-- `as: graph` draws a grouped view as a bar chart a column instead of a
+  one, like `races`). A block can say the same, over its layout's or
+  instead of one.
+- `as: graph` draws a grouped layout as a bar chart a column instead of a
   table (`as: table`, the default): full width, the groups along the
   bottom (the years), each bar the group's total by the column's
   `total:` (`sum` adds up, `avg` the mean, `min`, `max`, `count`), its
@@ -208,34 +250,40 @@ view: all
   Chart.js (`app/content/table-graph.ts`, loaded only on a page with a
   graph), each chart in the next of the theme's colours (colour-1,
   colour-2...).
-  The races template's `years` view is one: races, distance and ascent.
+  The races view's `years` layout is one: races, distance and ascent.
 - `as: list` draws the rows as the theme lists posts (its `post-list.gts`),
-  with the view's tabs and filter over them: the adventures template's
-  `all` view, newest first, filtered by tags, rating and ranges of
+  with the layout's tabs and filter over them: the adventures view's
+  `all` layout, newest first, filtered by tags, rating and ranges of
   distance, altitude gain, gradient and time. The build writes the table
   hidden, with each row's post (`data-post`); the browser draws the list
   from it.
+- `as: detail` is a post's page, its fact box (above): `facts:` its rows,
+  else every key. The adventures view's `post` layout is a post's own
+  page; it isn't a block's.
 - `tabs:` puts a tab per value of a column above the table, like the
   sheets of a spreadsheet (`tabs: year`, the oldest first; `-year` the newest). The column
   leaves the table, and the filter and the totals are the tab's.
   `tab:` is the one it opens on: its name (`2025`), `all` for every row,
   or an expression, worked out in the reader's browser, so a site built
   in December opens on the new year in January: `year(today())` is this
-  year's. `tabs: null` in a block takes a view's away.
+  year's. `tabs: null` in a block takes a layout's away.
 
-### A blog's own template
+### A blog's own view
 
-A blog's own template, its hikes say, is the same:
+A blog's own view, its hikes say, is the same:
 
 ```yaml
-# tables/hikes.yaml, for posts with a hike: block
-from: hike
+# views/hikes.yaml, for posts tagged hike
+where:
+  tags: hike
 
 columns:
   title:
     type: title
   date:
     type: date
+  tags:
+    type: tags
   year:
     compute: year(date)
     filter: true
@@ -255,24 +303,24 @@ columns:
     unit: "%"
     decimals: 1
 
-views:
+layouts:
   all:
     sort: -date
     tabs: -year
     tab: year(today())
 ```
 
-- A blog's own `tables/<name>.yaml` adds a template, or takes the place of
+- A blog's own `views/<name>.yaml` adds a view, or takes the place of
   core's of the same name.
 
 ### Words, colours and checks
 
-- A table's words are in the language files, not in its template, under
-  `tables.<template>`: `columns.<column>` the heading,
+- A view's words are in the language files, not in the view, under
+  `views.<view>`: `columns.<column>` the heading (and a fact's label),
   `values.<column>.<value>` a text column's value (`type: Ultra` as
   Ultralauf). Core's are in `languages/en.yaml` and `de.yaml`; a blog's own
-  `languages/<language>.yaml` rewords them (`tables.races.columns.ascent:
-Höhenmeter`) and has its own tables'. Without words, a column's
+  `languages/<language>.yaml` rewords them (`views.races.columns.ascent:
+Höhenmeter`) and has its own views'. Without words, a column's
   `label:`, else its id.
 - A filter's values are in the column's order, by the cells' values:
   ★☆☆☆☆ to ★★★★★, numbers by number, dates by date, text by text.
@@ -281,16 +329,16 @@ Höhenmeter`) and has its own tables'. Without words, a column's
   highest (`down` the other way round). `scale-colours:` in site.yaml
   puts two or more colours in their place, the lowest's first, spread
   evenly.
-- Every value is checked at build time against its column, and a mistake
-  says which post and key: `race.postion is not a column of the races
-table`.
-- The table is written at build time (`lib/data-table.mjs`): the prerender
+- Every value is checked at build time against its column, in every view
+  its post is a row of, and a mistake says which post and key:
+  `position must be a plain number, got "third"`.
+- The table is written at build time (`lib/views.mjs`): the prerender
   and the feed have it, and in the browser it's the table that sorts and
   filters (`app/components/smart-table.gts`), its footer the totals of the
   rows the filter leaves.
-- A post with `listed: false` has its page and is in the tables, but not
-  in the lists (`as: list`), the feed or the filters: a race not run yet,
-  say.
+- A post with `listed: false` has its page and is in the views that pick
+  it, but not in the lists (`as: list`), the feed or the filters: a race
+  not run yet, say.
 
 ## Wider pages
 
@@ -330,7 +378,7 @@ gets the newest cowtent-core.
 ## Languages
 
 Every word around the posts is in `languages/<code>.yaml` here (`en`,
-`de`), grouped by where it shows up: `sidebar`, `post.facts`,
+`de`), grouped by where it shows up: `sidebar`, `post`, `views`,
 `post.gallery`, `filters`... A blog picks one with `language:` in its
 site.yaml, and its own `languages/<code>.yaml` has the names of its tags
 under `tags:` and can reword any of the core's words: its keys win, the rest
@@ -356,7 +404,7 @@ every key of en.yaml (`tests/lib/language.test.mjs` checks).
 A theme is a folder in `app/themes/`, listed in `app/themes/index.ts` and
 `lib/themes.mjs`. It draws the parts of the page its own way as templates:
 `layout.gts`, the frame of every page (header, sidebar, footer), and
-`post-list.gts`, a list of posts (a table `as: list`, the Adventures page). They're built from the shared
+`post-list.gts`, a list of posts (a layout `as: list`, the Adventures page). They're built from the shared
 components (`app/components/`: the post cover, its tags, the sidebar's
 sections), and the posts and pages themselves are the same in every theme.
 A theme has no CSS: everything is Tailwind classes in its templates, its

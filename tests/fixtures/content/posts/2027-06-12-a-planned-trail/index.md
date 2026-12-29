@@ -4,14 +4,12 @@ date: 2027-06-12
 listed: false
 tags:
   - race
-race:
-  date: 2027-06-12
-  location: Somewhere in the hills
-  distance: 42
-  ascent: 1700
-  type: Trail
-  rating: 4
-  price: CHF 95
+location: Somewhere in the hills
+distance: 42
+ascent: 1700
+type: Trail
+rating: 4
+price: CHF 95
 ---
 
 A dummy race for the tests: signed up for, not run yet. It has its page,

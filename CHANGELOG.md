@@ -1,5 +1,26 @@
 # Changelog
 
+## v0.23.0 - 2026-12-29
+
+- **Flat front matter.** A post's data sits at the top beside its title,
+  date and tags: no `facts:`, `race:` or `facts.more:`. A key is any
+  word, its value any value; nothing says which keys there may be
+  (README, "A post's front matter").
+- **Tables of posts are views:** `views/<name>.yaml`, its named parts
+  `layouts:`, the block on a page ` ```view ` with `view:` and
+  `layout:`, their words under `views.` in the language files. A view
+  picks its posts with `where:` (the races view: `tags: race`), not a
+  block of their own.
+- **The fact box is a layout,** `as: detail`: the adventures view's
+  `post`. Without `facts:` it shows every key but the post's own, in
+  the order written, each looking like the view's column of its name
+  says, else like its value (a number, a duration, a date, a link, a
+  list, points, links). Its labels are the columns' words, so the fact
+  box and the tables say the same: Altitude gain, 5:36:00, 2650 m. A
+  grade links to the front page filtered by it, like a country.
+- Two more column types: `points` and `links`.
+- A layout's `where:` on a list (tags) matches each of its values.
+
 ## v0.22.1 - 2026-12-29
 
 - **Photos are made 5 times faster**: AVIF at effort 2 instead of 4,

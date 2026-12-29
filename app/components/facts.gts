@@ -26,8 +26,9 @@ const dot = (index: number) =>
   `mr-1 inline-block size-2.5 rounded-full ${routeClasses(index).bg}`;
 
 /**
- * A post's `facts:` front matter as a table, before the story. The rows are
- * formatted at build time (lib/facts.mjs); values may hold links. With
+ * A post's facts as a table, before the story: its front matter drawn by a
+ * view's detail layout, formatted at build time (lib/facts.mjs); values may
+ * hold links. With
  * routes, the last row is theirs: each GPX to download, with a dot of its
  * colour on the map, "Route 1 · Route 2 · …" when there are more.
  */
@@ -41,7 +42,7 @@ export const Facts: TOC<{
     <table class="mt-6 w-full text-left text-sm/6 text-slate-700">
       <tbody class="divide-y divide-slate-200">
         {{#each @facts.rows as |row|}}
-          <tr data-test-fact={{row.label}}>
+          <tr data-test-fact={{row.label}} data-fact-key={{row.key}}>
             <th scope="row" class={{TH}}>{{row.label}}</th>
             <td class={{TD}}>{{#if row.filter}}{{#let row.filter as |f|}}
                   {{! Each a link to the home page (the adventures), picked }}
@@ -50,8 +51,8 @@ export const Facts: TOC<{
                       @model={{site.home}}
                       @query={{hash filter=(pickOne f.key value)}}
                       data-test-fact-filter={{f.key}}
-                    >{{#if row.rating}}<Stars
-                          @rating={{row.rating}}
+                    >{{#if row.stars}}<Stars
+                          @rating={{row.stars}}
                         />{{else}}{{value}}{{/if}}</LinkTo>{{/each}}
                 {{/let}}{{else}}{{htmlSafe row.html}}{{/if}}</td>
           </tr>

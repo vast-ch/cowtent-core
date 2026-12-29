@@ -1,44 +1,48 @@
-# The races a runner runs or signs up for: each a post with a `race:`
-# block in its front matter (README, "Tables of posts"). A column is read
-# by its id from the race: block (distance is race.distance), else from
-# the post's own front matter (title). The post's facts: are its
-# article's, the race: block the table's.
+# The races a runner runs or signs up for: each a post tagged race
+# (README, "Views of posts"). A column is read by its id from the post's
+# front matter, flat like the rest of it:
 #
-#   race:
-#     date: 2025-08-22          the day of the race
-#     location: Zermatt
-#     distance: 27.1            km
-#     ascent: 3011              m
-#     time: "6:45:49"           h:mm:ss
-#     type: Sky race
-#     rating: 5                 how much I want it, 1 to 5 stars
-#     price: CHF 149
-#     winner: "3:25:06"         the winner's time
-#     position: 128             overall, of the starters
-#     starters: 230
-#     finishers: 190
-#     category-position: 49
-#     category-starters: 70
+#   title: Matterhorn Ultraks
+#   date: 2025-08-22            the day of the race
+#   tags: [race]
+#   location: Zermatt
+#   distance: 27.1              km
+#   ascent: 3011                m
+#   duration: "6:45:49"         h:mm:ss, the race's time
+#   type: Sky race
+#   rating: 5                   how much I want it, 1 to 5 stars
+#   price: CHF 149
+#   winner: "3:25:06"           the winner's time
+#   position: 128               overall, of the starters
+#   starters: 230
+#   finishers: 190
+#   category-position: 49
+#   category-starters: 70
 #
 # A column is a number unless its type: says otherwise; a text's values
 # can be worded in the language files (values.<column>.<value>).
 #
 # A column with filter: true filters the table by its values (type,
 # rating) or, a number, by ranges of it like the sidebar's filters:
-# < 20 km ... > 50 km, worked out from the table's races.
+# < 20 km ... > 50 km, worked out from the view's races.
 #
 # A column with scale: up is coloured like a spreadsheet's conditional
 # formatting: green its lowest value, red its highest, and in between by
 # where it is between them, over every race (down: the other way).
 #
-# A blog can have its own tables/races.yaml instead of this one, or
-# tables/<name>.yaml for something else.
+# A blog can have its own views/races.yaml instead of this one, or
+# views/<name>.yaml for something else.
 
-from: race
+# Its posts: the ones tagged race, on the front page or not
+where:
+  tags: race
 
 columns:
   title:
     type: title
+
+  tags:
+    type: tags
 
   date:
     type: date
@@ -88,6 +92,7 @@ columns:
     total: sum
 
   time:
+    key: duration
     type: duration
     total: sum
     scale: up
@@ -119,7 +124,7 @@ columns:
 
   finishers:
 
-# A view picks rows (where), sorts them (sort, - for the other way; by
+# A layout picks rows (where), sorts them (sort, - for the other way; by
 # date without it, else by title), picks columns, puts a tab per value of
 # a column above them (tabs, the oldest first, the newest with -; tab:
 # the one it opens on: its name, all for the one with every row, or an
@@ -127,7 +132,7 @@ columns:
 # browser: year(today()) is this year's), or makes a row a value of a
 # column with the others' totals (group), drawn as a table (as: table,
 # the default) or a bar chart a column (as: graph).
-views:
+layouts:
   # Every race of a year, a tab a year like the sheets of a spreadsheet
   all:
     tabs: year

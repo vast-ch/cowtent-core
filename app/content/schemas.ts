@@ -17,7 +17,7 @@ export const PostSchema = withDefaults({
     { kind: 'field', name: 'excerpt' },
     // false for a draft, which only the dev server has (lib/content.mjs)
     { kind: 'field', name: 'published' },
-    // Typed for filtering, plus the rows to show (lib/facts.mjs)
+    // Made from the front matter: the numbers, points and rows (lib/facts.mjs)
     { kind: 'field', name: 'facts' },
     // Only loaded with the single post, the list pages don't need it
     { kind: 'field', name: 'html' },
@@ -39,7 +39,7 @@ export const PageSchema = withDefaults({
 
 export const schemas = [PostSchema, PageSchema];
 
-/** A place on the way (facts.points); latitude and longitude put a pin on the map */
+/** A place on the way (points:); latitude and longitude put a pin on the map */
 export interface Point {
   name: string;
   /** m */
@@ -50,16 +50,11 @@ export interface Point {
 }
 
 /**
- * The `facts:` front matter, read at build time by lib/facts.mjs.
+ * A post's facts, made at build time by lib/facts.mjs from its front
+ * matter: the numbers the sidebar filters by, the points for the map, and
+ * the rows of its fact box.
  */
 export interface Facts {
-  date?: string;
-  /** Words to filter by (tables/adventures.yaml), one or a list */
-  country?: string | string[];
-  region?: string | string[];
-  grade?: string;
-  /** The fun scale: Type 1, Type 2, Type 3 */
-  fun?: string;
   /** 1 to 5 stars */
   rating?: number;
   /** Places on the way, in order; altitude in m; latitude and longitude for a pin */
@@ -72,12 +67,13 @@ export interface Facts {
   duration?: string;
   movingTime?: string;
   /** The table to show: labels are text, values HTML */
-  // A rating's row has its stars, for Stars; a word's, what it picks in
-  // the adventures page's filter (app/content/table-filter.ts)
+  // A stars row has them, for Stars; a filtered one, what it picks in the
+  // front page's filter (app/content/table-filter.ts)
   rows: {
+    key: string;
     label: string;
     html: string;
-    rating?: number;
+    stars?: number;
     filter?: { key: string; values: string[] };
   }[];
 }

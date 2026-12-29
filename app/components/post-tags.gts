@@ -14,7 +14,7 @@ import type { Post } from '../content/schemas.ts';
 
 /**
  * A post's tags, as chips in their colours: each a link to the home page
- * (the adventures, tables/adventures.yaml) filtered by it
+ * (the adventures, views/adventures.yaml) filtered by it
  */
 export const PostTags: TOC<{
   Element: HTMLUListElement;

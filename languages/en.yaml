@@ -57,24 +57,10 @@ post:
   newer: Newer
   older: Older
 
-  # The table before the story (the post's facts:)
+  # The table before the story (the post's facts, lib/facts.mjs)
   facts:
     heading: The facts
     route: Route
-    date: Date
-    location: Location
-    country: Country
-    region: Region
-    grade: Grade
-    fun: Fun scale
-    rating: Rating
-    points: Points
-    distance: Distance
-    ascent: Ascent
-    duration: Duration
-    moving-time: Moving time
-    links: Links
-    time: "{hours} h {minutes} min"
 
   # Read out for the badge of a checklist item, - [x] and the like
   checklist:
@@ -158,11 +144,11 @@ themes:
   basecamp: Basecamp
   night: Night
 
-# The words of the tables of posts (tables/*.yaml): a table's label, the
-# count of a grouped view, each column's heading, each choice's values. A
+# The words of the views of posts (views/*.yaml): a view's label, the
+# count of a grouped layout, each column's heading, each choice's values. A
 # blog's own languages/<language>.yaml can reword them, and has its own
-# tables' words.
-tables:
+# views' words.
+views:
   adventures:
     label: Adventures
     columns:
@@ -178,6 +164,11 @@ tables:
       ascent: Altitude gain
       gradient: Gradient
       time: Time
+      location: Location
+      points: Points
+      duration: Duration
+      movingTime: Moving time
+      links: Links
   races:
     label: Races
     columns:

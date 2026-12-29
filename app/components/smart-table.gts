@@ -37,11 +37,11 @@ import type Store from '../services/store.ts';
 import type RouterService from '@ember/routing/router-service';
 
 /**
- * What a table of posts (lib/data-table.mjs) says about a column on its
+ * What a table of posts (lib/views.mjs) says about a column on its
  * header; a Markdown table has none of it
  */
 export interface ColumnData {
-  /** Its id, a table of posts' (lib/data-table.mjs) */
+  /** Its id, a table of posts' (lib/views.mjs) */
   id?: string;
   kind?: Kind;
   /** Whether it filters by its values (or ranges), however many */
@@ -227,7 +227,7 @@ export class SmartTable extends Component<{
     return this.args.data.rows.filter((_, index) => this.inTab(index)).length;
   }
 
-  /** What a table of posts says of a column (lib/data-table.mjs) */
+  /** What a table of posts says of a column (lib/views.mjs) */
   columnData = (column: number) => this.args.data.columns?.[column];
 
   get hasValues() {
@@ -653,7 +653,7 @@ export class SmartTable extends Component<{
                 <Stars @rating={{rating}} />
               {{else if scale}}
                 {{! The colour scale: green the lowest of its column, red the
-                highest (lib/data-table.mjs) }}
+                highest (lib/views.mjs) }}
                 <span
                   class="smart-table-scale -mx-1.5 rounded-md px-1.5 py-0.5 text-stone-900"
                   style={{scale}}
