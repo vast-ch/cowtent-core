@@ -7,7 +7,7 @@
   `tab:` and `facts:` sit at its top, next to its `columns:`, which every
   view writes out in full; `hidden: true` keeps a column out of the
   table. Core's views are `adventures` (the home's list), `adventure`
-  (a post's page), `races` (the table), `race-statistics` (the graphs)
+  (a post's page), `races-all` (the table), `races-statistics` (the graphs)
   and `race` (a race's page).
 - **Pages show posts at `/<page>/<post id>`:** a page with a block of a
   view `as: detail` is a page of each of its view's posts:
@@ -15,8 +15,8 @@
   A view block's `link:` is the page its titles and cards open. There
   is no `/<post id>` and no `/<view>/<post id>`; `/adventure/<post id>`
   is the canonical address.
-- **Core's pages:** `index` (the home), `adventure`, `races` (year by
-  year, the newest year and race first), `race-statistics` and `race`.
+- **Core's pages:** `index` (the home), `adventure`, `races-all` (year by
+  year, the newest year and race first), `races-statistics` and `race`.
 - **The menu nests:** a `menu:` entry with `items:` instead of `page:`
   is a heading over its own entries, and no link.
 - **The owner's name is no link:** no `about:` in `site/index.yaml`;
@@ -31,7 +31,7 @@
   changes. Without a photo, the sidebar has none.
 - **Widths on Frontile's scale:** `width:` is `xs`, `sm`, `md`, `lg`,
   `xl` (narrow to wide) or `full`; without one a post or page is `md`.
-  Core's races and race-statistics pages are `full`. The themes' frames have
+  Core's races-all and races-statistics pages are `full`. The themes' frames have
   no width of their own.
 - **Core's pages are every blog's,** like its views. A blog's own page
   of the same id takes its place.

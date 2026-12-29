@@ -6,7 +6,7 @@ width: full
 Every race:
 
 ```view
-view: races
+view: races-all
 link: race
 tab: all
 ```
@@ -20,5 +20,5 @@ view: race-totals
 The same as graphs, a bar chart a column:
 
 ```view
-view: race-statistics
+view: races-statistics
 ```

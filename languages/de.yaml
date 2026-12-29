@@ -188,12 +188,12 @@ columns:
 
 # Die eigenen Wörter einer Ansicht, wo sie nicht die aller sind
 views:
-  races:
+  races-all:
     columns:
       title: Lauf
       location: Wo
       ascent: Aufstieg
-  race-statistics:
+  races-statistics:
     columns:
       ascent: Aufstieg
   race:

@@ -185,12 +185,12 @@ columns:
 
 # One view's own words, where they're not every view's
 views:
-  races:
+  races-all:
     columns:
       title: Race
       location: Where
       ascent: Ascent
-  race-statistics:
+  races-statistics:
     columns:
       ascent: Ascent
   race:

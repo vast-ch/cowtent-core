@@ -13,12 +13,12 @@ test("a blog has core's pages, its own of the same id in their place", () => {
 
   mkdirSync(join(blog, 'posts'));
   assert.equal(pathOf('index'), join(CORE_PAGES, 'index', 'index.md'));
-  assert.equal(pathOf('races'), join(CORE_PAGES, 'races', 'index.md'));
+  assert.equal(pathOf('races-all'), join(CORE_PAGES, 'races-all', 'index.md'));
 
   mkdirSync(join(blog, 'pages', 'index'), { recursive: true });
   writeFileSync(own, '---\nwidth: full\n---\n\nHello\n');
   assert.equal(pathOf('index'), own);
   assert.ok(listRoutes(blog).includes('index'), 'the home is /');
   assert.ok(!listRoutes(blog).includes('page/index'), 'not /page/index');
-  assert.ok(listRoutes(blog).includes('page/races'), "core's races page");
+  assert.ok(listRoutes(blog).includes('page/races-all'), "core's races page");
 });

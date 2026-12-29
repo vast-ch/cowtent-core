@@ -127,13 +127,13 @@ test("without site/index.yaml every setting is core's", () => {
 test('the menu: links to pages, and headings over entries of their own', () => {
   assert.deepEqual(
     site(
-      'menu:\n  - { label: Home, page: index }\n  - label: Races\n    items:\n      - { label: Year by year, page: races }\n',
+      'menu:\n  - { label: Home, page: index }\n  - label: Races\n    items:\n      - { label: Year by year, page: races-all }\n',
     ).navigation,
     [
       { label: 'Home', route: 'index', id: 'index' },
       {
         label: 'Races',
-        items: [{ label: 'Year by year', route: 'page', id: 'races' }],
+        items: [{ label: 'Year by year', route: 'page', id: 'races-all' }],
       },
     ],
   );
@@ -142,12 +142,13 @@ test('the menu: links to pages, and headings over entries of their own', () => {
     /menu\[0\] \(Races\) needs either page:, the page it links to, or items:/,
   );
   assert.throws(
-    () => site('menu:\n  - { label: Races, page: races, items: [] }\n'),
+    () => site('menu:\n  - { label: Races, page: races-all, items: [] }\n'),
     /needs either page:/,
     'a heading is no link',
   );
   assert.throws(
-    () => site('menu:\n  - label: R\n    items:\n      - { page: races }\n'),
+    () =>
+      site('menu:\n  - label: R\n    items:\n      - { page: races-all }\n'),
     /menu\[0\]\.items\[0\] needs a label:/,
   );
 });

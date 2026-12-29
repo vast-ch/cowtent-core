@@ -410,8 +410,10 @@ module('Acceptance | blog', function (hooks) {
       .dom('[data-test-explore] [data-menu-heading]')
       .hasText('Racing')
       .doesNotHaveAttribute('href');
-    await click('[data-test-explore] [data-menu-group] a[href="/page/races"]');
-    assert.strictEqual(currentURL(), '/page/races');
+    await click(
+      '[data-test-explore] [data-menu-group] a[href="/page/races-all"]',
+    );
+    assert.strictEqual(currentURL(), '/page/races-all');
   });
 
   // The sidebar's filters, off while the filters move into the pages
@@ -1076,7 +1078,7 @@ module('Acceptance | blog', function (hooks) {
   });
 
   test("a race's title opens its page in the races view: the whole post, the view's facts", async function (assert) {
-    await visit('/page/races?filter=year%3Aall');
+    await visit('/page/races-all?filter=year%3Aall');
     assert
       .dom('a[href$="/race/2022-07-03-big-skyrace"]')
       .exists('its title links there');
@@ -1100,9 +1102,9 @@ module('Acceptance | blog', function (hooks) {
   });
 
   test('a table of posts with tabs: a tab a year, the newest first', async function (assert) {
-    await visit('/page/races');
+    await visit('/page/races-all');
 
-    // Every race, tabs: -year (views/races.yaml)
+    // Every race, tabs: -year (views/races-all.yaml)
     const all = document.querySelectorAll('.smart-table')[0]!;
 
     assert.deepEqual(
@@ -1116,7 +1118,7 @@ module('Acceptance | blog', function (hooks) {
   });
 
   test('the tab is in the address, a pick of its column', async function (assert) {
-    await visit('/page/races');
+    await visit('/page/races-all');
 
     const tab = (name: string) =>
       [...document.querySelectorAll('.smart-table-tab')].find(
@@ -1124,24 +1126,24 @@ module('Acceptance | blog', function (hooks) {
       )!;
 
     await click(tab('2024'));
-    assert.strictEqual(currentURL(), '/page/races?filter=year%3A2024');
+    assert.strictEqual(currentURL(), '/page/races-all?filter=year%3A2024');
 
     await click(tab('All'));
     assert.strictEqual(
       currentURL(),
-      '/page/races?filter=year%3Aall',
+      '/page/races-all?filter=year%3Aall',
       'all of them, as tab: all says it',
     );
 
     await visit('/about');
-    await visit('/page/races?filter=year%3A2022');
+    await visit('/page/races-all?filter=year%3A2022');
     assert
       .dom(tab('2022'))
       .hasAttribute('aria-selected', 'true', 'a link opens on its tab');
   });
 
   test('a table of posts sorts, filters and totals the rows shown', async function (assert) {
-    await visit('/page/races');
+    await visit('/page/races-all');
 
     assert.dom('.smart-table').exists({ count: 2 }, 'a table a block');
 
@@ -1155,7 +1157,7 @@ module('Acceptance | blog', function (hooks) {
       [...table().querySelectorAll('th')].find(
         (th) => th.textContent.trim() === name,
       )!;
-    // Distance is the 6th column of the races view (views/races.yaml)
+    // Distance is the 6th column of the races view (views/races-all.yaml)
     const distance = () =>
       table().querySelector('tfoot [data-key="c5"]')!.textContent.trim();
 
@@ -1271,7 +1273,7 @@ module('Acceptance | blog', function (hooks) {
       .dom('article > h1')
       .doesNotHaveAttribute('data-section-name', 'Test Writer, under About me');
 
-    await visit('/page/races');
+    await visit('/page/races-all');
     assert
       .dom('article > h1')
       .hasAttribute('data-section-name')
@@ -1294,7 +1296,7 @@ module('Acceptance | blog', function (hooks) {
     assert.dom('article').hasClass('max-w-2xl', 'width: xs, narrow');
     assert.dom('article').hasAttribute('data-page-width', 'xs');
 
-    await visit('/page/races');
+    await visit('/page/races-all');
 
     assert.dom('article').hasClass('max-w-none', 'width: full');
     assert.dom('article').hasAttribute('data-page-width', 'full');
@@ -1306,7 +1308,7 @@ module('Acceptance | blog', function (hooks) {
   });
 
   test('a table of posts grouped by year has a row a year', async function (assert) {
-    await visit('/page/races');
+    await visit('/page/races-all');
 
     const years = document.querySelectorAll('.smart-table')[1]!;
 
@@ -1323,7 +1325,7 @@ module('Acceptance | blog', function (hooks) {
   });
 
   test('a table of posts as: graph is a bar chart a column', async function (assert) {
-    await visit('/page/races');
+    await visit('/page/races-all');
     await waitFor('.table-graph canvas', { timeout: 5000 });
 
     const graph = document.querySelector('.table-graph')!;

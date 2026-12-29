@@ -5,6 +5,6 @@ width: full
 ---
 
 ```view
-view: races
+view: races-all
 link: race
 ```

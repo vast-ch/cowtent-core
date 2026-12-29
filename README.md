@@ -47,13 +47,13 @@ posts/<slug>/route.gpx  its route on the map above the gallery, with its points 
 pages/<slug>/index.md   a page at /page/<slug>; pages/index/index.md the
                         home (/); optional for core's (see below)
 views/<name>.yaml       optional, a view of posts of its own, or in place
-                        of core's (views/races.yaml, see below)
+                        of core's (views/races-all.yaml, see below)
 public/                 optional, copied as is
 ```
 
 **Core's views and pages are every blog's:** the views `adventures`,
-`adventure`, `races`, `race-statistics` and `race`, and the pages
-`index` (the home), `adventure`, `races`, `race-statistics` and `race`
+`adventure`, `races-all`, `races-statistics` and `race`, and the pages
+`index` (the home), `adventure`, `races-all`, `races-statistics` and `race`
 (see below). A blog's own file of the same name takes the place of
 core's; without it, core's is there.
 
@@ -68,9 +68,9 @@ menu:
   - label: Races
     items:
       - label: Year by year
-        page: races
+        page: races-all
       - label: Stats
-        page: race-statistics
+        page: races-statistics
 ``` The starter
 has a copy of each, to look at and change.
 
@@ -181,32 +181,32 @@ Pages made from posts, in two parts:
    a table (`as: table`), bar charts (`as: graph`), the theme's list of
    posts (`as: list`) or one post's page (`as: detail`). Core's:
 
-   | view              | as     | what                               |
-   | ----------------- | ------ | ---------------------------------- |
-   | `adventures`      | list   | every listed post, newest first    |
-   | `adventure`       | detail | a post's page, every key its facts |
-   | `races`           | table  | the races, a tab a year            |
-   | `race-statistics` | graph  | races, distance and ascent a year  |
-   | `race`            | detail | a race's page, its race facts      |
+   | view               | as     | what                               |
+   | ------------------ | ------ | ---------------------------------- |
+   | `adventures`       | list   | every listed post, newest first    |
+   | `adventure`        | detail | a post's page, every key its facts |
+   | `races-all`        | table  | the races, a tab a year            |
+   | `races-statistics` | graph  | races, distance and ascent a year  |
+   | `race`             | detail | a race's page, its race facts      |
 
 2. **A page**, `pages/<id>/index.md`, shows views with `view` blocks:
 
    ````md
    ```view
-   view: races
+   view: races-all
    link: race
    ```
    ````
 
    Core's pages:
 
-   | page              | address                 | its view block                  |
-   | ----------------- | ----------------------- | ------------------------------- |
-   | `index`           | `/`                     | `adventures`, `link: adventure` |
-   | `adventure`       | `/adventure/<post id>`  | `adventure`                     |
-   | `races`           | `/page/races`           | `races`, `link: race`           |
-   | `race-statistics` | `/page/race-statistics` | `race-statistics`               |
-   | `race`            | `/race/<post id>`       | `race`                          |
+   | page               | address                  | its view block                  |
+   | ------------------ | ------------------------ | ------------------------------- |
+   | `index`            | `/`                      | `adventures`, `link: adventure` |
+   | `adventure`        | `/adventure/<post id>`   | `adventure`                     |
+   | `races-all`        | `/page/races-all`        | `races-all`, `link: race`       |
+   | `races-statistics` | `/page/races-statistics` | `races-statistics`              |
+   | `race`             | `/race/<post id>`        | `race`                          |
 
 **A page with a block of a view `as: detail` is a post's page:**
 `/<page>/<post id>`, one for every post of its view (without `where:`,
@@ -265,7 +265,7 @@ A block can change how its view shows on its page: `where`, `sort`,
   columns, `+ - * /`, parentheses and the functions `year()`, `today()`,
   `count()`, `min()`, `max()`, `round()` (`lib/expression.mjs`).
   `count()` is one a row: with `total: sum` it counts the rows, a
-  group's in a grouped view (race-statistics' `races`, races a year)
+  group's in a grouped view (races-statistics' `races`, races a year)
   and the footer's.
 - `hidden: true` keeps a column out of the table, there for a `where:`,
   `tabs:`, `group:` or a computed column (`tags`, `year`).
@@ -407,7 +407,7 @@ columns:
 A post or page is `md` wide, a line easy to read. `width:` in its front
 matter changes that, on Frontile's scale of sizes, narrow to wide: `xs`,
 `sm`, `md`, `lg`, `xl`, then `full` for all the room the theme leaves
-beside its sidebar (`lib/width.mjs`). Core's races page is `full`.
+beside its sidebar (`lib/width.mjs`). Core's races-all and races-statistics pages are `full`.
 
 ## Where it runs
 

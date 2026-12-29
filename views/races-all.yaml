@@ -1,6 +1,6 @@
 # Every race, a tab a year like the sheets of a spreadsheet: each race a
-# post tagged race (README, "Views of posts"). The races page
-# (pages/races/index.md) shows it, each title opening the race's page.
+# post tagged race (README, "Pages and views of posts"). The page
+# pages/races-all/index.md shows it, each title opening the race's page.
 # A column is read by its id from the post's front matter, flat like the
 # rest of it:
 #
@@ -41,7 +41,7 @@
 # column's, worked out in the reader's browser: year(today()) is this
 # year's.
 #
-# A blog can have its own views/races.yaml instead of this one, or
+# A blog can have its own views/races-all.yaml instead of this one, or
 # views/<name>.yaml for something else.
 
 # Its posts: the ones tagged race, on the front page or not

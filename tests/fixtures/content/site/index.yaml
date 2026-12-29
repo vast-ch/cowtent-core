@@ -9,7 +9,7 @@ menu:
   - label: Racing
     items:
       - label: Races
-        page: races
+        page: races-all
   - label: About me
     page: about
 language: en

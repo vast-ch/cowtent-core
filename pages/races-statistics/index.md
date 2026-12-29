@@ -5,5 +5,5 @@ width: full
 ---
 
 ```view
-view: race-statistics
+view: races-statistics
 ```
