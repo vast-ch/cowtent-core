@@ -44,11 +44,18 @@ posts/<slug>/index.md   a post at /<slug>, its photos next to it
 posts/<slug>/cover.jpg  its cover: "cover - The ridge at dawn.jpg", the rest the alt text
 posts/<slug>/gallery/   its gallery: "01 - The view.jpg", the name the caption
 posts/<slug>/route.gpx  its route on the map above the gallery, with its points and photos
-pages/<slug>/index.md   a page at /page/<slug>
-views/<name>.yaml       optional, a view of posts of its own, or the home
-                        (views/index.yaml, see below)
+pages/<slug>/index.md   a page at /page/<slug>; pages/index/index.md the
+                        home (/); optional for core's (see below)
+views/<name>.yaml       optional, a view of posts of its own, or in place
+                        of core's (views/index.yaml, see below)
 public/                 optional, copied as is
 ```
+
+**Core's views and pages are every blog's:** `views/index.yaml`,
+`views/races.yaml`, `pages/index/index.md` (the home) and
+`pages/races/index.md` (the races tables). A blog's own file of the same
+name takes the place of core's; without it, core's is there. The starter
+has a copy of each, to look at and change.
 
 Its `package.json`:
 

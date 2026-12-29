@@ -27,18 +27,6 @@ declare module 'virtual:blog-site' {
   export const language: { locale: string; messages: Record<string, string> };
 }
 
-// The site's home, a page: the blog's pages/index/index.md, else core's
-// (lib/content.mjs, lib/vite-plugin-blog.mjs): its HTML, and ?meta its
-// title and width like any page's
-declare module 'virtual:blog-home' {
-  const html: string;
-  export default html;
-}
-declare module 'virtual:blog-home?meta' {
-  const page: { id: string; title: string; width?: string };
-  export default page;
-}
-
 // The limits of the sidebar's filters of the facts, a group's each
 // (lib/fact-limits.mjs): { distance: [10, 20, 50, 100], ... }
 declare module 'virtual:blog-limits' {

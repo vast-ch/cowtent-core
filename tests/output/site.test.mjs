@@ -9,7 +9,7 @@ import { dirname, join, resolve } from 'node:path';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { isListed, readAll } from '../../lib/content.mjs';
+import { isListed, pagesOf, readAll } from '../../lib/content.mjs';
 import { coverOf, photosOf } from '../../lib/cover.mjs';
 import { routesOf } from '../../lib/route.mjs';
 import { readSite } from '../../lib/site.mjs';
@@ -136,7 +136,10 @@ test('drafts are left out', () => {
   }
 });
 
-for (const { id, title, source } of readAll(root, 'pages')) {
+// Core's pages too, the home at / (lib/content.mjs)
+for (const { id, title, source } of pagesOf(root).filter(
+  (page) => page.id !== 'index',
+)) {
   test(`page ${id}`, () => {
     const html = page(`/page/${id}`);
 

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Core's pages are every blog's,** like its views: `pages/index` (the
+  home) and `pages/races` (the races tables, by year and year by year).
+  A blog's own page of the same id takes its place.
 - **The home is a page,** `pages/index/index.md`, core's the index view's
   list at `width: 5xl`. A blog's own takes its place. A view has no
   `width:`: it fills the room its page gives it.
