@@ -138,8 +138,8 @@ columns:
   # the one it opens on: its name, all for the one with every row, or an
   # expression like a computed column's, worked out in the reader's
   # browser: year(today()) is this year's), or makes a row a value of a
-  # column with the others' totals (group), drawn as a table (as: table,
-  # the default) or a bar chart a column (as: graph).
+  # column with the others' totals (group), drawn as a table (as: table)
+  # or a bar chart a column (as: graph).
   links:
     type: links
 
