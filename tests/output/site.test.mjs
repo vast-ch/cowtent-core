@@ -13,6 +13,7 @@ import { isListed, readAll } from '../../lib/content.mjs';
 import { coverOf, photosOf } from '../../lib/cover.mjs';
 import { routesOf } from '../../lib/route.mjs';
 import { readSite } from '../../lib/site.mjs';
+import { OWN } from '../../lib/views.mjs';
 
 const root = resolve(process.env.BLOG_CONTENT ?? '.');
 // Where `cowtent build` writes it (bin/cowtent.mjs): dist where it was run
@@ -47,7 +48,7 @@ test('the address opens home:, a list of every post but the unlisted ones', () =
 
   assert.match(titleOf(html), /^Adventures - /, 'pages/adventures');
 
-  // The table the list is drawn from (as: list, lib/data-table.mjs)
+  // The table the list is drawn from (as: list, lib/views.mjs)
   for (const post of posts) {
     assert.equal(
       new RegExp(`data-post="${post.id}"`).test(html),
@@ -77,10 +78,11 @@ for (const post of posts) {
       );
     }
 
-    // The facts: front matter, as a table before the story
+    // The front matter's facts, as a table before the story: every key
+    // but the post's own (lib/facts.mjs)
     assert.equal(
       /data-test-facts/.test(html),
-      post.facts !== undefined,
+      Object.keys(post).some((key) => !OWN.includes(key)),
       'facts table',
     );
 
@@ -118,12 +120,12 @@ for (const { id, title, source } of readAll(root, 'pages')) {
 
     assert.equal(titleOf(html), escape(`${title} - ${site.title}`));
 
-    // Each ```table block is a table of posts in the prerender, or a
-    // graph's data (lib/data-table.mjs)
+    // Each ```view block is a table of posts in the prerender, or a
+    // graph's data (lib/views.mjs)
     assert.equal(
       html.match(/<table [^>]*data-table=|<div [^>]*data-graph=/g)?.length ?? 0,
-      source.match(/^```table\s*$/gm)?.length ?? 0,
-      'tables of posts',
+      source.match(/^```view\s*$/gm)?.length ?? 0,
+      'views of posts',
     );
     // A graph is only its data: drawn in the browser, not in the prerender
     assert.doesNotMatch(

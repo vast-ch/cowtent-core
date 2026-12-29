@@ -4,7 +4,7 @@ title: Adventures
 width: 5xl
 ---
 
-```table
-template: adventures
-view: all
+```view
+view: adventures
+layout: all
 ```

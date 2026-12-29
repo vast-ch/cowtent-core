@@ -239,7 +239,7 @@ export function filterOf(
     }
   });
 
-  // A table of posts says which of its columns filter (lib/data-table.mjs)
+  // A table of posts says which of its columns filter (lib/views.mjs)
   if (wanted === 'none') return { type: 'none' };
   if (
     values.length < 2 ||

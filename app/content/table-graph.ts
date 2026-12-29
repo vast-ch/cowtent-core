@@ -13,7 +13,7 @@ interface GraphData {
 
 /**
  * Draws a table of posts with as: graph, a bar chart a column, from what
- * the build wrote in data-graph (lib/data-table.mjs)
+ * the build wrote in data-graph (lib/views.mjs)
  */
 export async function tableGraph(element: HTMLElement) {
   const {

@@ -510,15 +510,14 @@ module('Acceptance | blog', function (hooks) {
     await visit(SCRAMBLE);
 
     assert.dom('[data-test-facts]').exists();
-    assert.dom('[data-test-fact="Ascent"] td').hasText('1,750 m');
-    assert.dom('[data-test-fact="Duration"] td').hasText('5 h 36 min');
+    assert.dom('[data-test-fact="Altitude gain"] td').hasText('1750 m');
+    assert.dom('[data-test-fact="Duration"] td').hasText('5:36:00');
     assert
       .dom('[data-test-fact="Points"] td')
-      .hasText('The bottom (900 m) → The top (2,650 m)');
+      .hasText('The bottom (900 m) → The top (2650 m)');
     assert
       .dom('[data-test-fact="Grade"] a')
-      .hasText('T6')
-      .hasAttribute('href', /SAC-Wanderskala/);
+      .hasText('T6', 'a word to filter by, a link to the front page filtered');
     assert.dom('[data-test-fact="Links"] td').hasText('Route · Strava');
     assert
       .dom('[data-test-fact-route]')
@@ -1061,14 +1060,14 @@ module('Acceptance | blog', function (hooks) {
 
     assert.dom('h1').hasText('A planned trail');
     assert
-      .dom('[data-test-facts]')
-      .doesNotExist('its race: block is for the tables, not a fact box');
+      .dom('[data-test-fact="Type"] td')
+      .hasText('Trail', 'its front matter is its facts, the race ones too');
   });
 
   test('a table of posts with tabs: a tab a year, the oldest first', async function (assert) {
     await visit('/page/races');
 
-    // Every race, tabs: year (tables/races.yaml)
+    // Every race, tabs: year (views/races.yaml)
     const all = document.querySelectorAll('.smart-table')[0]!;
 
     assert.deepEqual(
@@ -1111,7 +1110,7 @@ module('Acceptance | blog', function (hooks) {
 
     assert.dom('.smart-table').exists({ count: 2 }, 'a table a block');
 
-    // Every race: the all view, opening on its All tab (tab: all)
+    // Every race: the all layout, opening on its All tab (tab: all)
     const table = () => document.querySelectorAll('.smart-table')[0]!;
     const names = () =>
       [...table().querySelectorAll('tbody tr')].map((row) =>
@@ -1121,7 +1120,7 @@ module('Acceptance | blog', function (hooks) {
       [...table().querySelectorAll('th')].find(
         (th) => th.textContent.trim() === name,
       )!;
-    // Distance is the 6th column of the "all" view (tables/races.yaml)
+    // Distance is the 6th column of the "all" layout (views/races.yaml)
     const distance = () =>
       table().querySelector('tfoot [data-key="c5"]')!.textContent.trim();
 

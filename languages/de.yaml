@@ -59,24 +59,10 @@ post:
   newer: Neuer
   older: Älter
 
-  # Die Tabelle vor der Geschichte (facts: des Beitrags)
+  # Die Tabelle vor der Geschichte (die Fakten des Beitrags, lib/facts.mjs)
   facts:
     heading: Die Fakten
     route: Route
-    date: Datum
-    location: Ort
-    country: Land
-    region: Region
-    grade: Schwierigkeit
-    fun: Spass-Skala
-    rating: Bewertung
-    points: Wegpunkte
-    distance: Distanz
-    ascent: Aufstieg
-    duration: Dauer
-    moving-time: Bewegungszeit
-    links: Links
-    time: "{hours} h {minutes} min"
 
   # Vorgelesen für das Symbol eines Checklisten-Punkts, - [x] und ähnliche
   checklist:
@@ -160,11 +146,11 @@ themes:
   basecamp: Basislager
   night: Nacht
 
-# Die Wörter der Tabellen von Beiträgen (tables/*.yaml): der Name einer
-# Tabelle, die Anzahl einer gruppierten Ansicht, die Überschrift jeder
+# Die Wörter der Ansichten von Beiträgen (views/*.yaml): der Name einer
+# Ansicht, die Anzahl eines gruppierten Layouts, die Überschrift jeder
 # Spalte, die Werte einer Auswahl. Die eigene languages/<language>.yaml
-# eines Blogs kann sie umformulieren, und hat die seiner eigenen Tabellen.
-tables:
+# eines Blogs kann sie umformulieren, und hat die seiner eigenen Ansichten.
+views:
   adventures:
     label: Abenteuer
     columns:
@@ -180,6 +166,11 @@ tables:
       ascent: Höhenmeter
       gradient: Steigung
       time: Zeit
+      location: Ort
+      points: Wegpunkte
+      duration: Dauer
+      movingTime: Bewegungszeit
+      links: Links
   races:
     label: Läufe
     columns:

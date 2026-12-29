@@ -24,7 +24,7 @@ const offset = (pane: HTMLElement, element: HTMLElement) =>
 
 /**
  * The places that belong together, as scroll positions of each side: the
- * front matter's `facts:` and the facts table, then each block of the
+ * front matter's first fact and the facts table, then each block of the
  * story and the line of the Markdown it starts on (data-source-line, from
  * lib/markdown.mjs), from the tops to the ends. Measured anew each time:
  * photos that load change the heights.
@@ -37,7 +37,12 @@ function pairsOf(markdown: HTMLElement, post: HTMLElement): Pair[] {
   ];
   const pairs: Pair[] = [[0, 0]];
   const facts = post.querySelector<HTMLElement>('[data-test-facts]');
-  const factsLine = lines.find((line) => /^facts:/.test(line.textContent));
+  // The facts are the front matter's keys: the first one's line
+  const first =
+    facts?.querySelector<HTMLElement>('[data-fact-key]')?.dataset.factKey;
+  const factsLine = first
+    ? lines.find((line) => line.textContent.startsWith(`${first}:`))
+    : undefined;
 
   if (facts && factsLine)
     pairs.push([offset(markdown, factsLine), offset(post, facts)]);

@@ -24,7 +24,7 @@ const routeMaps = modifier((element: HTMLElement) => {
   };
 });
 
-// A table of posts with as: graph (lib/data-table.mjs): drawn from its data
+// A table of posts with as: graph (lib/views.mjs): drawn from its data
 // in the browser (app/content/table-graph.ts), never in the prerender, whose
 // page keeps only the data
 const tableGraphs = modifier(
@@ -67,7 +67,7 @@ function readTable(table: HTMLTableElement): TableData | undefined {
 
   if (!rows.length || !headers.length) return;
 
-  // A table of posts (lib/data-table.mjs) says what its columns are, and
+  // A table of posts (lib/views.mjs) says what its columns are, and
   // each cell's value
   const isOfPosts = table.dataset.table !== undefined;
 

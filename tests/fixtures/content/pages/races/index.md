@@ -5,25 +5,25 @@ width: full
 
 Every race:
 
-```table
-template: races
-view: all
+```view
+view: races
+layout: all
 tab: all
 ```
 
 Every race, by year:
 
-```table
-template: races
+```view
+view: races
 group: year
 columns: [races, distance, ascent]
 ```
 
 The same as graphs, a bar chart a column:
 
-```table
-template: races
-view: years
+```view
+view: races
+layout: years
 as: graph
 columns: [races, distance, ascent]
 ```
