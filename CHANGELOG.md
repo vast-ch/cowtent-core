@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **A post or page without `width:` takes all the room there is**
+  (`full`) beside the theme's sidebar; `width: 3xl` is a line easy to
+  read. The themes' frames have no width of their own.
 - **Core's pages are every blog's,** like its views: `pages/index` (the
   home) and `pages/races` (the races tables, by year and year by year).
   A blog's own page of the same id takes its place.

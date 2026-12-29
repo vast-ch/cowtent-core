@@ -88,7 +88,7 @@ export const Layout: TOC<{
     </div>
 
     <div
-      class="mx-auto w-full max-w-7xl flex-1 px-4 py-10 has-[[data-page-width]]:max-w-none sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-12 lg:px-8"
+      class="mx-auto w-full flex-1 px-4 py-10 sm:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:gap-12 lg:px-8"
     >
       <main class="min-w-0">
         {{yield}}

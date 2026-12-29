@@ -143,7 +143,7 @@ export const Layout: TOC<{
         {{! A post or page starts where the section name above it does }}
         {{! The title of a post or page takes the section name's place }}
         <main
-          class="max-w-5xl px-4 pt-8 pb-12 has-[[data-page-width]]:max-w-none sm:px-6 lg:px-12 lg:pt-10 [&_article]:ml-0
+          class="px-4 pt-8 pb-12 sm:px-6 lg:px-12 lg:pt-10 [&_article]:ml-0
             {{TITLE}}"
         >
           {{yield}}

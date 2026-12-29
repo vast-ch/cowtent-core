@@ -10,7 +10,7 @@ import { PROSE_SIZES, photoUrl } from '../content/photo.ts';
 
 import type { TOC } from '@ember/component/template-only';
 import type { Page } from '../content/schemas.ts';
-import { wideOf, widthClass } from '../content/width.ts';
+import { widthOf, widthClass } from '../content/width.ts';
 
 // The home's is the site's address
 const path = (id: string) => (id === 'index' ? '/' : `/page/${id}`);
@@ -42,7 +42,7 @@ const previewImage = (id: string) => {
 
       <article
         class="mx-auto {{widthClass page.width}}"
-        data-page-width={{wideOf page.width}}
+        data-page-width={{widthOf page.width}}
       >
         <h1
           class="font-display text-4xl font-semibold text-stone-900 sm:text-5xl"

@@ -1,7 +1,5 @@
 ---
 title: Races
-# The tables want the whole width
-width: full
 ---
 
 ## Races by year

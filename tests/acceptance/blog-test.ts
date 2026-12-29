@@ -1270,20 +1270,22 @@ module('Acceptance | blog', function (hooks) {
     );
   });
 
-  test('a page as wide as its width:, the theme making room', async function (assert) {
+  test('a page as wide as its width:, else all the room there is', async function (assert) {
     await visit('/page/about');
 
-    assert.dom('article').hasClass('max-w-3xl', 'a line easy to read');
-    assert.dom('article').doesNotHaveAttribute('data-page-width');
+    assert
+      .dom('article')
+      .hasClass('max-w-3xl', 'width: 3xl, a line easy to read');
+    assert.dom('article').hasAttribute('data-page-width', '3xl');
 
     await visit('/page/races');
 
-    assert.dom('article').hasClass('max-w-none', 'width: full');
+    assert.dom('article').hasClass('max-w-none', 'no width:, full');
     assert.dom('article').hasAttribute('data-page-width', 'full');
     assert.strictEqual(
       getComputedStyle(find('main')!).maxWidth,
       'none',
-      'the frame around it steps aside',
+      'the theme leaves it all the room',
     );
   });
 

@@ -16,9 +16,5 @@ const CLASSES: Record<string, string> = {
 export const widthClass = (width?: string) =>
   CLASSES[width ?? DEFAULT_WIDTH] ?? CLASSES[DEFAULT_WIDTH]!;
 
-/**
- * On the article when it's wider than a line easy to read: the theme's
- * frame around it makes room (`has-[[data-page-width]]:max-w-none`).
- */
-export const wideOf = (width?: string) =>
-  width && width !== DEFAULT_WIDTH ? width : undefined;
+/** Its width, `width:` or the default, on the article (data-page-width) */
+export const widthOf = (width?: string) => width ?? DEFAULT_WIDTH;

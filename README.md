@@ -371,13 +371,12 @@ Höhenmeter`) and has its own views'. A view has no text of its own: a
   it, but not in the lists (`as: list`), the feed or the filters: a race
   not run yet, say.
 
-## Wider pages
+## Page width
 
-A post or page is as wide as a line easy to read, Tailwind's `max-w-3xl`.
-`width:` in its front matter makes it wider, a page of wide tables say, in
-the sizes of Tailwind's container scale: `4xl`, `5xl`, `6xl`, `7xl`, or
-`full` for all the room there is (`lib/width.mjs`). Every theme makes room:
-its frame around the page steps aside, the sidebar stays.
+A post or page has all the room the theme leaves beside its sidebar
+(`full`). `width:` in its front matter makes it narrower, in the sizes of
+Tailwind's container scale: `3xl` a line easy to read, `4xl`, `5xl`,
+`6xl`, `7xl` (`lib/width.mjs`); core's home is `5xl`.
 
 ## Where it runs
 
