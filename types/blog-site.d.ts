@@ -40,5 +40,4 @@ declare module 'virtual:blog-cover' {
 
   const image: ImageData | undefined;
   export default image;
-  export const alt: string;
 }
