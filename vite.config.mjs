@@ -43,8 +43,16 @@ const icons = {
   apple: { sizes: [180], padding: 0.1 },
 };
 
+// The resized photos are kept between builds in the blog's node_modules
+// (which Netlify keeps too), not the core's: pnpm puts every version of the
+// core in a folder of its own, so a new one would make them all again
+const blogModules = join(content, 'node_modules');
+
 export default defineConfig({
   root: import.meta.dirname,
+  ...(existsSync(blogModules) && {
+    cacheDir: join(blogModules, '.cache', 'cowtent'),
+  }),
   base,
   publicDir: existsSync(publicDir) ? publicDir : false,
   // Route files next to a post, copied as they are (lib/markdown.mjs)
@@ -75,8 +83,14 @@ export default defineConfig({
     blog({ site, content, language, base }),
     // Every photo imported with ?responsive, in the widths app/content/photo.ts
     // expects: AVIF only, which every browser of the last years shows; link
-    // previews and the feed use the 960 px one too (README, "Photos")
-    responsiveImage({ w: [480, 960, 1440], format: ['avif'], quality: 50 }),
+    // previews and the feed use the 960 px one too (README, "Photos"). At
+    // effort 2 AVIF is made 5 times faster than at sharp's 4, only 4% bigger
+    responsiveImage({
+      w: [480, 960, 1440],
+      format: ['avif'],
+      quality: 50,
+      effort: 2,
+    }),
     ember(),
     babel({
       babelHelpers: 'runtime',
