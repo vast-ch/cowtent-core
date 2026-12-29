@@ -47,11 +47,7 @@ test('the address opens the index view, a list of every post but the unlisted on
   const html = page('/');
 
   assert.ok(html.includes('data-table="index"'), 'views/index.yaml');
-  assert.match(
-    html,
-    /data-page-width="lg"/,
-    "as wide as core's pages/index/index.md says",
-  );
+  assert.match(html, /data-page-width="md"/, 'md, the default');
 
   // The table the list is drawn from (as: list, lib/views.mjs)
   for (const post of posts) {

@@ -9,13 +9,13 @@
   changes. Without a photo, the sidebar has none.
 - **Widths on Frontile's scale:** `width:` is `xs`, `sm`, `md`, `lg`,
   `xl` (narrow to wide) or `full`; without one a post or page is `md`.
-  Core's home is `lg`, its races page `full`. The themes' frames have
+  Core's races page is `full`. The themes' frames have
   no width of their own.
 - **Core's pages are every blog's,** like its views: `pages/index` (the
   home) and `pages/races` (the races tables, by year and year by year).
   A blog's own page of the same id takes its place.
 - **The home is a page,** `pages/index/index.md`, core's the index view's
-  list at `width: lg`. A blog's own takes its place. A view has no
+  list. A blog's own takes its place. A view has no
   `width:`: it fills the room its page gives it.
 - **A view has no text of its own:** no `label:` in a view or a column,
   every word is in the language files. The home's title is

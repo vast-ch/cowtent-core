@@ -170,7 +170,7 @@ Pages made from posts, in two parts:
 
 **The home is the page `pages/index/index.md`**, as Ember calls its home
 route: core's has the index view's layout `all` in it (every post as the
-theme lists them) and `width: lg`, titled by its words
+theme lists them), `md` wide like any page, titled by its words
 `views.index.label`. A blog's own `pages/index/index.md` takes its
 place, its width and text its own. A view has no width: it fills the
 room its page gives it. **The view named `index`** is the home's posts,
@@ -376,8 +376,7 @@ Höhenmeter`) and has its own views'. A view has no text of its own: a
 A post or page is `md` wide, a line easy to read. `width:` in its front
 matter changes that, on Frontile's scale of sizes, narrow to wide: `xs`,
 `sm`, `md`, `lg`, `xl`, then `full` for all the room the theme leaves
-beside its sidebar (`lib/width.mjs`). Core's home is `lg`, its races
-page `full`.
+beside its sidebar (`lib/width.mjs`). Core's races page is `full`.
 
 ## Where it runs
 
