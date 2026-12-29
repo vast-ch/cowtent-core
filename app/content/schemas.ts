@@ -25,7 +25,7 @@ export const PostSchema = withDefaults({
     { kind: 'field', name: 'html' },
     // Ids like munro or rating/4-stars, named in translations/
     { kind: 'field', name: 'tags' },
-    // How wide it may be: 3xl … 7xl or full (lib/width.mjs)
+    // How wide it may be: xs, sm, md, lg, xl or full (lib/width.mjs)
     { kind: 'field', name: 'width' },
   ],
 });
@@ -92,7 +92,7 @@ export interface Post {
   views?: Record<string, Facts | null>;
   html?: string;
   tags?: string[];
-  /** 3xl … 7xl or full, Tailwind's container sizes (lib/width.mjs) */
+  /** xs, sm, md, lg, xl or full, Frontile's sizes (lib/width.mjs) */
   width?: string;
 }
 

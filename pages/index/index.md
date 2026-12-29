@@ -4,7 +4,7 @@
 # views.index.label in languages/<language>.yaml. A blog's own
 # pages/index/index.md takes the place of this one: its width:, its text
 # above or below, any view block.
-width: 5xl
+width: lg
 ---
 
 ```view

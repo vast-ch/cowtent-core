@@ -1,5 +1,6 @@
 ---
 title: Races
+width: full
 ---
 
 Every race:

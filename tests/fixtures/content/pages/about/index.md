@@ -1,6 +1,6 @@
 ---
 title: Test Writer
-width: 3xl
+width: xs
 ---
 
 I write about the hills.

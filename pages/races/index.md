@@ -1,5 +1,7 @@
 ---
 title: Races
+# The tables want all the room there is
+width: full
 ---
 
 ## Races by year

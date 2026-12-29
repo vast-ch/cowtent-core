@@ -1270,17 +1270,20 @@ module('Acceptance | blog', function (hooks) {
     );
   });
 
-  test('a page as wide as its width:, else all the room there is', async function (assert) {
+  test('a page as wide as its width:, else md', async function (assert) {
+    await visit('/2022-07-03-big-skyrace');
+
+    assert.dom('article').hasClass('max-w-4xl', 'no width:, md');
+    assert.dom('article').hasAttribute('data-page-width', 'md');
+
     await visit('/page/about');
 
-    assert
-      .dom('article')
-      .hasClass('max-w-3xl', 'width: 3xl, a line easy to read');
-    assert.dom('article').hasAttribute('data-page-width', '3xl');
+    assert.dom('article').hasClass('max-w-2xl', 'width: xs, narrow');
+    assert.dom('article').hasAttribute('data-page-width', 'xs');
 
     await visit('/page/races');
 
-    assert.dom('article').hasClass('max-w-none', 'no width:, full');
+    assert.dom('article').hasClass('max-w-none', 'width: full');
     assert.dom('article').hasAttribute('data-page-width', 'full');
     assert.strictEqual(
       getComputedStyle(find('main')!).maxWidth,
