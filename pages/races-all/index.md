@@ -1,6 +1,7 @@
 ---
 title: Races year by year
-# The table wants all the room there is
+# Every race, a race's name opening its race page. The table wants all the
+# room there is
 width: full
 ---
 

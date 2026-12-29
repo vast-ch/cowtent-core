@@ -1,13 +1,23 @@
 # Changelog
 
-## Unreleased
+## v0.26.0 - 2026-12-29
 
 - **A view block wires its fields to pages:** `links:`, each a field it
-  shows and the file of the page it opens (`title: ../race/index.md`),
-  as many as it likes; a field not in it is no link. A list's cards open
-  its `title:`'s page.
-- **The fact `references:`** is a post's links to read more
-  (`Strava: https://…`), its words `data.references`.
+  shows and the file of the page it opens, as many as it likes:
+
+  ```view
+  view: races-all
+  links:
+    title: ../race/index.md
+    location: ../adventure/index.md
+  ```
+
+  A field not in `links:` is no link. A list's cards open the page of
+  its `title:`; a graph opens nothing. The build says which link isn't
+  a page of a post.
+
+- **A post's links to read more are `references:`**, like
+  `Results: https://…`, worded `data.references` in the language files.
 
 ## v0.25.0 - 2026-12-29
 

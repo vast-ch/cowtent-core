@@ -1,6 +1,5 @@
 # Every adventure, as the theme lists them, newest first: every post on
-# the front page (no where:). The home (pages/index/index.md) shows it,
-# each card opening the adventure's page.
+# the front page (no where:). The home (pages/index/index.md) shows it.
 #
 # filter: is the Filter over them, a row each of these fields
 # (site/data.yaml): their words, or ranges of a number like < 20 km.
