@@ -5,8 +5,6 @@
 #
 # A column is read by its id from the post's front matter, flat beside
 # its title, date and tags; a number unless its type: says otherwise.
-#
-# A blog can have its own views/adventures.yaml instead of this one.
 
 as: list
 sort: -date

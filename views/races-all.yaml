@@ -40,9 +40,6 @@
 # name, all for the one with every row, or an expression like a computed
 # column's, worked out in the reader's browser: year(today()) is this
 # year's.
-#
-# A blog can have its own views/races-all.yaml instead of this one, or
-# views/<name>.yaml for something else.
 
 # Its posts: the ones tagged race, on the front page or not
 where:

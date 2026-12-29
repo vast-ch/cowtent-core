@@ -1,8 +1,6 @@
 # The races year by year: a bar chart a column, a bar a year (as: graph,
 # group: a row a value of that column, the others' totals). The page
 # pages/races-statistics/index.md shows it.
-#
-# A blog can have its own views/races-statistics.yaml instead of this one.
 
 # Its posts: the ones tagged race, on the front page or not
 where:

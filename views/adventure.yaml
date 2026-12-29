@@ -1,11 +1,9 @@
 # An adventure's page (pages/adventure/index.md, /adventure/<post id>):
-# the whole post, its facts first, for every post, listed: false too. Without facts: every key of the front
-# matter but its title, date and tags is a row, in the order written,
-# each looking like its column below says, or like its value without one
-# (lib/facts.mjs). Its routes are route.gpx, or 01 - route.gpx,
-# 02 - route.gpx...
-#
-# A blog can have its own views/adventure.yaml instead of this one.
+# the whole post, its facts first, for every post, listed: false too.
+# Without facts: every key of the front matter but its title, date and
+# tags is a row, in the order written, each looking like its column below
+# says, or like its value without one (lib/facts.mjs). Its routes are
+# route.gpx, or 01 - route.gpx, 02 - route.gpx...
 
 as: detail
 

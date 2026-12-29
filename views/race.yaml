@@ -2,8 +2,6 @@
 # these facts first, in this order, each looking like its column says.
 # Its route is a race.gpx next to the post (the official course), where
 # there is one, else its route.gpx.
-#
-# A blog can have its own views/race.yaml instead of this one.
 
 # Its posts: the ones tagged race, on the front page or not
 where:
