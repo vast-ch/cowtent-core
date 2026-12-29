@@ -27,11 +27,15 @@ export class ThemeLayout extends Component<{ Blocks: { default: [] } }> {
  * The posts on the front page as the theme lists them
  */
 export class ThemePostList extends Component<{
-  Args: { posts: Post[]; link?: string };
+  Args: { posts: Post[]; link?: string; view?: string };
 }> {
   @service declare theme: ThemeService;
 
   <template>
-    <this.theme.parts.PostList @posts={{@posts}} @link={{@link}} />
+    <this.theme.parts.PostList
+      @posts={{@posts}}
+      @link={{@link}}
+      @view={{@view}}
+    />
   </template>
 }

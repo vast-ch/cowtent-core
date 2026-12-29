@@ -15,10 +15,17 @@ import { postOn } from '../content/links.ts';
  */
 export const PostCover: TOC<{
   Element: HTMLAnchorElement;
-  Args: { post: Post; sizes: string; imageClass?: string; link?: string };
+  Args: {
+    post: Post;
+    sizes: string;
+    imageClass?: string;
+    link?: string;
+    /** Its list's view, its cover: */
+    view?: string;
+  };
   Blocks: { else: [] };
 }> = <template>
-  {{#let (postCover @post.id) as |cover|}}
+  {{#let (postCover @post.id @view) as |cover|}}
     {{#if cover}}
       <LinkTo
         @route="detail"

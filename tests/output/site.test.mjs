@@ -15,9 +15,16 @@ import {
   pagesOf,
   readAll,
 } from '../../lib/content.mjs';
-import { coverOf, photosOf } from '../../lib/cover.mjs';
 import { readSite } from '../../lib/site.mjs';
-import { ADVENTURE, isIn, mapFiles, OWN, readViews } from '../../lib/views.mjs';
+import {
+  ADVENTURE,
+  coverFile,
+  galleryFiles,
+  isIn,
+  mapFiles,
+  OWN,
+  readViews,
+} from '../../lib/views.mjs';
 
 const root = resolve(process.env.BLOG_CONTENT ?? '.');
 // Where `cowtent build` writes it (bin/cowtent.mjs): dist where it was run
@@ -76,8 +83,8 @@ for (const post of posts) {
       assert.match(html, /srcset="[^"]*480w/, 'photos without srcset');
     }
     assert.match(html, /<meta property="og:title"/);
-    // Link previews: the cover's 960 px AVIF
-    if (coverOf(dirname(post.path))) {
+    // Link previews: the cover's 960 px AVIF, its views' cover:
+    if (coverFile(views.get(ADVENTURE), dirname(post.path))) {
       assert.match(
         html,
         /<meta property="og:image" content="[^"]+-960w-[^"]+\.avif"/,
@@ -92,9 +99,9 @@ for (const post of posts) {
       'facts table',
     );
 
-    // The gallery folder, each photo a link to its largest AVIF
+    // Its view's gallery:, each photo a link to its largest AVIF
     // (1440 px, or less for a smaller original)
-    const gallery = photosOf(dirname(post.path));
+    const gallery = galleryFiles(views.get(ADVENTURE), dirname(post.path));
     const links = html.match(/<a [^>]*data-test-gallery-photo[^>]*>/g) ?? [];
 
     assert.equal(links.length, gallery.length, 'gallery photos');

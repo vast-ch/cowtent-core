@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.27.0 - 2026-12-29
 
 - **References** heads a post's `references:` in its facts (Referenzen in
   German).
@@ -16,6 +16,15 @@
   the sidebar's Time filter and the races' Time column.
 - **The downloads are under the map,** each by its description when
   there are several; the facts are only the front matter's.
+- **A view's `gallery:` and `cover:` say which photos,** by `files()`
+  like `map:`: `gallery:` a detail view's gallery, `cover:` a post's
+  cover in any view (its page, a list's cards, the feed and link
+  previews). Core's views take the post's `gallery/` folder, its cover
+  the photo in it named `cover - <alt text>`.
+- **A post's cover is in its `gallery/` folder,** `gallery/cover - The
+ridge at dawn.jpg`, and shows in the gallery where it was taken, like
+  any photo without a number; a page's cover stays next to its index.md.
+- **A gallery photo's number is followed by `-`,** `01 - The view.jpg`.
 
 ## v0.26.0 - 2026-12-29
 

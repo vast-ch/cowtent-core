@@ -475,7 +475,7 @@ module('Acceptance | blog', function (hooks) {
     assert.dom('img[data-test-cover]').doesNotExist('no photo, no cover');
   });
 
-  test('the gallery: the cover first, then the gallery folder, its file names the captions, in the order of their numbers', async function (assert) {
+  test("the gallery: its view's gallery:, the file names the captions, in the order of their numbers, the others where they were taken or last", async function (assert) {
     await visit(SCRAMBLE);
 
     const alts = [
@@ -483,9 +483,9 @@ module('Acceptance | blog', function (hooks) {
     ].map((img) => img.getAttribute('alt'));
 
     assert.deepEqual(alts, [
-      'Hands on the rock',
       'The first photo',
       'A grey ridge under cloud',
+      'Hands on the rock',
       'The third photo',
     ]);
   });
@@ -635,8 +635,8 @@ module('Acceptance | blog', function (hooks) {
       .exists('right above the gallery');
     assert
       .dom('[data-test-route] .route-photo')
-      .exists({ count: 2 }, 'the cover and the photo with GPS')
-      .hasAttribute('title', 'Hands on the rock', 'the cover first');
+      .exists({ count: 2 }, 'the photos with GPS, the cover too')
+      .hasAttribute('title', 'The first photo', "in the gallery's order");
     assert
       .dom('[data-test-route] .route-layers')
       .includesText('Route')
@@ -655,7 +655,7 @@ module('Acceptance | blog', function (hooks) {
 
     assert
       .dom('[data-test-lightbox] img')
-      .hasAttribute('alt', 'Hands on the rock', "the photo's pin opens it");
+      .hasAttribute('alt', 'The first photo', "the photo's pin opens it");
   });
 
   test("a photo on the map is a bubble on a pin, the pin's tip where it was taken", async function (assert) {
@@ -689,7 +689,7 @@ module('Acceptance | blog', function (hooks) {
       .doesNotExist("in the photo's place");
     assert
       .dom('.route-map-lightbox .route-photo.is-shown')
-      .hasAttribute('title', 'Hands on the rock', 'the photo stands out on it');
+      .hasAttribute('title', 'The first photo', 'the photo stands out on it');
     assert
       .dom('.route-map-lightbox .maplibregl-map')
       .exists({ count: 1 }, "one map: the page's, moved into the lightbox");
@@ -707,17 +707,17 @@ module('Acceptance | blog', function (hooks) {
       .dom('[data-test-lightbox] img')
       .hasAttribute(
         'alt',
-        'Hands on the rock',
+        'The first photo',
         'its pin opens the photo instead',
       );
-
-    await click('[data-test-lightbox-next]');
-    assert.dom('[data-test-lightbox-on-map]').exists('the next one has GPS');
 
     await click('[data-test-lightbox-next]');
     assert
       .dom('[data-test-lightbox-on-map]')
       .doesNotExist('a photo without GPS has no way to the map');
+
+    await click('[data-test-lightbox-next]');
+    assert.dom('[data-test-lightbox-on-map]').exists('the cover has GPS');
   });
 
   test("the address keeps the post's map, photo and switches", async function (assert) {

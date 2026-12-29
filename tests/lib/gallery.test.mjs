@@ -6,10 +6,14 @@ import assert from 'node:assert/strict';
 
 import {
   exifOf,
-  galleryOf,
-  isGalleryPhoto,
+  galleryOrder,
+  photoName,
   photosTimes,
 } from '../../lib/gallery.mjs';
+import { coverFile, galleryFiles, readViews } from '../../lib/views.mjs';
+
+// Core's views (views/adventure.yaml): its gallery: and cover:
+const adventure = readViews('/nowhere').get('adventure');
 
 function post(...files) {
   const dir = mkdtempSync(join(tmpdir(), 'cowtent-gallery-'));
@@ -20,52 +24,78 @@ function post(...files) {
   return dir;
 }
 
-test('no gallery folder, no gallery', () => {
-  assert.deepEqual(galleryOf(mkdtempSync(join(tmpdir(), 'cowtent-'))), []);
+const named = (files) =>
+  files.map(({ file, order, description }) => ({ file, order, description }));
+
+test('no gallery folder, no gallery and no cover', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'cowtent-'));
+
+  assert.deepEqual(galleryFiles(adventure, dir), []);
+  assert.equal(coverFile(adventure, dir), undefined);
 });
 
-test('the file names are the captions, numbered ones first in their order', () => {
+test("core's gallery: the file names are the captions, numbered ones in order", () => {
   const dir = post(
     'Lunch.jpg',
     '10 - The way down.JPG',
-    '2 The top.png',
+    'cover - The ridge.avif',
     '01 - The start.jpeg',
+    '3 - Half-way - up.jpg',
     'A notes.txt',
     '.DS_Store',
   );
 
-  assert.deepEqual(galleryOf(dir), [
-    { src: './gallery/01 - The start.jpeg', caption: 'The start' },
-    { src: './gallery/2 The top.png', caption: 'The top' },
-    { src: './gallery/10 - The way down.JPG', caption: 'The way down' },
-    { src: './gallery/Lunch.jpg', caption: 'Lunch' },
+  assert.deepEqual(named(galleryFiles(adventure, dir)), [
+    { file: 'gallery/01 - The start.jpeg', order: 1, description: 'The start' },
+    {
+      file: 'gallery/3 - Half-way - up.jpg',
+      order: 3,
+      description: 'Half-way - up',
+    },
+    {
+      file: 'gallery/10 - The way down.JPG',
+      order: 10,
+      description: 'The way down',
+    },
+    {
+      file: 'gallery/cover - The ridge.avif',
+      order: undefined,
+      description: 'The ridge',
+    },
+    { file: 'gallery/Lunch.jpg', order: undefined, description: 'Lunch' },
   ]);
 });
 
-test('only the first " - " separates, a date is not a number', () => {
+test("core's cover: the gallery's photo named cover, its alt text after it", () => {
   assert.deepEqual(
-    galleryOf(post('3 - Half-way - up.jpg', '2024-07-25 Summit.jpg')),
+    named([
+      coverFile(adventure, post('01 - The start.jpg', 'Cover - The ridge.JPG')),
+    ]),
     [
-      { src: './gallery/3 - Half-way - up.jpg', caption: 'Half-way - up' },
-      { src: './gallery/2024-07-25 Summit.jpg', caption: '2024-07-25 Summit' },
+      {
+        file: 'gallery/Cover - The ridge.JPG',
+        order: undefined,
+        description: 'The ridge',
+      },
     ],
   );
+  assert.equal(coverFile(adventure, post('cover.png')).description, '');
+  assert.equal(coverFile(adventure, post('01 - The start.jpg')), undefined);
 });
 
-test('a photo named only by its number has no caption', () => {
-  assert.deepEqual(galleryOf(post('3.jpg')), [
-    { src: './gallery/3.jpg', caption: '' },
-  ]);
+test('a photo without a number goes where it was taken among the others', () => {
+  const photos = [{ order: 1 }, { order: 2 }, {}, { order: 3 }, {}, {}];
+  const times = [10, 20, 15, 30, undefined, 40];
+
+  assert.deepEqual(galleryOrder(photos, times), [0, 2, 1, 3, 5, 4]);
 });
 
 test('a ? or # in a name is an error that names the file', () => {
-  assert.throws(() => galleryOf(post('Is it far?.jpg')), /Is it far\?\.jpg/);
-});
-
-test('the dev server knows a gallery photo', () => {
-  assert.equal(isGalleryPhoto('/blog/posts/a/gallery/01 Top.jpg'), true);
-  assert.equal(isGalleryPhoto('/blog/posts/a/01.jpg'), false);
-  assert.equal(isGalleryPhoto('/blog/posts/a/gallery/notes.txt'), false);
+  assert.throws(
+    () => photoName('/blog/posts/a', 'gallery/Is it far?.jpg'),
+    /Is it far\?\.jpg/,
+  );
+  assert.doesNotThrow(() => photoName('/blog/posts/a', 'gallery/01.jpg'));
 });
 
 test("a photo's GPS is where it was taken, none without", async () => {

@@ -27,6 +27,7 @@ export const PostCard: TOC<{
     frame?: string;
     stripe?: boolean;
     link?: string;
+    view?: string;
   };
 }> = <template>
   <article
@@ -43,6 +44,7 @@ export const PostCard: TOC<{
     <PostCover
       @post={{@post}}
       @link={{@link}}
+      @view={{@view}}
       @sizes={{@sizes}}
       @imageClass={{if @imageClass @imageClass "aspect-[3/2]"}}
     >

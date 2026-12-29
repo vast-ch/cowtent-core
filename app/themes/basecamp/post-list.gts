@@ -17,29 +17,32 @@ const isWide = (index: number) => index % 7 === 0 || index % 7 === 4;
  * with a wider photo. Cards are stickers, and a post without a photo needs
  * no stripe.
  */
-export const PostList: TOC<{ Args: { posts: Post[]; link?: string } }> =
-  <template>
-    <div class="grid grid-flow-dense gap-8 sm:grid-cols-2 lg:grid-cols-3">
-      {{#each @posts as |post index|}}
-        {{#if (isWide index)}}
-          <PostCard
-            @post={{post}}
-            @link={{@link}}
-            @sizes={{WIDE_SIZES}}
-            @imageClass="aspect-[3/2] sm:aspect-[2/1]"
-            @stripe={{false}}
-            @frame={{CARD}}
-            class="sm:col-span-2"
-          />
-        {{else}}
-          <PostCard
-            @post={{post}}
-            @link={{@link}}
-            @sizes={{SIZES}}
-            @stripe={{false}}
-            @frame={{CARD}}
-          />
-        {{/if}}
-      {{/each}}
-    </div>
-  </template>;
+export const PostList: TOC<{
+  Args: { posts: Post[]; link?: string; view?: string };
+}> = <template>
+  <div class="grid grid-flow-dense gap-8 sm:grid-cols-2 lg:grid-cols-3">
+    {{#each @posts as |post index|}}
+      {{#if (isWide index)}}
+        <PostCard
+          @post={{post}}
+          @link={{@link}}
+          @view={{@view}}
+          @sizes={{WIDE_SIZES}}
+          @imageClass="aspect-[3/2] sm:aspect-[2/1]"
+          @stripe={{false}}
+          @frame={{CARD}}
+          class="sm:col-span-2"
+        />
+      {{else}}
+        <PostCard
+          @post={{post}}
+          @link={{@link}}
+          @view={{@view}}
+          @sizes={{SIZES}}
+          @stripe={{false}}
+          @frame={{CARD}}
+        />
+      {{/if}}
+    {{/each}}
+  </div>
+</template>;

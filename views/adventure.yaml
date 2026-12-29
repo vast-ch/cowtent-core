@@ -10,3 +10,13 @@ as: detail
 # named by its description, a number first to put them in order
 # (routes/01 - Up the ridge.gpx)
 map: 'files("^routes/(?:(?<order>\d+) - )?(?<description>.+)\.gpx$")'
+
+# Its gallery, under the map: the photos in the post's gallery folder,
+# each named by its caption, a number first to put them in order
+# (gallery/01 - The view.jpg); the cover and the others without a number
+# where they were taken among them
+gallery: 'files("^gallery/(?:(?<order>\d+) - |cover - )?(?<description>.+)\.(?:avif|jpe?g|png|webp)$", "i")'
+
+# Its cover, above the facts: the photo in the post's gallery folder
+# named cover, its alt text after " - " (gallery/cover - The ridge.jpg)
+cover: 'files("^gallery/cover(?: - (?<description>.+))?\.(?:avif|jpe?g|png|webp)$", "i")'

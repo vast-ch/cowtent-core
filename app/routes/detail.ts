@@ -1,12 +1,13 @@
 import { findPage } from '../content/requests.ts';
-import { ADVENTURE } from '../content/links.ts';
+import { galleryOf } from '../content/gallery.ts';
 import { mapOf } from '../content/route.ts';
 import PostRoute from './post.ts';
 
 /**
  * A post's page, /<page>/<post id>: a page with a view block of a view
  * as: detail (/adventure/<id>, /race/<id>). The whole post, its facts by
- * that view and its routes by the view's map: (lib/views.mjs).
+ * that view, its cover, routes and gallery by the view's cover:, map:
+ * and gallery: (lib/views.mjs).
  */
 export default class DetailRoute extends PostRoute {
   async model({ page_id, post_id }: { page_id: string; post_id: string }) {
@@ -25,13 +26,10 @@ export default class DetailRoute extends PostRoute {
     // Not a post of the view: the 404 page
     if (!model || facts === undefined) return null;
 
-    const [routes, own] = await Promise.all([
+    const [routes, gallery] = await Promise.all([
       mapOf(post_id, view),
-      mapOf(post_id, ADVENTURE),
+      galleryOf(post_id, view),
     ]);
-    const same =
-      routes.map(({ gpx }) => gpx).join('\n') ===
-      own.map(({ gpx }) => gpx).join('\n');
 
     return {
       ...model,
@@ -39,14 +37,9 @@ export default class DetailRoute extends PostRoute {
       page: page_id,
       facts: facts ?? undefined,
       routes,
-      // The photos' routes are the ones of its own page's map
-      gallery: same
-        ? model.gallery
-        : model.gallery.map((photo) => ({
-            ...photo,
-            route: null,
-            along: null,
-          })),
+      // Its view, for its cover
+      view,
+      gallery,
     };
   }
 }

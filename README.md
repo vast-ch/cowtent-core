@@ -44,8 +44,8 @@ site/cover - <alt>.jpg  optional, the sidebar photo, the rest the alt text
 site/favicon.svg        optional, the icon of the site and the app
 languages/<code>.yaml   tag names, and any of the core's words reworded
 posts/<slug>/index.md   a post, at /adventure/<slug>, its photos next to it
-posts/<slug>/cover - <alt>.jpg  its cover: "cover - The ridge at dawn.jpg"
-posts/<slug>/gallery/   its gallery: "01 - The view.jpg", the name the caption
+posts/<slug>/gallery/   its gallery: "01 - The view.jpg", the name the caption;
+                        its cover in it: "cover - The ridge at dawn.jpg"
 posts/<slug>/routes/    its routes on the map above the gallery: "01 - Up the ridge.gpx"
 pages/<slug>/index.md   a page at /page/<slug>; pages/index/index.md the
                         home (/); optional for core's (see below)
@@ -234,7 +234,8 @@ Pages made from posts, in two parts:
 `/<page>/<post id>`, one for every post of its view (without `where:`,
 every post, `listed: false` too). The page says how a post looks, and
 the address says which post: `/race/2023-07-15-e51` is the E51 on the
-race page. Its map is the view's `map:`. Every post's
+race page. Its cover, map and gallery are the view's `cover:`, `map:`
+and `gallery:`. Every post's
 `/adventure/<post id>` is its canonical address, the feed's and a
 Markdown link's (`../2021-06-07-an-teallach/index.md`).
 
@@ -343,6 +344,25 @@ gradient:
   `routes/01 - Up the ridge.gpx`, `routes/02 - The gully.gpx`. Under the
   map, a link to download each: one reads Download the GPX, several each
   by its description.
+
+- `gallery:` is the photos of a detail view's pages, under the map,
+  `files()` the same way, `(?<description>…)` the caption. The numbered
+  ones in their order, each other one where it was taken among them (by
+  its capture time), else last. `cover:` is a post's cover in any view:
+  above the facts on its page, a list's card photo, the feed's and link
+  previews' photo, the first photo `files()` finds, `(?<description>…)`
+  its alt text. Core's views:
+
+  ```yaml
+  gallery: 'files("^gallery/(?:(?<order>\d+) - |cover - )?(?<description>.+)\.(?:avif|jpe?g|png|webp)$", "i")'
+  cover: 'files("^gallery/cover(?: - (?<description>.+))?\.(?:avif|jpe?g|png|webp)$", "i")'
+  ```
+
+  so a post's gallery is its `gallery/` folder, `gallery/01 - The view.jpg`,
+  and its cover the photo in it named `cover`,
+  `gallery/cover - The ridge at dawn.jpg`, in the gallery where it was
+  taken. A page's cover is next to its index.md,
+  `pages/about/cover - Me on a summit.jpg`.
 
 ### Filters
 

@@ -29,8 +29,8 @@ import { ADVENTURE, postOn } from '../content/links.ts';
 // Its address wherever it's named, on whichever page it's shown
 const path = (id: string) => `/${ADVENTURE}/${id}`;
 
-const previewImage = (id: string) => {
-  const cover = postCover(id);
+const previewImage = (id: string, view: string) => {
+  const cover = postCover(id, view);
 
   return cover ? photoUrl(cover.photo) : undefined;
 };
@@ -66,7 +66,7 @@ const Neighbour: TOC<{
       <Head
         @title={{post.title}}
         @description={{post.excerpt}}
-        @image={{previewImage post.id}}
+        @image={{previewImage post.id @model.view}}
         @path={{path post.id}}
         @type="article"
       />
@@ -93,7 +93,7 @@ const Neighbour: TOC<{
           <PostSource @post={{post}} @facts={{@model.facts}} />
         {{/if}}
 
-        {{#let (postCover post.id) as |cover|}}
+        {{#let (postCover post.id @model.view) as |cover|}}
           {{#if cover}}
             <ResponsiveImage
               @src={{cover.photo}}
@@ -164,6 +164,7 @@ const Neighbour: TOC<{
       post: Post;
       newer?: Post;
       older?: Post;
+      view: string;
       gallery: GalleryPhoto[];
       routes: PostRoute[];
       facts?: FactRows;
