@@ -171,7 +171,7 @@ data:
   points: Wegpunkte
   duration: Dauer
   movingTime: Bewegungszeit
-  references: Links
+  references: Referenzen
   year: Jahr
   races: Läufe
   type: Art

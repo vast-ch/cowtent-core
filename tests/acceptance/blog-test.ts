@@ -531,7 +531,7 @@ module('Acceptance | blog', function (hooks) {
     assert
       .dom('[data-test-fact="Grade"] a')
       .hasText('T6', 'a word to filter by, a link to the front page filtered');
-    assert.dom('[data-test-fact="Links"] td').hasText('Route · Strava');
+    assert.dom('[data-test-fact="References"] td').hasText('Route · Strava');
     assert
       .dom('[data-test-fact-route]')
       .exists({ count: 1 }, 'one row for all the routes, the last fact');

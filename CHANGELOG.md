@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **References** heads a post's `references:` in its facts (Referenzen in
+  German).
+
 ## v0.26.0 - 2026-12-29
 
 - **A view block wires its fields to pages:** `links:`, each a field it
