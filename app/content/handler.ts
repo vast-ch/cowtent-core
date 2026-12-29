@@ -1,6 +1,8 @@
 import type { Handler, NextFn } from '@warp-drive/core/request';
 import type { RequestContext } from '@warp-drive/core/types/request';
 
+import home from 'virtual:blog-home';
+
 import { schemas } from './schemas.ts';
 
 /**
@@ -10,6 +12,7 @@ import { schemas } from './schemas.ts';
  *   GET /posts                 all posts, newest first
  *   GET /posts/<id>            one post, with its HTML
  *   GET /pages/<id>            one page, with its HTML
+ *   GET /pages/index           the home, the index view (views/index.yaml)
  *
  * The front matter of every file is bundled; the HTML of a post or page
  * is a separate chunk, loaded when that post is opened.
@@ -60,6 +63,12 @@ const INDEX = {
   posts: byId('posts'),
   pages: byId('pages'),
 };
+
+// The home: a page made of the index view, its HTML loaded when opened
+const HOME = 'virtual:blog-home';
+
+INDEX.pages.set(home.id, { path: HOME, meta: home });
+HTML.pages![HOME] = () => import('virtual:blog-home').then((m) => m.html);
 
 // The front page's: a post with listed: false only has its own page
 // (lib/content.mjs)

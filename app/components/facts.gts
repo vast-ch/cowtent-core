@@ -4,8 +4,6 @@ import { htmlSafe } from '@ember/template';
 
 import { t } from 'ember-intl';
 
-import site from 'virtual:blog-site';
-
 import { routeClasses } from '../content/route-colours.ts';
 import { pickOne } from '../content/table-filter.ts';
 import { Stars } from './stars.gts';
@@ -45,10 +43,9 @@ export const Facts: TOC<{
           <tr data-test-fact={{row.label}} data-fact-key={{row.key}}>
             <th scope="row" class={{TH}}>{{row.label}}</th>
             <td class={{TD}}>{{#if row.filter}}{{#let row.filter as |f|}}
-                  {{! Each a link to the home page (the adventures), picked }}
+                  {{! Each a link to the home (the index view), picked }}
                   {{#each f.values as |value index|}}{{if index ", "}}<LinkTo
-                      @route="page"
-                      @model={{site.home}}
+                      @route="index"
                       @query={{hash filter=(pickOne f.key value)}}
                       data-test-fact-filter={{f.key}}
                     >{{#if row.stars}}<Stars

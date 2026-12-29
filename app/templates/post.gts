@@ -23,7 +23,7 @@ import { wideOf, widthClass } from '../content/width.ts';
 import type { TOC } from '@ember/component/template-only';
 import type { GalleryPhoto } from '../content/gallery.ts';
 import type { PostRoute } from '../content/route.ts';
-import type { Post } from '../content/schemas.ts';
+import type { Facts as FactRows, Post } from '../content/schemas.ts';
 
 const path = (id: string) => `/${id}`;
 
@@ -84,11 +84,15 @@ const Neighbour: TOC<{
         >
           {{post.title}}
         </h1>
-        {{! Each a link to the adventures, filtered by it }}
+        {{! Each a link to the home, filtered by it }}
         <PostTags @post={{post}} class="mt-5" />
 
         {{#if site.showSource}}
-          <PostSource @post={{post}} @routes={{@model.routes}} />
+          <PostSource
+            @post={{post}}
+            @facts={{@model.facts}}
+            @routes={{@model.routes}}
+          />
         {{/if}}
 
         {{#let (postCover post.id) as |cover|}}
@@ -105,8 +109,8 @@ const Neighbour: TOC<{
         {{/let}}
 
         <div class="mt-10 space-y-12">
-          {{#if (or post.facts @model.routes.length)}}
-            <Facts @facts={{post.facts}} @routes={{@model.routes}} />
+          {{#if (or @model.facts @model.routes.length)}}
+            <Facts @facts={{@model.facts}} @routes={{@model.routes}} />
           {{/if}}
 
           {{#if post.html}}
@@ -116,7 +120,7 @@ const Neighbour: TOC<{
           {{#if @model.routes.length}}
             <Route
               @routes={{@model.routes}}
-              @points={{post.facts.points}}
+              @points={{@model.facts.points}}
               @photos={{@model.gallery}}
             />
           {{/if}}
@@ -164,6 +168,7 @@ const Neighbour: TOC<{
       older?: Post;
       gallery: GalleryPhoto[];
       routes: PostRoute[];
+      facts?: FactRows;
     } | null;
   };
 }>;

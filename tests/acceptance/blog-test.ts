@@ -51,7 +51,7 @@ module('Acceptance | blog', function (hooks) {
       .dom('[data-test-facts] a[data-test-fact-filter="rating"]')
       .hasAttribute(
         'href',
-        '/page/adventures?filter=rating%3A%E2%98%85%E2%98%85%E2%98%85%E2%98%85%E2%98%86',
+        '/?filter=rating%3A%E2%98%85%E2%98%85%E2%98%85%E2%98%85%E2%98%86',
         'the rating, a link to the adventures with it picked',
       )
       .hasText('★★★★☆');
@@ -201,9 +201,10 @@ module('Acceptance | blog', function (hooks) {
     assert.dom('[data-test-filter]').doesNotExist();
   });
 
-  test('the address opens the adventures, a list a tag filters', async function (assert) {
+  test('the address opens the index view, a list a tag filters', async function (assert) {
     await visit('/');
-    assert.strictEqual(currentURL(), '/page/adventures', 'home: in site.yaml');
+    assert.strictEqual(currentURL(), '/', 'views/index.yaml, no redirect');
+    assert.dom('h1').hasText('Adventures', 'its label');
 
     await waitFor('[data-test-post]');
     assert.dom('[data-test-post]').exists({ count: 4 });
@@ -255,7 +256,7 @@ module('Acceptance | blog', function (hooks) {
   });
 
   test('the filter is in the address, to bookmark or send', async function (assert) {
-    await visit('/page/adventures');
+    await visit('/');
     await waitFor('[data-test-post]');
     await click('.smart-table-toggle');
     await click(
@@ -268,12 +269,12 @@ module('Acceptance | blog', function (hooks) {
 
     assert.strictEqual(
       currentURL(),
-      '/page/adventures?filter=country%3AScotland',
+      '/?filter=country%3AScotland',
       "by the column's id",
     );
 
     await visit('/about');
-    await visit('/page/adventures?filter=country%3AScotland%3Btags%3AMunro');
+    await visit('/?filter=country%3AScotland%3Btags%3AMunro');
     await waitFor('[data-test-post]');
     assert
       .dom('[data-test-post]')
@@ -290,12 +291,12 @@ module('Acceptance | blog', function (hooks) {
     await click('.smart-table-picked');
     assert.strictEqual(
       currentURL(),
-      '/page/adventures?filter=country%3AScotland',
+      '/?filter=country%3AScotland',
       'a pill takes its value away',
     );
 
     await click('.smart-table-clear');
-    assert.strictEqual(currentURL(), '/page/adventures');
+    assert.strictEqual(currentURL(), '/');
   });
 
   test("a post's tags and facts' words open the adventures, filtered by them", async function (assert) {
@@ -305,7 +306,7 @@ module('Acceptance | blog', function (hooks) {
 
     await waitFor(card);
     await click(`${card} [data-test-post-tag="running"]`);
-    assert.strictEqual(currentURL(), '/page/adventures?filter=tags%3ARunning');
+    assert.strictEqual(currentURL(), '/?filter=tags%3ARunning');
     await waitFor('[data-test-post]');
     assert.dom('.smart-table-count').hasText('1 of 4');
 
@@ -313,16 +314,13 @@ module('Acceptance | blog', function (hooks) {
     await click('[data-test-post-tag="running"]');
     assert.strictEqual(
       currentURL(),
-      '/page/adventures?filter=tags%3ARunning',
+      '/?filter=tags%3ARunning',
       'the same from the post itself',
     );
 
     await visit('/2022-07-03-big-skyrace');
     await click('[data-test-fact-filter="country"]');
-    assert.strictEqual(
-      currentURL(),
-      '/page/adventures?filter=country%3ANorway',
-    );
+    assert.strictEqual(currentURL(), '/?filter=country%3ANorway');
   });
 
   // The sidebar's filters, off while the filters move into the pages
@@ -1064,6 +1062,30 @@ module('Acceptance | blog', function (hooks) {
       .hasText('Trail', 'its front matter is its facts, the race ones too');
   });
 
+  test("a race's title opens its page in the races view: the whole post, the view's facts", async function (assert) {
+    await visit('/page/races?filter=year%3Aall');
+    assert
+      .dom('a[href$="/races/2022-07-03-big-skyrace"]')
+      .exists('its title links there');
+
+    await visit('/races/2022-07-03-big-skyrace');
+
+    assert.strictEqual(currentURL(), '/races/2022-07-03-big-skyrace');
+    assert.dom('h1').hasText('A big skyrace');
+    assert
+      .dom('[data-test-fact="Top"] td')
+      .hasText('25 %', 'a computed column');
+    assert
+      .dom('[data-test-fact="Country"]')
+      .doesNotExist("only the race layout's facts:");
+
+    await visit('/2022-07-03-big-skyrace');
+    assert.dom('[data-test-fact="Country"]').exists('its own page: every key');
+
+    await visit('/races/2021-06-02-second-munro');
+    assert.dom('[data-test-not-found]').exists('not a race: not found');
+  });
+
   test('a table of posts with tabs: a tab a year, the oldest first', async function (assert) {
     await visit('/page/races');
 
@@ -1131,7 +1153,11 @@ module('Acceptance | blog', function (hooks) {
     );
     assert
       .dom('tbody tr:last-child td a', table())
-      .hasAttribute('href', '/2027-06-12-a-planned-trail');
+      .hasAttribute(
+        'href',
+        '/races/2027-06-12-a-planned-trail',
+        'its page in the view',
+      );
     assert.strictEqual(distance(), '142.0 km', 'the total of every row');
     const align = (selector: string) =>
       getComputedStyle(table().querySelector(selector)!).textAlign;

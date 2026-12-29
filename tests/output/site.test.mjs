@@ -13,7 +13,7 @@ import { isListed, readAll } from '../../lib/content.mjs';
 import { coverOf, photosOf } from '../../lib/cover.mjs';
 import { routesOf } from '../../lib/route.mjs';
 import { readSite } from '../../lib/site.mjs';
-import { OWN } from '../../lib/views.mjs';
+import { hasPages, isIn, OWN, readViews } from '../../lib/views.mjs';
 
 const root = resolve(process.env.BLOG_CONTENT ?? '.');
 // Where `cowtent build` writes it (bin/cowtent.mjs): dist where it was run
@@ -43,10 +43,10 @@ const posts = readAll(root, 'posts');
 // listed: false has its page, but isn't on the front page or in the feed
 const listed = posts.filter((post) => isListed(post, post.path));
 
-test('the address opens home:, a list of every post but the unlisted ones', () => {
+test('the address opens the index view, a list of every post but the unlisted ones', () => {
   const html = page('/');
 
-  assert.match(titleOf(html), /^Adventures - /, 'pages/adventures');
+  assert.ok(html.includes('data-table="index"'), 'views/index.yaml');
 
   // The table the list is drawn from (as: list, lib/views.mjs)
   for (const post of posts) {
@@ -101,6 +101,23 @@ for (const post of posts) {
 
     assert.doesNotMatch(html, /href="\/author\//, 'no author byline');
   });
+}
+
+// A post's page in a view (/races/<id>): the whole post, the view's facts,
+// its own page the canonical one
+for (const view of [...readViews(root).values()].filter(hasPages)) {
+  for (const post of posts.filter((one) => isIn(view, one))) {
+    test(`${view.name}/${post.id}`, () => {
+      const html = page(`/${view.name}/${post.id}`);
+
+      assert.equal(titleOf(html), escape(`${post.title} - ${site.title}`));
+      assert.match(
+        html,
+        new RegExp(`<link rel="canonical" href="[^"]*/${post.id}">`),
+        'its own page is the canonical one',
+      );
+    });
+  }
 }
 
 test('drafts are left out', () => {

@@ -1,5 +1,24 @@
 # Changelog
 
+## v0.24.0 - 2026-12-29
+
+- **The home is the index view,** `views/index.yaml`, as Ember calls its
+  home route: the site's address shows its first layout (every post as
+  a list) under its label and width, and its layout `as: detail` is
+  every post's own page. A blog changes its home with its own
+  `views/index.yaml`; `page: index` in the menu links there. No `home:`
+  in site.yaml and no `pages/adventures`.
+- **A post's page in a view,** `/<view>/<post id>`: for each post of a
+  view with a layout `as: detail`, the whole post with that layout's
+  facts. The races view has one, `race`, so a race's title in the races
+  tables opens `/races/<post id>` with its race facts (type, position,
+  top %, winner…). The post's own page stays the canonical one.
+- **`routes:`** in a view picks the GPX files of its posts' pages in it
+  by name, a post without one showing its own route. The races view's
+  is `race*.gpx`: a `race.gpx` next to a race's post, the official
+  course, is on its race page.
+- A view's `width:`, and its name must be a word that isn't `page`.
+
 ## v0.23.0 - 2026-12-29
 
 - **Flat front matter.** A post's data sits at the top beside its title,

@@ -5,13 +5,17 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  detailOf,
+  hasPages,
   readSpec,
   readView,
   readViews,
   renderTable,
+  routeMatches,
   rowsOf,
   valuesOf,
 } from '../../lib/views.mjs';
+import { routesOf } from '../../lib/route.mjs';
 import { readLanguage } from '../../lib/language.mjs';
 import { renderPage } from '../../lib/markdown.mjs';
 import { formatNumber, SEPARATOR, totalOf } from '../../lib/table-format.mjs';
@@ -188,7 +192,8 @@ test('a view block is a table to sort and filter, with its totals', () => {
   assert.match(html, /^<table data-sort="" data-filter="" data-table="races">/);
   assert.match(
     html,
-    /<td data-value="Sky"><a href="\/blog\/sky">Sky<\/a><\/td>/,
+    /<td data-value="Sky"><a href="\/blog\/races\/sky">Sky<\/a><\/td>/,
+    "a race's title links to its page in the view, which has as: detail",
   );
   assert.match(
     html,
@@ -330,7 +335,7 @@ test("as: graph is the charts' data, no table", () => {
 test('a mistake in a view block says what it is', () => {
   assert.throws(
     () => readSpec('view: done', templates, fail),
-    /needs a view:, one of adventures, races/,
+    /needs a view:, one of index, races/,
   );
   assert.throws(
     () => readSpec('view: races\nlayout: soon', templates, fail),
@@ -661,7 +666,7 @@ test('a column without key: is the key of its name in the front matter', () => {
 
 test('a view without where: lists every post on the front page', () => {
   const html = renderTable(
-    readSpec('view: adventures\nlayout: all', templates, fail),
+    readSpec('view: index\nlayout: all', templates, fail),
     {
       posts: [
         {
@@ -715,4 +720,56 @@ test("the package has core's views, which a blog reads from it", () => {
   );
 
   assert.ok(pkg.files.includes('views'), 'views/ is in files');
+});
+
+test("a view with a layout as: detail has a page of each post, but the index's are the posts' own", () => {
+  const views = readViews('/nowhere');
+
+  assert.equal(detailOf(views.get('races')).facts[0], 'location');
+  assert.ok(hasPages(views.get('races')), '/races/<post id>');
+  assert.ok(!hasPages(views.get('index')), '/<post id> itself');
+  assert.ok(
+    !hasPages(readView('huts', { columns: { title: { type: 'title' } } })),
+    'no layout as: detail, no pages',
+  );
+});
+
+test("a view's name is its address, and page is a page's", () => {
+  const blog = mkdtempSync(join(tmpdir(), 'cowtent-'));
+
+  mkdirSync(join(blog, 'views'));
+  writeFileSync(join(blog, 'views', 'page.yaml'), 'columns: { title: {} }\n');
+
+  assert.throws(() => readViews(blog), /a view's name is its address/);
+});
+
+test("routes: picks a view's GPX files by name, else the post's route.gpx", () => {
+  const post = mkdtempSync(join(tmpdir(), 'cowtent-'));
+
+  for (const file of ['route.gpx', 'race.gpx', '02 - race day.gpx', 'x.jpg']) {
+    writeFileSync(join(post, file), '');
+  }
+
+  assert.ok(routeMatches('race*.gpx', 'Race.gpx'));
+  assert.ok(!routeMatches('race*.gpx', 'route.gpx'));
+  assert.deepEqual(routesOf(post), ['route.gpx']);
+  assert.deepEqual(routesOf(post, 'race*.gpx'), ['race.gpx']);
+  assert.deepEqual(
+    routesOf(post, '*race*.gpx'),
+    ['02 - race day.gpx', 'race.gpx'],
+    'numbered first, like the photos',
+  );
+  assert.deepEqual(
+    routesOf(post, 'official.gpx'),
+    ['route.gpx'],
+    'none, its own',
+  );
+  assert.throws(
+    () => readView('r', { routes: 'race', columns: { a: {} } }),
+    /routes: is a GPX file name/,
+  );
+  assert.throws(
+    () => readView('r', { width: 'huge', columns: { a: {} } }),
+    /width must be one of/,
+  );
 });

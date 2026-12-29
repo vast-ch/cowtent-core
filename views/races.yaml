@@ -1,5 +1,5 @@
 # The races a runner runs or signs up for: each a post tagged race
-# (README, "Views of posts"). A column is read by its id from the post's
+# (README, "The home and views of posts"). A column is read by its id from the post's
 # front matter, flat like the rest of it:
 #
 #   title: Matterhorn Ultraks
@@ -30,12 +30,20 @@
 # formatting: green its lowest value, red its highest, and in between by
 # where it is between them, over every race (down: the other way).
 #
+# A race's page in the view, /races/<post id>, is the whole post with
+# the facts of its layout `race` (as: detail), and a race's title in the
+# tables links there. Its route there is a race.gpx next to the post
+# (the official course), where there is one, else its route.gpx.
+#
 # A blog can have its own views/races.yaml instead of this one, or
 # views/<name>.yaml for something else.
 
 # Its posts: the ones tagged race, on the front page or not
 where:
   tags: race
+
+# A race's GPX on its page in the view, else the post's own
+routes: race*.gpx
 
 columns:
   title:
@@ -124,14 +132,17 @@ columns:
 
   finishers:
 
-# A layout picks rows (where), sorts them (sort, - for the other way; by
-# date without it, else by title), picks columns, puts a tab per value of
-# a column above them (tabs, the oldest first, the newest with -; tab:
-# the one it opens on: its name, all for the one with every row, or an
-# expression like a computed column's, worked out in the reader's
-# browser: year(today()) is this year's), or makes a row a value of a
-# column with the others' totals (group), drawn as a table (as: table,
-# the default) or a bar chart a column (as: graph).
+  # A layout picks rows (where), sorts them (sort, - for the other way; by
+  # date without it, else by title), picks columns, puts a tab per value of
+  # a column above them (tabs, the oldest first, the newest with -; tab:
+  # the one it opens on: its name, all for the one with every row, or an
+  # expression like a computed column's, worked out in the reader's
+  # browser: year(today()) is this year's), or makes a row a value of a
+  # column with the others' totals (group), drawn as a table (as: table,
+  # the default) or a bar chart a column (as: graph).
+  links:
+    type: links
+
 layouts:
   # Every race of a year, a tab a year like the sheets of a spreadsheet
   all:
@@ -159,3 +170,25 @@ layouts:
     sort: year
     as: graph
     columns: [races, distance, ascent]
+
+  # A race's page, /races/<post id>: the whole post, these its facts
+  race:
+    as: detail
+    facts:
+      - location
+      - type
+      - distance
+      - ascent
+      - gradient
+      - time
+      - pace
+      - position
+      - starters
+      - percentile
+      - category-position
+      - category-starters
+      - finishers
+      - winner
+      - price
+      - rating
+      - links

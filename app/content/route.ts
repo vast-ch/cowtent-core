@@ -23,3 +23,18 @@ const ROUTES = byFolder(
 export async function routesOf(id: string): Promise<PostRoute[]> {
   return (await ROUTES.get(id)?.()) ?? [];
 }
+
+// Its routes in the views with routes: of their own, where they're others
+const VIEW_ROUTES = byFolder(
+  import.meta.glob<Record<string, PostRoute[]>>('@content/posts/*/index.md', {
+    import: 'viewRoutes',
+  }),
+);
+
+/** Its routes on its page in a view, its own without others there */
+export async function viewRoutesOf(
+  id: string,
+  view: string,
+): Promise<PostRoute[] | undefined> {
+  return (await VIEW_ROUTES.get(id)?.())?.[view];
+}

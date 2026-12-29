@@ -12,7 +12,8 @@ import type { TOC } from '@ember/component/template-only';
 import type { Page } from '../content/schemas.ts';
 import { wideOf, widthClass } from '../content/width.ts';
 
-const path = (id: string) => `/page/${id}`;
+// The home's is the site's address
+const path = (id: string) => (id === 'index' ? '/' : `/page/${id}`);
 
 // Whether the page's title is the name the menu gives it, which a theme
 // may show over the page already (the alps band, SectionName)

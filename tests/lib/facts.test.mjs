@@ -6,7 +6,7 @@ import { readLanguage } from '../../lib/language.mjs';
 import { readView, readViews } from '../../lib/views.mjs';
 
 const language = readLanguage('/nowhere', 'en');
-const adventures = readViews('/nowhere').get('adventures');
+const adventures = readViews('/nowhere').get('index');
 const page = adventures.layouts.post;
 const facts = (meta, view = adventures, layout = page) =>
   factsOf(view, layout, { id: 'a', ...meta }, 'posts/a/index.md', language);
@@ -166,4 +166,21 @@ test('the numbers for the sidebar, as written', () => {
     movingTime: '3:30',
   });
   assert.equal(facts({ title: 'Only a title' }), undefined);
+});
+
+test("on a view's page, only the words the front page filters by link to it", () => {
+  const views = readViews('/nowhere');
+  const races = views.get('races');
+  const [type, rating] = factsOf(
+    races,
+    races.layouts.race,
+    { id: 'a', tags: ['race'], type: 'Trail', rating: 4 },
+    'posts/a/index.md',
+    language,
+    views.get('index'),
+  ).rows.filter((row) => ['type', 'rating'].includes(row.key));
+
+  assert.equal(type.filter, undefined, 'the front page has no type');
+  assert.equal(type.html, 'Trail');
+  assert.deepEqual(rating.filter, { key: 'rating', values: ['★★★★☆'] });
 });
