@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.25.0 - 2026-12-29
+## Unreleased
 
 - **`cowtent optimise` reads an iPhone's HEIC on a Mac,** with the Mac's
   own `sips`, keeping where and when it was taken like any other photo.
