@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.22.1 - 2026-12-29
+
+- **Photos are made 5 times faster**: AVIF at effort 2 instead of 4,
+  the files only 4% bigger. Adventuring Míša's 570 photos didn't make
+  Netlify's 18 minutes; on a laptop they now take 96 s.
+- The photos made are kept between builds in the blog's own
+  `node_modules/.cache/cowtent`, so a new version of the core doesn't
+  make them all again.
+
 ## v0.22.0 - 2026-12-28
 
 - **`cowtent optimise`: photos and routes small enough to keep in git.**

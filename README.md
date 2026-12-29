@@ -86,8 +86,12 @@ and the feed use the 960 px one.
   Adventuring Míša's went from 170 MB to 84 MB, each photo still
   covering 1600×1200 and keeping its GPS and capture time (for the pins
   on the route map and the gallery's order).
-- AVIF is slow to make: that blog builds in about 4 minutes instead of
-  under 1.
+- AVIF is slow to make, so it's made at effort 2 (sharp's default is 4):
+  5 times faster, the files only 4% bigger. The photos made are kept
+  between builds in the blog's `node_modules/.cache/cowtent`, which
+  Netlify keeps too: Adventuring Míša's 570 photos build in 96 s from
+  nothing and 33 s after that, on a laptop. At effort 4 they didn't make
+  Netlify's 18 minutes.
 - `cowtent optimise` (`pnpm optimise` in a blog) makes a blog's photos
   that: AVIF, covering 1600×1200, only GPS and capture time kept, the
   Markdown linking them following (`lib/optimise.mjs`). Its GPX files
