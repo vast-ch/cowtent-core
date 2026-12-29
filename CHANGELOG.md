@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **The site's own files are in `site/`:** `site/index.yaml` (the
+  settings), `site/cover - <alt text>.jpg` (the sidebar photo, named
+  like a post's cover) and `site/favicon.svg`. Core's `site/index.yaml`
+  has every setting at its default, explained; a blog's has the ones it
+  changes. Without a photo, the sidebar has none.
 - **Widths on Frontile's scale:** `width:` is `xs`, `sm`, `md`, `lg`,
   `xl` (narrow to wide) or `full`; without one a post or page is `md`.
   Core's home is `lg`, its races page `full`. The themes' frames have

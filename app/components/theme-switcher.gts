@@ -17,7 +17,7 @@ const SWATCH: Record<string, string> = {
 };
 
 /**
- * With `theme-switcher: true` in site.yaml, the themes to pick from: the
+ * With `theme-switcher: true` in site/index.yaml, the themes to pick from: the
  * page changes on the spot (app/themes/), and the browser remembers
  * the choice for this blog.
  */

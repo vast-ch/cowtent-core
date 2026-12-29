@@ -5,7 +5,7 @@ import site from 'virtual:blog-site';
 import type { TOC } from '@ember/component/template-only';
 
 /**
- * The owner's name, a link to their page when site.yaml has `about:`
+ * The owner's name, a link to their page when site/index.yaml has `about:`
  */
 export const Owner: TOC<{ Element: HTMLElement }> = <template>
   {{#if site.about}}

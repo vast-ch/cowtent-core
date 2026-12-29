@@ -393,7 +393,7 @@ module('Acceptance | blog', function (hooks) {
     assert.dom('[data-test-no-posts]').exists();
   });
 
-  test('the menu links to the pages of site.yaml', async function (assert) {
+  test('the menu links to the pages of site/index.yaml', async function (assert) {
     await visit('/');
     await click('[data-test-explore] a[href="/page/about"]');
 

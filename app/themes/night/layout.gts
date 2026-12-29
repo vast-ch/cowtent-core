@@ -100,13 +100,15 @@ export const Layout: TOC<{
           @route="index"
           class="flex min-w-0 items-center gap-3 font-display text-xl font-semibold text-stone-900"
         >
-          <ResponsiveImage
-            @src={{cover}}
-            @width={{36}}
-            alt=""
-            loading="eager"
-            class="size-9 shrink-0 rounded-full object-cover ring-2 ring-white/20"
-          />
+          {{#if cover}}
+            <ResponsiveImage
+              @src={{cover}}
+              @width={{36}}
+              alt=""
+              loading="eager"
+              class="size-9 shrink-0 rounded-full object-cover ring-2 ring-white/20"
+            />
+          {{/if}}
           <span class="truncate">{{site.title}}</span>
         </LinkTo>
         {{! Explore's links in a row, without its heading and arrows }}

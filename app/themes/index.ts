@@ -19,5 +19,5 @@ export interface Theme {
   PostList: ComponentLike<{ Args: { posts: Post[] } }>;
 }
 
-// The names are lib/themes.mjs's, which site.yaml's `theme:` is checked against
+// The names are lib/themes.mjs's, which site/index.yaml's `theme:` is checked against
 export const THEMES: Record<string, Theme> = { alps, basecamp, night };

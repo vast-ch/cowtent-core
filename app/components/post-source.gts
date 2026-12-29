@@ -125,7 +125,7 @@ const together = modifier((grid: HTMLElement, [html]: [string | undefined]) => {
 });
 
 /**
- * "Show the source" (show-source: true in site.yaml): the post's Markdown
+ * "Show the source" (show-source: true in site/index.yaml): the post's Markdown
  * as written, its syntax coloured (app/content/source.ts), next to the
  * post it makes, the facts and the story, in a full-screen lightbox,
  * scrolled together. On a phone, one above the other.

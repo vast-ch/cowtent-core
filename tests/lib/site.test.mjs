@@ -1,4 +1,4 @@
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -8,23 +8,24 @@ import { readSite } from '../../lib/site.mjs';
 
 function site(yaml) {
   const dir = mkdtempSync(join(tmpdir(), 'cowtent-site-'));
-  writeFileSync(join(dir, 'site.yaml'), yaml);
+  mkdirSync(join(dir, 'site'));
+  writeFileSync(join(dir, 'site', 'index.yaml'), yaml);
 
   return readSite(dir);
 }
 
-test('the theme is alps unless site.yaml picks one it knows', () => {
+test('the theme is alps unless site/index.yaml picks one it knows', () => {
   assert.equal(site('').theme, 'alps');
   assert.equal(site('theme: night').theme, 'night');
   assert.equal(site('theme: nightt').theme, 'alps');
 });
 
-test('the theme switcher is off unless site.yaml turns it on', () => {
+test('the theme switcher is off unless site/index.yaml turns it on', () => {
   assert.equal(site('').themeSwitcher, false);
   assert.equal(site('theme-switcher: true').themeSwitcher, true);
 });
 
-test('"Show the source" is off unless site.yaml turns it on', () => {
+test('"Show the source" is off unless site/index.yaml turns it on', () => {
   assert.equal(site('').showSource, false);
   assert.equal(site('show-source: yes please').showSource, false);
   assert.equal(site('show-source: true').showSource, true);
@@ -46,7 +47,7 @@ function withEnv(env, run) {
   }
 }
 
-test("the address is site.yaml's url:, else the one the host gave the site", () => {
+test("the address is site/index.yaml's url:, else the one the host gave the site", () => {
   const none = {
     SITE_URL: '',
     NETLIFY: '',
@@ -113,4 +114,12 @@ test('the colour scale of tables: two or more colours, the lowest first', () => 
     () => site('scale-colours: [green, red]'),
     /scale-colours must be two or more/,
   );
+});
+
+test("without site/index.yaml every setting is core's", () => {
+  const settings = readSite(mkdtempSync(join(tmpdir(), 'cowtent-site-')));
+
+  assert.equal(settings.title, 'My outdoor blog');
+  assert.equal(settings.language, 'en');
+  assert.deepEqual(settings.navigation, []);
 });

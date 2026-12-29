@@ -1,0 +1,48 @@
+# The blog's settings, each at its default. A blog's own site/index.yaml
+# has the ones it changes; the rest stay as they are here.
+
+# The blog's name, on every page and in the browser's tab
+title: My outdoor blog
+
+# Under the app's icon on a phone; without it, the title
+# short-title: Cowtent
+
+# A line about the blog, under its name and in the feed
+description: ""
+
+# "Written by", under every post
+owner: ""
+
+# Where the site lives, for the feed; a path in it is where the site starts
+# (https://bella.github.io/blog). Netlify, Vercel, Render and GitHub Pages
+# give it by themselves.
+url: ""
+
+# "Send me a note" under posts
+email: ""
+
+# The page "Written by" links to: about is pages/about/index.md
+# about: about
+
+# The links under Explore, each to a page: index is the home
+menu: []
+
+# The words around the posts, and the tags' names: languages/en.yaml
+language: en
+
+# The look: alps, basecamp or night
+theme: alps
+
+# true lets visitors pick a theme
+theme-switcher: false
+
+# true: a post's Markdown next to it, for readers who want to write one
+show-source: false
+
+# The blog's own colours over the theme's, at most seven: colour-1 (links,
+# buttons), colour-2, ...
+colours: []
+
+# The colour scale of tables of posts (scale: in views/*.yaml), two or more:
+# the lowest value's, ..., the highest's, evenly spread in between
+scale-colours: []

@@ -2,7 +2,7 @@ import { byFolder } from './by-folder.ts';
 
 /**
  * A post's Markdown as written, a chunk of its own loaded when the reader
- * opens it; empty without `show-source: true` in site.yaml
+ * opens it; empty without `show-source: true` in site/index.yaml
  * (lib/vite-plugin-blog.mjs).
  */
 const SOURCES = byFolder(

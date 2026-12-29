@@ -35,11 +35,11 @@ The home page (Adventures) of the dummy blog of the tests
 ## A blog's folder
 
 ```
-site.yaml               title, owner, menu, language, theme,
-                        colours (lib/site.mjs)
+site/index.yaml         title, owner, menu, language, theme, colours:
+                        the ones it changes of core's site/index.yaml
+site/cover - <alt>.jpg  optional, the sidebar photo, the rest the alt text
+site/favicon.svg        optional, the icon of the site and the app
 languages/<code>.yaml   tag names, and any of the core's words reworded
-cover.jpg               the sidebar photo
-favicon.svg             optional, the icon of the site and the app
 posts/<slug>/index.md   a post at /<slug>, its photos next to it
 posts/<slug>/cover.jpg  its cover: "cover - The ridge at dawn.jpg", the rest the alt text
 posts/<slug>/gallery/   its gallery: "01 - The view.jpg", the name the caption
@@ -80,7 +80,7 @@ Its `package.json`:
 ## Photos
 
 Every photo (a post's cover, its gallery, the ones in its text, the
-blog's `cover.jpg`) is made in three widths, 480, 960 and 1440 px, as
+blog's sidebar photo) is made in three widths, 480, 960 and 1440 px, as
 AVIF only, at quality 50 (`vite.config.mjs`, `app/content/photo.ts`).
 The browser picks the width it needs. AVIF is what every browser of the
 last years shows; one that doesn't simply shows no photo. Link previews
@@ -175,7 +175,7 @@ theme lists them) and `width: lg`, titled by its words
 place, its width and text its own. A view has no width: it fills the
 room its page gives it. **The view named `index`** is the home's posts,
 and its layout `as: detail` every post's own page, `/<post id>`; a
-blog's own `views/index.yaml` changes both. In `site.yaml`'s menu,
+blog's own `views/index.yaml` changes both. In `site/index.yaml`'s menu,
 `page: index` links to the home.
 
 **A post's page in a view**, `/<view>/<post id>` (`/races/2023-07-15-e51`),
@@ -357,7 +357,7 @@ Höhenmeter`) and has its own views'. A view has no text of its own: a
   ★☆☆☆☆ to ★★★★★, numbers by number, dates by date, text by text.
 - Numbers and dates align right, text left; `scale: up` colours a number
   column from green at its lowest value of every post to red at its
-  highest (`down` the other way round). `scale-colours:` in site.yaml
+  highest (`down` the other way round). `scale-colours:` in site/index.yaml
   puts two or more colours in their place, the lowest's first, spread
   evenly.
 - Every value is checked at build time against its column, in every view
@@ -383,7 +383,7 @@ page `full`.
 
 A blog can live at the root of its host or under a path, like
 `https://vast-ch.github.io/cowtent-starter`. The build takes the path from
-the blog's address (`url:` in site.yaml, or the one its host gives the
+the blog's address (`url:` in site/index.yaml, or the one its host gives the
 build: `SITE_URL` from the GitHub Pages workflow, Netlify's `URL`, Vercel's
 production domain, Render's address; Cloudflare Pages has none, a blog
 there writes `url:`) and uses it for the assets, the app's routes, the
@@ -411,14 +411,14 @@ gets the newest cowtent-core.
 Every word around the posts is in `languages/<code>.yaml` here (`en`,
 `de`), grouped by where it shows up: `sidebar`, `post`, `views`,
 `post.gallery`, `filters`... A blog picks one with `language:` in its
-site.yaml, and its own `languages/<code>.yaml` has the names of its tags
+site/index.yaml, and its own `languages/<code>.yaml` has the names of its tags
 under `tags:` and can reword any of the core's words: its keys win, the rest
 comes from here (lib/language.mjs). A new language is a new file here with
 every key of en.yaml (`tests/lib/language.test.mjs` checks).
 
 ## Themes
 
-`theme:` in site.yaml picks the look, `alps` when it has none:
+`theme:` in site/index.yaml picks the look, `alps` when it has none:
 
 - `alps` - the sidebar on the left with the big photo, the name and the
   tagline; the outline of the Alps over the page with where on the blog it

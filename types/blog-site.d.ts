@@ -1,4 +1,4 @@
-// The blog's site.yaml, read at build time (lib/site.mjs, lib/vite-plugin-blog.mjs)
+// The blog's site/index.yaml, read at build time (lib/site.mjs, lib/vite-plugin-blog.mjs)
 declare module 'virtual:blog-site' {
   const site: {
     title: string;
@@ -34,10 +34,11 @@ declare module 'virtual:blog-limits' {
   export default limits;
 }
 
-// The blog's cover.jpg, the sidebar photo
+// The sidebar photo, site/cover - <alt text>.jpg; undefined without one
 declare module 'virtual:blog-cover' {
   import type { ImageData } from '@responsive-image/core';
 
-  const image: ImageData;
+  const image: ImageData | undefined;
   export default image;
+  export const alt: string;
 }

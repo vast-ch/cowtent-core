@@ -80,13 +80,15 @@ export const Layout: TOC<{
         <div class="space-y-10 px-10 py-12">
           <div data-test-profile>
             <LinkTo @route="index" aria-label={{t "layout.homepage"}}>
-              <ResponsiveImage
-                @src={{cover}}
-                @width={{320}}
-                alt=""
-                loading="eager"
-                class="aspect-square w-full rounded-3xl object-cover shadow-lg ring-1 ring-black/5"
-              />
+              {{#if cover}}
+                <ResponsiveImage
+                  @src={{cover}}
+                  @width={{320}}
+                  alt=""
+                  loading="eager"
+                  class="aspect-square w-full rounded-3xl object-cover shadow-lg ring-1 ring-black/5"
+                />
+              {{/if}}
             </LinkTo>
             <p class="mt-8 font-display text-3xl font-semibold text-stone-900">
               <LinkTo @route="index">{{site.title}}</LinkTo>
