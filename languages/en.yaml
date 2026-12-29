@@ -167,7 +167,6 @@ data:
   location: Location
   points: Points
   duration: Duration
-  movingTime: Moving time
   references: References
   year: Year
   races: Races

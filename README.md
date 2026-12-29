@@ -190,7 +190,7 @@ position: 289
   view's `facts: [location, distance, …]` are its rows in that order,
   computed fields too.
 - The numbers the sidebar filters by are read from `rating`, `distance`,
-  `ascent` and `duration` (else `movingTime`) (`lib/fact-limits.mjs`).
+  `ascent` and `duration` (`lib/fact-limits.mjs`).
 
 ## Pages and views of posts
 
@@ -293,7 +293,7 @@ distance:
   total: sum
   scale: up
 time:
-  key: [duration, movingTime]
+  key: duration
   type: duration
 gradient:
   compute: ascent / (distance * 10)
@@ -303,7 +303,7 @@ gradient:
 
 - A field is read from the front matter key of its name (`distance`),
   or from where its `key:` says (a list for the first that's there:
-  `key: [duration, movingTime]`). Or it's worked out from the others:
+  `key: [price, fee]`). Or it's worked out from the others:
   `compute: ascent / (distance * 10)`, with numbers, the other fields,
   `+ - * /`, parentheses and the functions `year()`, `today()`,
   `count()`, `min()`, `max()`, `round()` (`lib/expression.mjs`).

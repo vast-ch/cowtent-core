@@ -2,7 +2,6 @@ export interface FactValues {
   ascent?: number;
   distance?: number;
   duration?: string;
-  movingTime?: string;
 }
 export const DIMENSIONS: {
   group: string;

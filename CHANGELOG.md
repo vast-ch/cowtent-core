@@ -12,6 +12,8 @@
   `files("^routes/(?:(?<order>\d+) - )?(?<description>.+)\.gpx$")`.
 - **A post's routes are in its `routes/` folder,** `routes/route.gpx` or
   `routes/01 - Up the ridge.gpx`, `routes/02 - The gully.gpx`.
+- **No moving time:** a post's time is its `duration`, in its facts,
+  the sidebar's Time filter and the races' Time column.
 - **The downloads are under the map,** each by its description when
   there are several; the facts are only the front matter's.
 

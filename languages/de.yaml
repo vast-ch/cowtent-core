@@ -169,7 +169,6 @@ data:
   location: Ort
   points: Wegpunkte
   duration: Dauer
-  movingTime: Bewegungszeit
   references: Referenzen
   year: Jahr
   races: Läufe

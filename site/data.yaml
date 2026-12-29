@@ -16,7 +16,7 @@
 # red at its highest (down: the other way).
 #
 # key: reads it from another key, the first there of a list
-# (key: [duration, movingTime]); compute: works it out from the other
+# (key: [price, fee]); compute: works it out from the other
 # fields with + - * /, parentheses and year(), today(), count(), min(),
 # max(), round().
 #
@@ -79,12 +79,8 @@ gradient:
 duration:
   type: duration
 
-movingTime:
-  type: duration
-
-# The duration, else the moving time
 time:
-  key: [duration, movingTime]
+  key: duration
   type: duration
   total: sum
   scale: up
