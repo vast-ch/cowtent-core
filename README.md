@@ -62,13 +62,19 @@ core's; without it, core's is there.
 
 The starter has a copy of each, to look at and change.
 
-### The site folder
+### YAML files
 
-`site/index.yaml` is the settings, and any other `site/<name>.yaml` is
-the setting `<name>:` of it, in a file of its own: `site/menu.yaml` is
-`menu:`, `site/data.yaml` is `data:`. Core's `site/` has every setting;
-a blog's own `site/` changes the ones it names, and its `data:` adds
-fields or takes the place of core's of the same name.
+Every YAML file is read the same way (`lib/yaml.mjs`): the thing called
+`<name>` is `<name>.yaml` or `<name>/index.yaml`, and each
+`<name>/<key>.yaml` next to it is its key `<key>:`, by the same rule.
+So `site/menu.yaml` is `menu:` of `site/index.yaml`, `site/data.yaml`
+its `data:`; a view can be `views/hikes/index.yaml` with
+`views/hikes/columns.yaml`, a language `languages/en/index.yaml` with
+`languages/en/tags.yaml`. A long list or map gets a file of its own.
+
+Core's `site/` has every setting; a blog's own `site/` changes the ones
+it names, and its `data:` adds fields or takes the place of core's of
+the same name.
 
 **The menu** under Explore is `site/menu.yaml`: each entry a `label:`
 and the `page:` it opens (`index` the home), or a `label:` over
@@ -263,7 +269,7 @@ just `view:`).
 
 What each key of the front matter is, the same in every view: core's
 `site/data.yaml`, a blog's own `data:` (in `site/data.yaml`, see
-[The site folder](#the-site-folder)) adding fields or taking the place of
+[YAML files](#yaml-files)) adding fields or taking the place of
 core's of the same name, a whole field at a time.
 
 ```yaml

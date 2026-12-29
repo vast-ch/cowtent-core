@@ -9,9 +9,10 @@
   `filter:` its Filter's, `facts:` a detail view's rows. The words of a
   field are `data.<field>`
   in the language files, a view's own under `views.<view>.data`.
-- **The site folder:** `site/index.yaml` is the settings, any other
-  `site/<name>.yaml` the setting `<name>:` of it. The menu is
-  `site/menu.yaml`.
+- **Every YAML file is read the same way:** `<name>.yaml` or
+  `<name>/index.yaml`, and each `<name>/<key>.yaml` its key `<key>:`, in
+  `site/`, `views/` and `languages/`. The menu is `site/menu.yaml`, the
+  `menu:` of `site/index.yaml`.
 - **A view is one way of showing posts:** no `layouts:`. A view's
   `as:` (table, graph, list or detail), `sort:`, `group:`, `tabs:`,
   `tab:`, `facts:`, `columns:` and `filter:` sit at its top. Core's views are `adventures` (the home's list), `adventure`
