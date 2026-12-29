@@ -190,7 +190,7 @@ test('a view picks its rows and sorts them', () => {
 test('a view block is a table to sort and filter, with its totals', () => {
   const html = renderTable(
     readSpec(
-      'view: races-all\nlink: race\ntabs: null\nwhere: { type: [Sky race, Ultra] }\ncolumns: [title, date, distance, ascent, time]',
+      'view: races-all\nlinks: { title: ../race/index.md, distance: ../adventure/index.md }\ntabs: null\nwhere: { type: [Sky race, Ultra] }\ncolumns: [title, date, distance, ascent, time]',
       templates,
       fail,
     ),
@@ -204,7 +204,17 @@ test('a view block is a table to sort and filter, with its totals', () => {
   assert.match(
     html,
     /<td data-value="Sky"><a href="\/blog\/race\/sky">Sky<\/a><\/td>/,
-    "a race's title links to the page of link:, a race's page",
+    "a race's title opens the page links: says, a race's page",
+  );
+  assert.match(
+    html,
+    /<td data-value="27"[^>]*><a href="\/blog\/adventure\/sky">27.0 km<\/a>/,
+    'each field its own page',
+  );
+  assert.match(
+    html,
+    /<td data-value="2[^"]*">[^<]/,
+    'a field not in links: is no link',
   );
   assert.match(
     renderTable(readSpec('view: races-all\ntabs: null', templates, fail), {
@@ -213,7 +223,7 @@ test('a view block is a table to sort and filter, with its totals', () => {
       link: String,
     }),
     /<td data-value="Sky">Sky<\/td>/,
-    'without link:, no link',
+    'without links:, no link',
   );
   assert.match(
     html,
@@ -368,7 +378,29 @@ test('a mistake in a view block says what it is', () => {
   );
   assert.throws(
     () => readSpec('view: adventures', templates, fail),
-    /a list's posts open a page, say which: link:/,
+    /a list's cards open its title's page/,
+  );
+  assert.throws(
+    () =>
+      readSpec(
+        'view: races-all\nlinks: { country: ../race/index.md }',
+        templates,
+        fail,
+      ),
+    /links: country isn't shown/,
+  );
+  assert.throws(
+    () => readSpec('view: races-all\nlinks: { title: race }', templates, fail),
+    /links: title: "race" is no page/,
+  );
+  assert.throws(
+    () =>
+      readSpec(
+        'view: races-statistics\nlinks: { races: ../race/index.md }',
+        templates,
+        fail,
+      ),
+    /a graph opens no page/,
   );
   assert.throws(
     () => readSpec('view: race\nsort: rating', templates, fail),
@@ -696,7 +728,11 @@ test('a field without key: is the key of its name in the front matter', () => {
 
 test('a view without where: lists every post on the front page', () => {
   const html = renderTable(
-    readSpec('view: adventures\nlink: adventure', templates, fail),
+    readSpec(
+      'view: adventures\nlinks: { title: ../adventure/index.md }',
+      templates,
+      fail,
+    ),
     {
       posts: [
         {

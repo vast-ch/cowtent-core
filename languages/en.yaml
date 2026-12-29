@@ -169,7 +169,7 @@ data:
   points: Points
   duration: Duration
   movingTime: Moving time
-  links: Links
+  references: Links
   year: Year
   races: Races
   type: Type

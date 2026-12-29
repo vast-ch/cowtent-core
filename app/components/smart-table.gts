@@ -145,7 +145,7 @@ export class SmartTable extends Component<{
     filter: boolean;
     /** The rows shown as the theme lists posts, not as a table (as: list) */
     list?: boolean;
-    /** A list's: the page its posts' cards open (link: in its block) */
+    /** A list's: the page its posts' cards open (links: title: in its block) */
     link?: string;
     words: TableWords;
   };

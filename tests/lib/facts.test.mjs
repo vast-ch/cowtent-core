@@ -100,7 +100,7 @@ test('points and links are a type of their own', () => {
       { name: 'Stechelberg', altitude: 910 },
       { name: 'Top', latitude: 46.5188, longitude: 7.82 },
     ],
-    links: { Strava: 'https://www.strava.com/activities/1' },
+    references: { Strava: 'https://www.strava.com/activities/1' },
   });
 
   assert.equal(text(result.rows[0].html), 'Stechelberg (910 m) → Top');

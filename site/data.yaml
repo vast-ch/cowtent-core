@@ -89,8 +89,8 @@ time:
   total: sum
   scale: up
 
-# label: URL, a link each
-links:
+# Where to read more, label: URL, a link each
+references:
   type: links
 
 # A race's: its type in its own words (Trail, Ultra, Sky race)
