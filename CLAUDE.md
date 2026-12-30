@@ -74,6 +74,10 @@ would do without it.
   favicon.svg. What doesn't change while a reader uses the page (the
   filters' ranges, a table's too) is worked out at build time, not in the
   browser.
+- `virtual:blog-search` (`lib/search.mjs`): every listed post's title,
+  excerpt, tag names, facts and story as plain text, imported by the
+  search (`app/components/search.gts`, Frontile's CommandDialog) the
+  first time it opens; a result opens `/adventure/<id>`.
 - A post's or page's story is a component: the plugin writes its
   `index.md.gjs` (`renderTemplate` in `lib/markdown.mjs`, `lib/template.mjs`),
   a template Embroider compiles like any other. HTML stays HTML; a ```view

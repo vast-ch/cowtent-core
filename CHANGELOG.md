@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **Search:** a Search button in every theme, Cmd+K (Ctrl+K) or `/`
+  open a box that finds posts by their title, excerpt, tags, facts and
+  story, the words found marked in a bit of each; a result opens the
+  post's page (#22).
+
 ## v0.32.0 - 2026-12-30
 
 - **A post's excerpt is plain text,** no Markdown: the same words as the

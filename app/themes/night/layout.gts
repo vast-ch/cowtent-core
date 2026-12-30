@@ -8,6 +8,7 @@ import cover from 'virtual:blog-cover';
 import { Explore } from '../../components/explore.gts';
 import { Footer } from '../../components/footer.gts';
 import { MobileNav } from '../../components/mobile-nav.gts';
+import { SearchButton } from '../../components/search.gts';
 // The sidebar's filters, off while the filters move into the pages (as: list)
 // import { TagFilter } from '../../components/tag-filter.gts';
 import { ThemeSwitcher } from '../../components/theme-switcher.gts';
@@ -115,6 +116,9 @@ export const Layout: TOC<{
           menu heading's entries drop down under it on hover or focus }}
         <Explore
           class="ml-auto [&_[aria-hidden=true]]:sr-only [&_[data-menu-group]]:relative [&_[data-menu-group]:focus-within>ul]:pointer-events-auto [&_[data-menu-group]:focus-within>ul]:opacity-100 [&_[data-menu-group]:hover>ul]:pointer-events-auto [&_[data-menu-group]:hover>ul]:opacity-100 [&_[data-menu-group]>span]:cursor-default [&_[data-menu-group]>span]:text-inherit [&_[data-menu-group]>ul]:pointer-events-none [&_[data-menu-group]>ul]:absolute [&_[data-menu-group]>ul]:top-full [&_[data-menu-group]>ul]:right-0 [&_[data-menu-group]>ul]:z-20 [&_[data-menu-group]>ul]:flex-col! [&_[data-menu-group]>ul]:gap-3! [&_[data-menu-group]>ul]:rounded-lg [&_[data-menu-group]>ul]:bg-stone-900 [&_[data-menu-group]>ul]:p-4 [&_[data-menu-group]>ul]:whitespace-nowrap [&_[data-menu-group]>ul]:opacity-0 [&_[data-menu-group]>ul]:shadow-lg [&_h2]:sr-only [&_ul]:mt-0 [&_ul]:flex-row [&_ul]:gap-7 [&_ul]:text-sm"
+        />
+        <SearchButton
+          class="w-40 shrink-0 rounded-full bg-white/10 px-3 py-1.5 text-sm text-stone-700 ring-1 ring-white/15 hover:text-stone-900 hover:ring-white/30"
         />
       </div>
     </nav>

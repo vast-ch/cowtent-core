@@ -45,3 +45,21 @@ declare module 'virtual:blog-cover' {
   const image: ImageData | undefined;
   export default image;
 }
+
+// What the search looks through, every listed post's, the newest first
+// (lib/search.mjs): loaded when the search opens
+declare module 'virtual:blog-search' {
+  const posts: {
+    id: string;
+    title: string;
+    date?: string;
+    excerpt: string;
+    /** Its tags' names */
+    tags: string;
+    /** Its facts' words: location, country, the points' names... */
+    facts: string;
+    /** Its story as plain text */
+    story: string;
+  }[];
+  export default posts;
+}
