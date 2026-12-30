@@ -477,14 +477,19 @@ filter: [hut, distance]
 Every theme has a Search button (on a phone, a magnifying glass in the
 bar at the top), and Cmd+K (Ctrl+K) or `/` opens it on any page. It
 looks through every listed post: its title, excerpt, tags by their
-names, facts (a point's name too) and story, as plain text. Each result
-is a post's title and date, with a bit of where its words were found,
-marked; a word in the title counts the most. A result opens the post's
-page, `/post/<id>`.
+names, facts (a point's name too) and story, as plain text. A post has
+every word typed, or one starting with it, or one with a typo (a letter
+wrong for every five, from four letters up): `lomnd` finds Lomond, `lom`
+too, and `grutschalp` Grütschalp. Each result is a post's title and
+date, with a bit of where its words were found, marked; a word in the
+title counts the most. A result opens the post's page, `/post/<id>`.
 
 The build writes what it looks through (`lib/search.mjs`,
-`virtual:blog-search`), loaded the first time the search opens; the box
-is Frontile's `CommandDialog` (`app/components/search.gts`).
+`virtual:blog-search`), loaded the first time the search opens, and
+[MiniSearch](https://lucaong.github.io/minisearch/) indexes it in the
+browser then, ranks the posts and says which of their words matched
+(`app/content/search.ts`), the words marked; the box is Frontile's
+`CommandDialog` (`app/components/search.gts`).
 
 ## Page width
 

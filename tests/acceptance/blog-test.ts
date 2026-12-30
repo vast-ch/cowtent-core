@@ -1437,7 +1437,7 @@ module('Acceptance | blog', function (hooks) {
     await visit('/');
     await triggerKeyEvent(document.body, 'keydown', '/');
     await waitFor('[data-test-search] input');
-    await fillIn('[data-test-search] input', 'e');
+    await fillIn('[data-test-search] input', 'the');
     await waitFor('[data-test-search-result]');
 
     // A box too short for them all, as on a blog with many posts

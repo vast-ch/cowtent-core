@@ -41,6 +41,26 @@ module('Unit | search', function () {
     );
   });
 
+  test('a typo or the start of a word finds it too, the word in the post marked', function (assert) {
+    const entries = [
+      entry('ben', { title: 'Ben Lomond', story: 'A Munro by Loch Lomond.' }),
+      entry('other', { title: 'The Matterhorn' }),
+    ];
+
+    for (const query of ['lomnd', 'lom', 'LOMOND']) {
+      const [result, more] = search(entries, query);
+
+      assert.strictEqual(result?.id, 'ben', query);
+      assert.strictEqual(more, undefined, `${query}: only it`);
+      assert.strictEqual(marked(result!.titleParts), 'Ben [Lomond]', query);
+    }
+    assert.deepEqual(
+      search(entries, 'lomnd matterhorn'),
+      [],
+      'every word in one post',
+    );
+  });
+
   test('the matches marked, a long text only around them', function (assert) {
     const story = `${'Lorem ipsum dolor. '.repeat(10)}Then Grütschalp, and ${'more words here. '.repeat(10)}`;
     const [result] = search(
