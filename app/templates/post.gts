@@ -116,8 +116,8 @@ const Neighbour: TOC<{
             <Facts @facts={{@model.facts}} />
           {{/if}}
 
-          {{#if (or @model.body post.lead)}}
-            <Prose @body={{@model.body}} @lead={{post.lead}} />
+          {{#if (or @model.body post.excerpt)}}
+            <Prose @body={{@model.body}} @lead={{post.excerpt}} />
           {{/if}}
 
           {{#if @model.routes.length}}

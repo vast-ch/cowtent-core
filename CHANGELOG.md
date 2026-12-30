@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **A post's excerpt is plain text,** no Markdown: the same words as the
+  first paragraph of its page, on its card, when shared and in the feed.
+
 ## v0.31.0 - 2026-12-30
 
 - **A post's excerpt is the first paragraph of its page,** a lead,

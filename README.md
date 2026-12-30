@@ -171,9 +171,9 @@ position: 289
 ```
 
 - The post's own seven keys are what core runs on: the title, the
-  `excerpt` (a sentence or two, Markdown links and emphasis too: the
-  first paragraph of its page, a lead, larger than the story; its text
-  its card's, its description when shared and the feed's), the date (the order of posts, the feed), the tags,
+  `excerpt` (a sentence or two of plain text: the first paragraph of
+  its page, a lead, larger than the story; its card's, its description
+  when shared and the feed's), the date (the order of posts, the feed), the tags,
   `published: false` a draft, `listed: false` off the home, the feed and
   the filters, `width`.
 - Everything else is data. `site/data.yaml` (below) says how a key
