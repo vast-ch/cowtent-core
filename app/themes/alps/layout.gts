@@ -9,6 +9,7 @@ import cover from 'virtual:blog-cover';
 import { Explore } from '../../components/explore.gts';
 import { MobileNav } from '../../components/mobile-nav.gts';
 import { Owner } from '../../components/owner.gts';
+import { SearchButton } from '../../components/search.gts';
 import { SectionName } from '../../components/section-name.gts';
 // The sidebar's filters, off while the filters move into the pages (as: list)
 // import { TagFilter } from '../../components/tag-filter.gts';
@@ -103,6 +104,9 @@ export const Layout: TOC<{
               </p>
             {{/if}}
           </div>
+          <SearchButton
+            class="w-full rounded-full px-4 py-2 text-stone-600 ring-1 ring-stone-300 hover:text-stone-900 hover:ring-colour-1-400"
+          />
           <Explore />
           {{! <TagFilter /> }}
           {{#if site.themeSwitcher}}

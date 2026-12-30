@@ -16,6 +16,7 @@ import cover from 'virtual:blog-cover';
 // import { matchingCount } from '../content/tag-cloud.ts';
 // import { currentTags } from '../content/tag-filter.ts';
 import { Explore } from './explore.gts';
+import { SearchButton } from './search.gts';
 // import { TagFilter } from './tag-filter.gts';
 import { ThemeSwitcher } from './theme-switcher.gts';
 
@@ -114,6 +115,10 @@ export class MobileNav extends Component<{ Element: HTMLDivElement }> {
         {{/if}}
         <span class="truncate">{{site.title}}</span>
       </LinkTo>
+      <SearchButton
+        @compact={{true}}
+        class="-mr-1 ml-auto p-1 text-slate-900"
+      />
     </div>
 
     <Drawer

@@ -477,6 +477,20 @@ filter: [hut, distance]
   it, but not in the lists (`as: list`), the feed or the filters: a race
   not run yet, say.
 
+## Search
+
+Every theme has a Search button (on a phone, a magnifying glass in the
+bar at the top), and Cmd+K (Ctrl+K) or `/` opens it on any page. It
+looks through every listed post: its title, excerpt, tags by their
+names, facts (a point's name too) and story, as plain text. Each result
+is a post's title and date, with a bit of where its words were found,
+marked; a word in the title counts the most. A result opens the post's
+page, `/adventure/<id>`, the address every post has.
+
+The build writes what it looks through (`lib/search.mjs`,
+`virtual:blog-search`), loaded the first time the search opens; the box
+is Frontile's `CommandDialog` (`app/components/search.gts`).
+
 ## Page width
 
 A post or page is `md` wide, a line easy to read. `width:` in its front

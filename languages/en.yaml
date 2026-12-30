@@ -29,6 +29,18 @@ sidebar:
   filters-selected: "{count, plural, one {# filter} other {# filters}}"
   show-posts: "{count, plural, =0 {No adventures} one {Show # adventure} other {Show # adventures}}"
 
+# The search over the posts: its button, the box it opens
+search:
+  button: Search
+  label: Search the posts
+  placeholder: Search the posts…
+  prompt: Type a word from a post's title, story, tags or facts.
+  empty: No posts found.
+  excerpt: Excerpt
+  tags: Tags
+  facts: Facts
+  story: Story
+
 # The filters made from the facts of the posts, under Filters
 filters:
   rating: Rating

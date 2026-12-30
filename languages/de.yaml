@@ -31,6 +31,18 @@ sidebar:
   filters-selected: "{count, plural, one {# Filter} other {# Filter}}"
   show-posts: "{count, plural, =0 {Keine Abenteuer} one {# Abenteuer zeigen} other {# Abenteuer zeigen}}"
 
+# Die Suche in den Beiträgen: ihr Knopf, das Feld, das er öffnet
+search:
+  button: Suchen
+  label: In den Beiträgen suchen
+  placeholder: In den Beiträgen suchen…
+  prompt: Ein Wort aus dem Titel, dem Text, den Tags oder den Fakten eines Beitrags.
+  empty: Keine Beiträge gefunden.
+  excerpt: Auszug
+  tags: Tags
+  facts: Fakten
+  story: Text
+
 # Die Filter aus den Fakten der Beiträge, unter Filter
 filters:
   rating: Bewertung

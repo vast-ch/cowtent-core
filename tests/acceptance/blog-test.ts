@@ -2,6 +2,7 @@ import { module, skip, test } from 'qunit';
 import {
   click,
   currentURL,
+  fillIn,
   find,
   triggerEvent,
   triggerKeyEvent,
@@ -1412,5 +1413,39 @@ module('Acceptance | blog', function (hooks) {
 
     await click('[data-test-lightbox-close]');
     assert.dom('[data-test-source]').doesNotExist();
+  });
+
+  test('the search: a key opens it, a result opens its post', async function (assert) {
+    await visit('/page/about');
+    await triggerKeyEvent(document.body, 'keydown', '/');
+    await waitFor('[data-test-search] input');
+
+    await fillIn('[data-test-search] input', 'first munro');
+    await waitFor('[data-test-search-result]');
+
+    assert
+      .dom('[data-test-search-result]')
+      .exists({ count: 2 }, 'both words in each, in any field');
+    assert
+      .dom('[data-test-search-result] mark')
+      .exists('the words found are marked');
+
+    await fillIn('[data-test-search] input', 'nothing like this');
+    await waitFor('[role=status]');
+    assert.dom('[data-test-search-result]').doesNotExist();
+
+    await fillIn('[data-test-search] input', 'scramble');
+    await waitFor('[data-test-search-result]');
+    await click('[data-test-search-result]');
+
+    assert.strictEqual(currentURL(), SCRAMBLE, "the post's page");
+    assert.dom('[data-test-search] input').doesNotExist('and it closes');
+  });
+
+  test('a button in the theme opens the search', async function (assert) {
+    await visit('/');
+    await click('[data-test-search-button]:not([aria-label])');
+
+    assert.dom('[data-test-search] input').isFocused();
   });
 });
