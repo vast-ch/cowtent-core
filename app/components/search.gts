@@ -103,7 +103,14 @@ export class SearchDialog extends Component {
       <c.Input />
       <c.List>
         <:item as |i|>
-          <i.Item @key={{i.key}} @textValue={{i.label}} data-test-search-result>
+          {{! A result is as high as its lines: the list, a scrolling flex
+          column, would squeeze many of them into each other }}
+          <i.Item
+            @key={{i.key}}
+            @textValue={{i.label}}
+            class="shrink-0"
+            data-test-search-result
+          >
             <div class="min-w-0 py-1 whitespace-normal">
               <div class="flex items-baseline justify-between gap-3">
                 <span class="font-semibold"><Marked

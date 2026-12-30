@@ -16,7 +16,6 @@ import {
   coverFile,
   galleryFiles,
   mapFiles,
-  OWN,
   postViewOf,
   readPostViews,
   readViews,
@@ -103,13 +102,9 @@ for (const post of posts) {
       );
     }
 
-    // The front matter's facts, as a table before the story: every key
-    // but the post's own (lib/facts.mjs)
-    assert.equal(
-      /data-test-facts/.test(html),
-      Object.keys(post).some((key) => !OWN.includes(key)),
-      'facts table',
-    );
+    // The front matter's facts, as a table before the story: its date
+    // first, then every key but the post's own (lib/facts.mjs)
+    assert.match(html, /data-test-facts/, 'facts table');
 
     // Its view's gallery:, each photo a link to its largest AVIF
     // (1440 px, or less for a smaller original)

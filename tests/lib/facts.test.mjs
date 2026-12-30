@@ -21,7 +21,7 @@ const facts = (meta, view = post) =>
 const rows = (meta, ...more) =>
   facts(meta, ...more).rows.map(({ label, parts }) => [label, textOf(parts)]);
 
-test("a post's page shows every key of its front matter, in its order, but the post's own, then what's worked out from them", () => {
+test("a post's page shows its date, every key of its front matter in its order but the post's own, then what's worked out from them", () => {
   assert.deepEqual(
     rows({
       title: 'E51',
@@ -38,6 +38,7 @@ test("a post's page shows every key of its front matter, in its order, but the p
       Parking: '[Grimsel](https://example.com)',
     }),
     [
+      ['Date', '15 Jul 2023'],
       ['Location', 'Grindelwald'],
       ['Distance', '53.0 km'],
       ['Altitude gain', '2783 m'],
@@ -95,7 +96,7 @@ test('the words the home filters by link to it, the stars too', () => {
   assert.deepEqual(rating.filter, { key: 'rating', values: ['★★★★☆'] });
 });
 
-test('points and links are a type of their own', () => {
+test("points are the map's, not a row; links a type of their own", () => {
   const result = facts({
     points: [
       { name: 'Stechelberg', altitude: 910 },
@@ -104,8 +105,12 @@ test('points and links are a type of their own', () => {
     references: { Strava: 'https://www.strava.com/activities/1' },
   });
 
-  assert.equal(textOf(result.rows[0].parts), 'Stechelberg (910 m) → Top');
-  assert.deepEqual(result.rows[1].parts, [
+  assert.deepEqual(
+    result.rows.map((row) => row.key),
+    ['references'],
+    'no row of points',
+  );
+  assert.deepEqual(result.rows[0].parts, [
     {
       tag: 'a',
       href: 'https://www.strava.com/activities/1',

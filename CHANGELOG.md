@@ -25,6 +25,12 @@
     percentile), its links last.
   - A view's own words are `views: lists: <name>:` and
     `views: posts: <name>:` in the language files.
+- **A post's date is its first fact,** not a line above its title, in
+  every theme. Its `points:` are its map's pins, not a row of its facts.
+- **Show the source is after the article,** below the story, the map and
+  the photos.
+- **Search results are as high as their lines:** with many results, they
+  no longer squeeze into each other.
 
 ## v0.32.0 - 2026-12-30
 

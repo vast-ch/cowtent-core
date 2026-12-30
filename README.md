@@ -182,8 +182,9 @@ position: 289
   shown like its value, so a misspelt one is a row of its own, not a
   mistake.
 - **The fact box** before the story is its post view's (`lib/facts.mjs`):
-  core's `views/posts/index.yaml` has no `facts:`, so it shows every key
-  but the post's own, in the order written, then each field worked out
+  core's `views/posts/index.yaml` has no `facts:`, so it shows the date
+  first, then every key but the post's own and `points:`, in the order
+  written, then each field worked out
   from them (`compute:`, like gradient, pace and percentile; not `year`,
   from the date, or `count()`) that the post has what for, then its
   links. A key looks like
@@ -191,9 +192,9 @@ position: 289
   the home's view has in its `filter:` links to the home filtered by
   it), or like its value without one: text, Markdown links too; a number
   with its decimals; `h:mm` or `h:mm:ss` a duration; a date; a URL a
-  link; a list; `points:` the places on the way (`name`, `altitude`,
-  `link`, `latitude`, `longitude`, a pin each on the route's map); a map
-  of links (`label: URL`). Its label is the field's words, else the
+  link; a list; a map of links (`label: URL`). `points:`, the places on
+  the way (`name`, `altitude`, `link`, `latitude`, `longitude`), is no
+  row: a pin each on the route's map. Its label is the field's words, else the
   key: `category-position` reads Cat. position, `Parking` as it is. A
   post view's `facts: [location, distance, …]` are its rows in that
   order, computed fields too.

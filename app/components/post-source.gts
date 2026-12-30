@@ -170,7 +170,7 @@ export class PostSource extends Component<{
   <template>
     <button
       type="button"
-      class="mt-5 inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-stone-600 ring-1 ring-stone-300 hover:text-colour-1-700 hover:ring-colour-1-300"
+      class="mt-12 inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium text-stone-600 ring-1 ring-stone-300 hover:text-colour-1-700 hover:ring-colour-1-300"
       data-test-show-source
       {{on "click" this.open}}
     >

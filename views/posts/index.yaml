@@ -1,10 +1,10 @@
 # A post's page (/post/<post id>), for every post, listed: false too: the
-# whole post, its facts first. Every key of the front matter but its
-# title, date, tags and excerpt is a row, in the order written, each
-# looking like its field says (site/data.yaml), or like its value without
-# one; then each field worked out from them (compute:, like pace), when
-# the post has what it needs. A post with view: <name> is drawn by
-# views/posts/<name>.yaml instead.
+# whole post, its facts first. Its date is the first row, then every key
+# of the front matter but its title, tags, excerpt and points (the pins
+# on its map), in the order written, each looking like its field says
+# (site/data.yaml), or like its value without one; then each field worked
+# out from them (compute:, like pace), when the post has what it needs.
+# A post with view: <name> is drawn by views/posts/<name>.yaml instead.
 
 # The routes on its map: the GPX files in the post's routes folder, each
 # named by its description, a number first to put them in order
