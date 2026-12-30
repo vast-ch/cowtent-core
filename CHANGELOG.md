@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.31.0 - 2026-12-30
 
 - **A post's excerpt is the first paragraph of its page,** a lead,
   larger than the story after it, in every theme. It can have Markdown
