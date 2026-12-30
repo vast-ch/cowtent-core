@@ -37,8 +37,8 @@ test('<name>.yaml or <name>/index.yaml, each <name>/<key>.yaml its key', () => {
 
 test('a view and a language can be folders too', () => {
   const blog = folder({
-    'views/hikes/index.yaml': 'as: table\n',
-    'views/hikes/columns.yaml': '- title\n- distance\n',
+    'views/lists/hikes/index.yaml': 'as: table\n',
+    'views/lists/hikes/columns.yaml': '- title\n- distance\n',
     'languages/en/tags.yaml': 'alp: Alp\n',
   });
 

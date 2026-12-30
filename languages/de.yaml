@@ -203,17 +203,15 @@ data:
   category-starters: Kat. gestartet
   finishers: Im Ziel
 
-# Die eigenen Wörter einer Ansicht, wo sie nicht die aller sind
+# Die eigenen Wörter einer Ansicht, wo sie nicht die aller sind:
+# views/lists/<Name> unter lists:, views/posts/<Name> unter posts:
 views:
-  races-all:
-    data:
-      title: Lauf
-      location: Wo
-      ascent: Aufstieg
-  races-statistics:
-    data:
-      ascent: Aufstieg
-  race:
-    data:
-      location: Wo
-      ascent: Aufstieg
+  lists:
+    races-all:
+      data:
+        title: Lauf
+        location: Wo
+        ascent: Aufstieg
+    races-statistics:
+      data:
+        ascent: Aufstieg

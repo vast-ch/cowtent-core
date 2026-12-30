@@ -20,11 +20,6 @@ export type ViewData =
       /** Its columns sort, it has a Filter (a view block's both) */
       sort: boolean;
       filter: boolean;
-      /** Its view, a list's posts' covers its cover: (none for a table
-       * written in Markdown) */
-      view?: string;
-      /** A list's: the page its posts' cards open (links: title:) */
-      link?: string;
       /** A list's: its posts a page at a time, this many a page (per-page:) */
       perPage?: number;
       data: TableData;
@@ -68,9 +63,7 @@ export const ViewBlock: TOC<{ Args: { view: ViewData } }> = <template>
         @sort={{table.sort}}
         @filter={{table.filter}}
         @list={{isList table}}
-        @link={{table.link}}
         @perPage={{table.perPage}}
-        @view={{table.view}}
         @words={{hash
           filter=(t "post.table.filter")
           clear=(t "post.table.clear")

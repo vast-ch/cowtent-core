@@ -18,15 +18,13 @@ const isWide = (index: number) => index % 7 === 0 || index % 7 === 4;
  * no stripe.
  */
 export const PostList: TOC<{
-  Args: { posts: Post[]; link?: string; view?: string };
+  Args: { posts: Post[] };
 }> = <template>
   <div class="grid grid-flow-dense gap-8 sm:grid-cols-2 lg:grid-cols-3">
     {{#each @posts as |post index|}}
       {{#if (isWide index)}}
         <PostCard
           @post={{post}}
-          @link={{@link}}
-          @view={{@view}}
           @sizes={{WIDE_SIZES}}
           @imageClass="aspect-[3/2] sm:aspect-[2/1]"
           @stripe={{false}}
@@ -36,8 +34,6 @@ export const PostList: TOC<{
       {{else}}
         <PostCard
           @post={{post}}
-          @link={{@link}}
-          @view={{@view}}
           @sizes={{SIZES}}
           @stripe={{false}}
           @frame={{CARD}}

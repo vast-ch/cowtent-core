@@ -1,5 +1,5 @@
 # Every race, a tab a year like the sheets of a spreadsheet: each race a
-# post tagged race. The page pages/races-all/index.md shows it. A race's
+# post tagged race, its name opening its post. The page pages/races-all/index.md shows it. A race's
 # fields, flat in its front matter (site/data.yaml says what each one is):
 #
 #   title: Matterhorn Ultraks
