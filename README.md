@@ -1,7 +1,7 @@
 # cowtent-core
 
 **cowtent** = cow + tent = content, the platform of an outdoor blog. Markdown posts with photos, a gallery,
-flat front matter shown as facts (distance, ascent, time), checklists, tables that sort and filter, views of posts (lists, tables, graphs and pages, each with its filter), a post's Markdown next to it, a post's routes on OpenStreetMap, in 3D too, with their points and photos, tags and filters, themes, an RSS feed,
+flat front matter shown as facts (distance, ascent, time), checklists, tables that sort and filter, views of posts (lists, tables, graphs and pages, each with its filter), a post's Markdown next to it, a post's routes on OpenStreetMap, in 3D too, with their points and photos, tags and filters, themes, an RSS feed (each post its title, excerpt, photo and link),
 prerendered to a static site. Ember 7 (compatless) on Vite, WarpDrive,
 Tailwind CSS 4.
 
@@ -154,8 +154,9 @@ and the feed use the 960 px one.
 Flat: every key at the top, the post's own and its data side by side.
 
 ```yaml
-title: E51 # the post's own: title, date, tags,
-date: 2023-07-15 # published, listed, width
+title: E51 # the post's own: title, excerpt, date,
+excerpt: My first ultra in the Alps. # tags, published, listed, width
+date: 2023-07-15
 tags: [race, trail-running]
 location: Grindelwald # its data: any key, any value
 country: Switzerland
@@ -169,9 +170,11 @@ type: Trail
 position: 289
 ```
 
-- The post's own six keys are what core runs on: the title, the date
-  (the order of posts, the feed), the tags, `published: false` a draft,
-  `listed: false` off the home, the feed and the filters, `width`.
+- The post's own seven keys are what core runs on: the title, the
+  `excerpt` (a sentence or two: its card, its description when shared,
+  the feed), the date (the order of posts, the feed), the tags,
+  `published: false` a draft, `listed: false` off the home, the feed and
+  the filters, `width`.
 - Everything else is data. `site/data.yaml` (below) says how a key
   looks; nothing says which keys there may be. A key it doesn't know is
   shown like its value, so a misspelt one is a row of its own, not a
@@ -189,8 +192,12 @@ position: 289
   key: `category-position` reads Cat. position, `Parking` as it is. A
   view's `facts: [location, distance, …]` are its rows in that order,
   computed fields too.
-- The numbers the sidebar filters by are read from `rating`, `distance`,
-  `ascent` and `duration` (`lib/fact-limits.mjs`).
+- The home's Filter is its view's `filter:` (core's `adventures`: tags,
+  country, region, grade, fun, rating, distance, ascent, gradient,
+  time). The ranges of `rating`, `distance`, `ascent` and `duration` for
+  the sidebar's filters are worked out at build time
+  (`lib/fact-limits.mjs`); the sidebar's filters are switched off for
+  now.
 
 ## Pages and views of posts
 
@@ -389,17 +396,20 @@ gradient:
   table: full width, the groups along the bottom (the years), each bar
   the group's total by the field's `total:` (`sum` adds up, `avg` the
   mean, `min`, `max`, `count`), its unit in brackets in the title
-  (`Distance [km]`). The build writes no table, only the charts' data in
-  `data-graph` (titles, what each says to a screen reader, the bars'
-  numbers), and the browser draws them with Chart.js
-  (`app/content/table-graph.ts`, loaded only on a page with a graph),
-  each chart in the next of the theme's colours (colour-1, colour-2...).
+  (`Distance [km]`). The build writes no table, only the charts' data
+  (titles, what each says to a screen reader, the bars' numbers).
+  `ViewBlock`'s template draws a figure a chart, its title and its
+  canvas, prerendered too; in the browser Chart.js draws the bars on the
+  canvas (`app/content/table-graph.ts`, loaded only on a page with a
+  graph), each chart in the next of the theme's colours (colour-1,
+  colour-2...), its grid a faint line of the text's colour.
 - `as: list` draws the rows as the theme lists posts (its
   `post-list.gts`), with the view's tabs and filter over them: core's
   `adventures`, the home, newest first, filtered by tags, rating and
-  ranges of distance, altitude gain, gradient and time. The build writes
-  the table hidden, with each row's post (`data-post`) and the page its
-  cards open (`data-link`); the browser draws the list from it.
+  ranges of distance, altitude gain, gradient and time. The build gives
+  it each row's post and the page its cards open (`links: title:`); the
+  theme's list draws the cards from them, in the prerender and in the
+  browser alike.
 - `as: detail` is a post's page, its fact box (above): `facts:` its
   rows, else every key.
 - `tabs:` puts a tab per value of a field above the table, like the
@@ -458,8 +468,8 @@ filter: [hut, distance]
 - Every value is checked at build time against its field, in every view
   its post is a row of, and a mistake says which post and key:
   `position must be a plain number, got "third"`.
-- The table is written at build time (`lib/views.mjs`): the prerender
-  and the feed have it, and in the browser it's the table that sorts and
+- The table's data is made at build time (`lib/views.mjs`): the
+  prerender draws it, and in the browser it's the table that sorts and
   filters (`app/components/smart-table.gts`), its footer the totals of the
   rows the filter leaves.
 - A post with `listed: false` has its page and is in the views that pick

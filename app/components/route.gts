@@ -8,7 +8,13 @@ import { modifier } from 'ember-modifier';
 
 import { routeClasses } from '../content/route-colours.ts';
 import { nearView, routeMap } from '../content/route-map.ts';
+import {
+  ProfileWalk,
+  profileOf,
+  profilePhotos,
+} from '../content/route-profile.ts';
 import { Lightbox } from './lightbox.gts';
+import { RouteProfile } from './route-profile.gts';
 
 import type Owner from '@ember/owner';
 import type { GalleryPhoto } from '../content/gallery.ts';
@@ -19,12 +25,18 @@ import type {
   MapState,
   RouteMap,
 } from '../content/route-map.ts';
+import type { Profile } from '../content/route-profile.ts';
 import type { Point } from '../content/schemas.ts';
 import type PostViewService from '../services/post-view.ts';
 
 // The colour of its line on the map (app/content/route-colours.ts)
 const dot = (index: number) =>
   `mr-1 inline-block size-2.5 rounded-full ${routeClasses(index).bg}`;
+
+// The room kept along the map's bottom for the altitude profile, more with
+// the photos' pins on it (with-photos)
+const PROFILE_HEIGHT =
+  '[--profile-height:5.5rem] sm:[--profile-height:7rem] has-[.with-photos]:[--profile-height:7.25rem] sm:has-[.with-photos]:[--profile-height:9rem]';
 
 interface Args {
   routes: PostRoute[];
@@ -36,9 +48,9 @@ interface Args {
  * The post's routes on OpenStreetMap, above the gallery, each in its
  * colour (app/content/route-colours.ts): the tracks,
  * the points of the facts with a latitude and longitude, and the gallery's
- * photos where they were taken (app/content/route-map.ts). The link to
- * the route on openstreetmap.org is the map until it's drawn; the file to
- * download and that link are in the facts (app/components/facts.gts).
+ * photos where they were taken (app/content/route-map.ts), and along
+ * its bottom the altitude profile (app/components/route-profile.gts),
+ * when the tracks have elevations. Under it, the files to download.
  *
  * It's one map: drawn once it's about to scroll into view, or at once
  * when its lightbox opens first, and moved into the lightbox and back as
@@ -50,10 +62,44 @@ export class Route extends Component<{ Args: Args }> {
 
   map?: Promise<RouteMap>;
   page?: HTMLElement;
+  /** Where on the profile, the same on the page and in the lightbox */
+  walk?: ProfileWalk;
 
   constructor(owner: Owner, args: Args) {
     super(owner, args);
-    registerDestructor(this, () => void this.map?.then((map) => map.remove()));
+
+    const profiles = args.routes.map((route) => profileOf(route.track));
+
+    if (
+      profiles.length > 0 &&
+      profiles.every((profile): profile is Profile => profile !== undefined)
+    ) {
+      this.walk = new ProfileWalk(profiles, {
+        at: (point, walking) =>
+          void this.map?.then((map) => map.walkTo(point?.lngLat, walking)),
+        zoomed: (route) => void this.map?.then((map) => map.fitRoute(route)),
+      });
+    }
+
+    registerDestructor(this, () => {
+      this.walk?.pause();
+      void this.map?.then((map) => map.remove());
+    });
+  }
+
+  /** The gallery's photos on the profile */
+  get profilePhotos() {
+    return this.walk
+      ? profilePhotos(this.walk.profiles, this.args.photos ?? [])
+      : [];
+  }
+
+  get showsProfile() {
+    return !this.postView.mapState.hidden.includes('profile');
+  }
+
+  get profileWithPhotos() {
+    return !this.postView.mapState.hidden.includes('photos');
   }
 
   get on(): MapEvents {
@@ -62,16 +108,8 @@ export class Route extends Component<{ Args: Args }> {
       switched: this.postView.switched,
       photo: this.postView.showPhoto,
       enlarge: () => this.postView.showMap(),
+      dragged: () => this.walk?.pause(),
     };
-  }
-
-  get tracks() {
-    return JSON.stringify(this.args.routes.map((route) => route.track));
-  }
-
-  /** Until the map is drawn, the link to the first route on openstreetmap.org */
-  get mapLink() {
-    return this.args.routes[0]?.map;
   }
 
   get isMany() {
@@ -85,8 +123,10 @@ export class Route extends Component<{ Args: Args }> {
   /** The map, drawn in `place` if it isn't yet */
   draw(place: HTMLElement, labels: LayerLabels, inLightbox: boolean) {
     this.map ??= routeMap(place, {
+      tracks: this.args.routes.map((route) => route.track),
       points: this.args.points,
       photos: this.args.photos,
+      profile: this.walk !== undefined,
       labels,
       inLightbox,
       eager: true,
@@ -161,13 +201,26 @@ export class Route extends Component<{ Args: Args }> {
 
         <figure class="route mt-6">
           <div
-            class="route-map isolate flex aspect-[16/15] w-full items-center justify-center overflow-hidden rounded-2xl bg-stone-100 font-sans sm:aspect-[16/10]"
-            data-tracks={{this.tracks}}
+            class="route-map relative isolate flex aspect-[16/15] w-full items-center justify-center overflow-hidden rounded-2xl bg-stone-100 font-sans sm:aspect-[16/10]
+              {{PROFILE_HEIGHT}}"
             role="region"
             aria-labelledby="route-title"
             {{this.onPage labels}}
           >
-            <a href={{this.mapLink}}>{{t "post.route.map"}}</a>
+            {{#unless this.isOpen}}
+              {{#if this.walk}}
+                {{#if this.showsProfile}}
+                  <RouteProfile
+                    @walk={{this.walk}}
+                    @photos={{this.profilePhotos}}
+                    @labels={{labels}}
+                    @withPhotos={{this.profileWithPhotos}}
+                    @ringed={{this.postView.mapState.shown}}
+                    @onPhoto={{this.postView.showPhoto}}
+                  />
+                {{/if}}
+              {{/if}}
+            {{/unless}}
           </div>
         </figure>
 
@@ -202,12 +255,25 @@ export class Route extends Component<{ Args: Args }> {
           {{#if this.isOpen}}
             <div class="flex min-h-0 flex-1 px-4 pb-4 sm:px-16" data-beside>
               <div
-                class="route-map route-map-lightbox isolate min-h-0 w-full flex-1 overflow-hidden rounded-xl bg-stone-100 font-sans"
-                data-tracks={{this.tracks}}
+                class="route-map route-map-lightbox relative isolate min-h-0 w-full flex-1 overflow-hidden rounded-xl bg-stone-100 font-sans
+                  {{PROFILE_HEIGHT}}"
                 role="region"
                 aria-label={{t "post.route.map"}}
                 {{this.inLightbox labels}}
-              ></div>
+              >
+                {{#if this.walk}}
+                  {{#if this.showsProfile}}
+                    <RouteProfile
+                      @walk={{this.walk}}
+                      @photos={{this.profilePhotos}}
+                      @labels={{labels}}
+                      @withPhotos={{this.profileWithPhotos}}
+                      @ringed={{this.postView.mapState.shown}}
+                      @onPhoto={{this.postView.showPhoto}}
+                    />
+                  {{/if}}
+                {{/if}}
+              </div>
             </div>
           {{/if}}
         </Lightbox>

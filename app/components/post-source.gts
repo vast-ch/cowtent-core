@@ -12,6 +12,7 @@ import { Lightbox } from './lightbox.gts';
 import { Prose } from './prose.gts';
 
 import type { ComponentLike } from '@glint/template';
+import type { Token } from '../content/source.ts';
 import type { Facts as FactRows, Post } from '../content/schemas.ts';
 
 type Pair = [markdown: number, post: number];
@@ -24,12 +25,16 @@ const offset = (pane: HTMLElement, element: HTMLElement) =>
 
 /**
  * The places that belong together, as scroll positions of each side: the
- * front matter's first fact and the facts table, then each block of the
- * story and the line of the Markdown it starts on (data-source-line, from
- * lib/markdown.mjs), from the tops to the ends. Measured anew each time:
- * photos that load change the heights.
+ * front matter's first fact (`first`) and the facts table, then each block
+ * of the story and the line of the Markdown it starts on (data-source-line,
+ * from lib/markdown.mjs), from the tops to the ends. Measured anew each
+ * time: photos that load change the heights.
  */
-function pairsOf(markdown: HTMLElement, post: HTMLElement): Pair[] {
+function pairsOf(
+  markdown: HTMLElement,
+  post: HTMLElement,
+  first: string | undefined,
+): Pair[] {
   const lines = [...markdown.querySelectorAll<HTMLElement>('.line')];
   const end: Pair = [
     markdown.scrollHeight - markdown.clientHeight,
@@ -38,8 +43,6 @@ function pairsOf(markdown: HTMLElement, post: HTMLElement): Pair[] {
   const pairs: Pair[] = [[0, 0]];
   const facts = post.querySelector<HTMLElement>('[data-test-facts]');
   // The facts are the front matter's keys: the first one's line
-  const first =
-    facts?.querySelector<HTMLElement>('[data-fact-key]')?.dataset.factKey;
   const factsLine = first
     ? lines.find((line) => line.textContent.startsWith(`${first}:`))
     : undefined;
@@ -50,14 +53,9 @@ function pairsOf(markdown: HTMLElement, post: HTMLElement): Pair[] {
   for (const block of post.querySelectorAll<HTMLElement>(
     '[data-source-line]',
   )) {
-    // A sortable table is shown by what's before its own, hidden one
-    const shown = block.hidden
-      ? (block.previousElementSibling as HTMLElement | null)
-      : block;
     const line = lines[Number(block.dataset['sourceLine']) - 1];
 
-    if (shown && line)
-      pairs.push([offset(markdown, line), offset(post, shown)]);
+    if (line) pairs.push([offset(markdown, line), offset(post, block)]);
   }
 
   // Both ends together, and only forwards on both sides
@@ -84,11 +82,11 @@ function across(pairs: Pair[], at: number, from: 0 | 1): number {
  * Either side scrolled, the other follows to the same place. Its own
  * scroll, caused by this, doesn't scroll back.
  */
-const together = modifier((grid: HTMLElement, [html]: [string | undefined]) => {
-  if (!html) return;
-
-  const markdown = grid.querySelector<HTMLElement>('[data-test-source]')!;
-  const post = grid.querySelector<HTMLElement>('[data-test-source-post]')!;
+function together(
+  markdown: HTMLElement,
+  post: HTMLElement,
+  first: string | undefined,
+) {
   let following: HTMLElement | undefined;
   let frame = 0;
 
@@ -105,7 +103,7 @@ const together = modifier((grid: HTMLElement, [html]: [string | undefined]) => {
       const from = side === markdown ? 0 : 1;
       const other = from === 0 ? post : markdown;
       const top = Math.round(
-        across(pairsOf(markdown, post), side.scrollTop, from),
+        across(pairsOf(markdown, post, first), side.scrollTop, from),
       );
 
       if (Math.abs(other.scrollTop - top) < 1) return;
@@ -122,7 +120,11 @@ const together = modifier((grid: HTMLElement, [html]: [string | undefined]) => {
     markdown.removeEventListener('scroll', follow);
     post.removeEventListener('scroll', follow);
   };
-});
+}
+
+// A token's colour
+const colourOf = (token: Token) =>
+  token.color ? htmlSafe(`color: ${token.color}`) : undefined;
 
 /**
  * "Show the source" (show-source: true in site/index.yaml): the post's Markdown
@@ -134,15 +136,32 @@ export class PostSource extends Component<{
   Args: { post: Post; body?: ComponentLike; facts?: FactRows };
 }> {
   @tracked isOpen = false;
-  @tracked html?: string;
+  @tracked lines?: Token[][];
+  // The Markdown's pane, for the post's to scroll with
+  markdown?: HTMLElement;
 
   open = async () => {
     this.isOpen = true;
 
-    if (this.html !== undefined) return;
+    if (this.lines !== undefined) return;
 
-    this.html = await highlighted(await sourceOf(this.args.post.id));
+    this.lines = await highlighted(await sourceOf(this.args.post.id));
   };
+
+  get first() {
+    return this.args.facts?.rows[0]?.key;
+  }
+
+  source = modifier((element: HTMLElement) => {
+    this.markdown = element;
+  });
+
+  // The post's pane scrolls with the Markdown's, once it's there
+  scrolls = modifier((post: HTMLElement, [lines]: [Token[][] | undefined]) =>
+    lines && this.markdown
+      ? together(this.markdown, post, this.first)
+      : undefined,
+  );
 
   close = () => {
     this.isOpen = false;
@@ -176,14 +195,18 @@ export class PostSource extends Component<{
     >
       <div
         class="grid min-h-0 flex-1 grid-rows-2 gap-3 px-3 pb-3 lg:grid-cols-2 lg:grid-rows-1"
-        {{together this.html}}
       >
         <div
-          class="post-source min-h-0 overflow-auto rounded-xl bg-[#24292e] p-4 text-sm/6"
+          class="post-source min-h-0 overflow-auto rounded-xl bg-[#24292e] p-4 text-sm/6 text-[#e1e4e8]"
           data-test-source
+          {{this.source}}
         >
-          {{#if this.html}}
-            {{htmlSafe this.html}}
+          {{#if this.lines}}
+            <code class="block">{{#each this.lines as |line|}}<span
+                  class="line block min-h-lh [overflow-wrap:anywhere] whitespace-pre-wrap"
+                >{{#each line as |token|}}<span
+                      style={{colourOf token}}
+                    >{{token.content}}</span>{{/each}}</span>{{/each}}</code>
           {{else}}
             <p class="text-slate-400">{{t "post.source.loading"}}</p>
           {{/if}}
@@ -191,6 +214,7 @@ export class PostSource extends Component<{
         <div
           class="min-h-0 overflow-auto rounded-xl bg-stone-50 p-6 text-stone-900 sm:p-8"
           data-test-source-post
+          {{this.scrolls this.lines}}
         >
           <h1 class="font-display text-3xl font-semibold">{{@post.title}}</h1>
           <div class="mt-8">

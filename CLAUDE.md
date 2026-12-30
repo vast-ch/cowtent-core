@@ -11,6 +11,57 @@ reads the old shape, no conversion, no fallback, no "moved to" error, no
 redirect, no shim in the tests either. A blog in an old shape may fail.
 Assume the data is in the current shape and keep the code simple.
 
+**Simple, or not at all.** The least code that does the job. No code
+for a case that brings little or nothing: a fallback for a browser
+without WebGL, a link standing in until a map loads, a second way to
+write the same thing. When a feature needs a lot of code for little,
+say so and propose dropping it, rather than building it.
+
+**Ember's own way, no rendering and swapping.** What a page shows is
+templates and components, their data passed in as arguments; the build
+makes components (`lib/template.mjs`), not HTML for the app to patch. Not
+wanted, anywhere:
+
+- HTML strings rendered with `htmlSafe` and then searched
+  (`querySelector`) for things to latch onto;
+- data read back from the page: `data-*` attributes or JSON written into
+  the HTML to be parsed again;
+- prerendered markup hidden or replaced, a component mounted beside it,
+  `{{in-element}}` into HTML Ember didn't render;
+- code that replaces, moves or removes the children of an element Glimmer
+  rendered (`replaceChildren`, `innerHTML` on it);
+- DOM built by hand: `document.createElement`, `innerHTML`. Markup is a
+  template, SVG too (a component draws SVG as well as HTML), icons
+  components.
+
+Fine: a modifier on a component's own element that hands it to a library
+that isn't Ember (MapLibre, Chart.js), its data as the modifier's
+arguments, and measuring the layout. Where there's no reasonable, easy
+way to do something Ember's way, don't add it quietly: tell the user it
+is unwanted code pollution, what it is and why, and let the user decide.
+
+Every link inside the blog is a `LinkTo`, in a story (`lib/template.mjs`)
+and in a value of a table or a fact (`Inline`, its parts from
+`lib/links.mjs`); only links to other sites and to files are `<a>`.
+
+Known, to take out, in this order:
+
+1. The map's own buttons, built by hand (`control`, `button` and the layer
+   switches in `app/content/route-map.ts`): the enlarge button and the
+   checkboxes, as buttons and checkboxes of `app/components/route.gts`'s
+   template over the map, their state tracked.
+2. The pins on the map (`photoPin`, `walkerPin` in `route-map.ts`):
+   MapLibre places a marker's element, so the pin could be a component
+   rendered into its marker's element. To decide.
+
+Fine as they are: `route-colours.ts`'s canvas that's never on the page
+(it only turns a theme colour into RGB for MapLibre).
+
+Maybe later: `routeMap`'s `moveTo` moves the map's element between the
+page and the lightbox, from one element Glimmer rendered into another,
+to keep one MapLibre map and its state; two maps sharing the state
+would do without it.
+
 - `bin/cowtent.mjs` runs Vite in this package's folder (Babel, Embroider and Vite
   read their config from the working folder) and passes the blog's folder as
   `BLOG_CONTENT`, the output as `BLOG_OUT`.
@@ -66,7 +117,9 @@ Assume the data is in the current shape and keep the code simple.
   when the map is about to be seen). Tilted is 3D, on the AWS terrain tiles. Map and terrain are
   winds.mobi's: tile.osm.ch, worldwide
   (`app/content/route-map-3d.ts`). The altitude profile along the map's
-  bottom, its walker and the walk are `app/content/route-profile.ts`. Write maps the MapLibre way: layers of
+  bottom is `app/components/route-profile.gts`, an SVG template; its
+  numbers and the walk's state are `app/content/route-profile.ts`.
+  Tilted is MapLibre's own terrain button. Write maps the MapLibre way: layers of
   the style for the track and points, markers only for HTML like photos.
 - Style with Tailwind classes on the elements, in templates and in the
   TS that builds the map and the profile (`el(tag, classes)`), states

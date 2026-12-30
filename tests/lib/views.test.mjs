@@ -10,7 +10,6 @@ import {
   readView,
   readSpec,
   readViews,
-  renderTable,
   viewDataOf,
   mapFiles,
   rowsOf,
@@ -76,6 +75,12 @@ const posts = [
     date: '2024-01-01',
   },
 ];
+
+const dataOf = (spec, options = {}) =>
+  viewDataOf(spec, { posts, language, ...options });
+const table = (source, views = templates, options) =>
+  dataOf(readSpec(source, views, fail), options);
+const rowOf = (view, post) => view.data.rows.find((row) => row.post === post);
 
 test('a post has its values, read and worked out', () => {
   const values = valuesOf(races, posts[0]);
@@ -187,96 +192,76 @@ test('a view picks its rows and sorts them', () => {
   );
 });
 
-test('a view block is a table to sort and filter, with its totals', () => {
-  const html = renderTable(
-    readSpec(
-      'view: races-all\nlinks: { title: ../race/index.md, distance: ../adventure/index.md }\ntabs: null\nwhere: { type: [Sky race, Ultra] }\ncolumns: [title, date, distance, ascent, time]',
-      templates,
-      fail,
-    ),
-    { posts, language, link: (id) => `/blog/${id}` },
+test('a view block is a table to sort and filter, its links and totals on its columns', () => {
+  const view = table(
+    'view: races-all\nlinks: { title: ../race/index.md, distance: ../adventure/index.md }\ntabs: null\nwhere: { type: [Sky race, Ultra] }\ncolumns: [title, date, distance, ascent, time]',
   );
+  const [title, date, distance] = view.data.columns;
 
-  assert.match(
-    html,
-    /^<table data-sort="" data-filter="" data-table="races-all">/,
-  );
-  assert.match(
-    html,
-    /<td data-value="Sky"><a href="\/blog\/race\/sky">Sky<\/a><\/td>/,
-    "a race's title opens the page links: says, a race's page",
-  );
-  assert.match(
-    html,
-    /<td data-value="27"[^>]*><a href="\/blog\/adventure\/sky">27.0 km<\/a>/,
-    'each field its own page',
-  );
-  assert.match(
-    html,
-    /<td data-value="2[^"]*">[^<]/,
-    'a field not in links: is no link',
-  );
-  assert.match(
-    renderTable(readSpec('view: races-all\ntabs: null', templates, fail), {
-      posts,
-      language,
-      link: String,
-    }),
-    /<td data-value="Sky">Sky<\/td>/,
+  assert.equal(view.as, 'table');
+  assert.equal(title.link, 'race', "a race's title opens the page links: says");
+  assert.equal(distance.link, 'adventure', 'each field its own page');
+  assert.equal(date.link, undefined, 'a field not in links: is no link');
+  assert.equal(
+    table('view: races-all\ntabs: null').data.columns[0].link,
+    undefined,
     'without links:, no link',
   );
-  assert.match(
-    html,
-    /<th data-id="distance" data-kind="number" data-format="number" data-unit="km" data-decimals="1" data-total="sum" data-filter="choices" data-ranges="\[&quot;&lt; 30 km&quot;,&quot;&gt; 30 km&quot;\]">Distance<\/th>/,
+  assert.deepEqual(
+    distance,
+    {
+      id: 'distance',
+      kind: 'number',
+      format: 'number',
+      unit: 'km',
+      decimals: 1,
+      total: 'sum',
+      multiple: false,
+      filter: 'choices',
+      ranges: ['< 30 km', '> 30 km'],
+      link: 'adventure',
+    },
     'a number with filter: true filters by ranges, worked out here',
   );
-  assert.match(
-    html,
-    /<td data-value="27" data-scale="[^"]*" data-range="&lt; 30 km">/,
-  );
-  assert.match(
-    html,
-    /<td data-value="50" data-scale="[^"]*" data-range="&gt; 30 km">/,
-  );
-  assert.match(html, /<td data-value="360"[^>]*>6:00:00<\/td>/);
-  assert.match(html, /<td data-value="2025-08-22">22 Aug 2025<\/td>/);
-  assert.match(html, /<tfoot><tr><td>Total<\/td>/);
-  assert.match(
-    html,
-    /<td>77.0 km<\/td><td>5500 m<\/td>/,
-    'the totals of the rows',
-  );
-  assert.match(html, /<td>16:00:00<\/td>/, 'the time, summed');
+  assert.deepEqual(rowOf(view, 'sky').text, [
+    'Sky',
+    '22 Aug 2025',
+    '27.0 km',
+    '3000 m',
+    '6:00:00',
+  ]);
+  assert.deepEqual(rowOf(view, 'sky').values, [
+    'Sky',
+    '2025-08-22',
+    '27',
+    '3000',
+    '360',
+  ]);
+  assert.equal(rowOf(view, 'sky').ranges[2], '< 30 km');
+  assert.equal(rowOf(view, 'ultra').ranges[2], '> 30 km');
 });
 
 test('a view with tabs: a tab a value of a column, which leaves the table', () => {
-  const html = renderTable(
-    readSpec(
-      'view: races-all\nwhere: { type: [Sky race, Ultra] }',
-      templates,
-      fail,
-    ),
-    { posts, language, link: String },
-  );
+  const view = table('view: races-all\nwhere: { type: [Sky race, Ultra] }');
 
-  assert.match(
-    html,
-    /^<table data-sort="" data-filter="" data-table="races-all" data-tabs="\[&quot;2025&quot;,&quot;2024&quot;\]" data-tab-label="Year" data-tab-id="year" data-tab-default="year\(today\(\)\)">/,
+  assert.deepEqual(
+    view.data.tabs,
+    {
+      values: ['2025', '2024'],
+      label: 'Year',
+      id: 'year',
+      initial: 'year(today())',
+    },
     'the newest first, opening on this year',
   );
-  assert.match(html, /<tr data-tab="2025"><td data-value="Sky">/);
-  assert.match(html, /<tr data-tab="2024"><td data-value="Ultra">/);
-  assert.doesNotMatch(html, />Year<\/th>/, 'no column of its own');
-
-  const byType = renderTable(
-    readSpec('view: races-all\ntabs: type', templates, fail),
-    { posts, language, link: String },
-  );
-
-  assert.match(
-    byType,
-    /data-tabs="\[&quot;Sky race&quot;,&quot;Trail&quot;,&quot;Ultra&quot;\]"/,
-  );
+  assert.equal(rowOf(view, 'sky').tab, '2025');
+  assert.equal(rowOf(view, 'ultra').tab, '2024');
+  assert.ok(!view.data.headers.includes('Year'), 'no column of its own');
+  assert.deepEqual(table('view: races-all\ntabs: type').data.tabs.values, [
+    'Sky race',
+    'Trail',
+    'Ultra',
+  ]);
   assert.throws(
     () => readSpec('view: races-all\ntabs: null\ntab: 2025', templates, fail),
     /tab: is the tab it opens on, it needs tabs:/,
@@ -300,53 +285,31 @@ test('a view grouped by a column has a row a value, with the totals', () => {
       }),
     ],
   ]);
-  const html = renderTable(
-    readSpec('view: totals\nwhere: { type: [Sky race, Ultra] }', totals, fail),
-    { posts, language, link: String },
+  const view = table(
+    'view: totals\nwhere: { type: [Sky race, Ultra] }',
+    totals,
   );
-  const rows = html.match(/<tbody>.*<\/tbody>/)[0].match(/<tr>.*?<\/tr>/g);
+  const { rows, columns } = view.data;
 
   assert.equal(rows.length, 2);
-  assert.match(
-    rows[0],
-    /^<tr><td data-value="2025">2025<\/td><td data-value="1">1<\/td><td data-value="27"[^>]*>27.0 km<\/td>/,
-  );
-  assert.match(rows[1], /2024/);
-  assert.doesNotMatch(
-    renderTable(readSpec('view: totals\ncolumns: [distance]', totals, fail), {
-      posts,
-      language,
-      link: String,
-    }),
-    />Races<\/th>/,
+  assert.deepEqual(rows[0].text.slice(0, 3), ['2025', '1', '27.0 km']);
+  assert.equal(rows[1].text[0], '2024');
+  assert.ok(
+    !table('view: totals\ncolumns: [distance]', totals).data.headers.includes(
+      'Races',
+    ),
     'no count unless its columns have races',
   );
-  assert.match(
-    html,
-    /<th data-id="price" data-kind="number" data-format="number" data-unit="CHF" data-total="sum">Price<\/th>/,
-    'the currency of every price',
-  );
-  assert.match(html, /<td>250 CHF<\/td><\/tr><\/tfoot>/);
+  assert.equal(columns[4].unit, 'CHF', 'the currency of every price');
+  assert.equal(columns[4].total, 'sum');
 });
 
 test("as: graph is the charts' data, no table", () => {
-  const html = renderTable(
-    readSpec('view: races-statistics', templates, fail),
-    {
-      posts,
-      language,
-      link: String,
-    },
-  );
+  const view = table('view: races-statistics');
 
-  assert.doesNotMatch(html, /<table/, 'nothing drawn to be replaced');
+  assert.equal(view.as, 'graph');
 
-  const { labels, charts } = JSON.parse(
-    html
-      .match(/data-graph="([^"]*)"/)[1]
-      .replaceAll('&quot;', '"')
-      .replaceAll('&amp;', '&'),
-  );
+  const { labels, charts } = view.graph;
 
   assert.deepEqual(labels.slice(0, 2), ['2024', '2025'], 'the oldest first');
   assert.strictEqual(charts[0].values.length, labels.length);
@@ -533,7 +496,9 @@ test('a ```view block in the Markdown becomes a ViewBlock with its data', async 
     'its title opens the post on the page race',
   );
   assert.ok(views[0].data.rows.every((row) => row.post));
-  assert.ok(views[0].data.rows.some((row) => row.html[1].includes('★★★★☆')));
+  assert.ok(
+    views[0].data.rows.some((row) => row.parts[1].join('').includes('★★★★☆')),
+  );
 });
 
 test('numbers read the same in the build and in the browser', () => {
@@ -577,57 +542,30 @@ test('prices in several currencies have no total', () => {
       price: 'GBP 99',
     },
   ];
-  const html = renderTable(
-    readSpec('view: races-all\ncolumns: [title, price]', templates, fail),
-    { posts: mixed, language, link: String },
-  );
+  const view = table('view: races-all\ncolumns: [title, price]', templates, {
+    posts: mixed,
+  });
+  const price = view.data.columns[1];
 
-  assert.match(
-    html,
-    /<th data-id="price" data-kind="number" data-format="number">Price<\/th>/,
-  );
-  assert.match(
-    html,
-    /<td data-value="99">99 GBP<\/td>/,
-    'each price in its own',
-  );
-  assert.doesNotMatch(html, /<tfoot>/);
+  assert.equal(price.unit, undefined);
+  assert.equal(price.total, undefined);
+  assert.equal(rowOf(view, 'uk').text[1], '99 GBP', 'each price in its own');
 });
 
 test('a column with scale: is coloured between the lowest and the highest of every row', () => {
-  const html = renderTable(
-    readSpec(
-      'view: races-all\nwhere: { type: [Sky race, Ultra] }\ncolumns: [title, distance, ascent, price]',
-      templates,
-      fail,
-    ),
-    { posts, language, link: String },
+  const view = table(
+    'view: races-all\nwhere: { type: [Sky race, Ultra] }\ncolumns: [title, distance, ascent, price]',
   );
 
-  assert.match(
-    html,
-    /<td data-value="27" data-scale="0.00"[^>]*>27.0 km<\/td>/,
-    'the shortest of every race',
-  );
-  assert.match(
-    html,
-    /<td data-value="50" data-scale="1.00"[^>]*>50.0 km<\/td>/,
-  );
-  assert.match(
-    html,
-    /<td data-value="3000" data-scale="1.00"/,
-    'its own column',
-  );
-  assert.match(
-    html,
-    /<td data-value="2500" data-scale="0.62"/,
+  assert.equal(rowOf(view, 'sky').scales[1], 0, 'the shortest of every race');
+  assert.equal(rowOf(view, 'ultra').scales[1], 1);
+  assert.equal(rowOf(view, 'sky').scales[2], 1, 'its own column');
+  assert.equal(
+    rowOf(view, 'ultra').scales[2],
+    0.62,
     'the planned race counts too, whatever where: picks',
   );
-  assert.doesNotMatch(
-    html,
-    /data-value="150" data-scale/,
-    'no scale: no colour',
-  );
+  assert.equal(rowOf(view, 'sky').scales[3], undefined, 'no scale: no colour');
 
   const down = own(
     't',
@@ -635,19 +573,20 @@ test('a column with scale: is coloured between the lowest and the highest of eve
     { columns: ['name', 'position'] },
   );
 
-  assert.match(
-    renderTable(
-      { template: down, settings: down.settings },
-      {
-        posts: [
-          { id: 'a', path: 'a.md', title: 'A', position: 50 },
-          { id: 'b', path: 'b.md', title: 'B', position: 100 },
-        ],
-        language,
-        link: String,
-      },
-    ),
-    /<td data-value="50" data-scale="1.00">50<\/td>/,
+  assert.equal(
+    rowOf(
+      dataOf(
+        { template: down, settings: down.settings },
+        {
+          posts: [
+            { id: 'a', path: 'a.md', title: 'A', position: 50 },
+            { id: 'b', path: 'b.md', title: 'B', position: 100 },
+          ],
+        },
+      ),
+      'a',
+    ).scales[1],
+    1,
     'down: the lower, the darker',
   );
   assert.throws(
@@ -670,20 +609,21 @@ test("a view's words come from the language files, a blog's own first", () => {
   );
 
   const german = readLanguage(blog, 'de');
-  const html = renderTable(
-    readSpec(
-      'view: races-all\ncolumns: [title, type, distance, ascent]',
-      templates,
-      fail,
-    ),
-    { posts, language: german, link: String },
+  const view = table(
+    'view: races-all\ncolumns: [title, type, distance, ascent]',
+    templates,
+    { language: german },
   );
 
-  assert.match(html, />Lauf<\/th>/, "the core's German");
-  assert.match(html, />Distanz<\/th>/);
-  assert.match(html, />Höhenmeter<\/th>/, "the blog's own word");
-  assert.match(html, />Ultralauf<\/td>/, "a text's value, worded");
-  assert.match(html, />Sky race<\/td>/, 'else as it is');
+  assert.ok(view.data.headers.includes('Lauf'), "the core's German");
+  assert.ok(view.data.headers.includes('Distanz'));
+  assert.ok(view.data.headers.includes('Höhenmeter'), "the blog's own word");
+  assert.equal(
+    rowOf(view, 'ultra').text[1],
+    'Ultralauf',
+    "a text's value, worded",
+  );
+  assert.equal(rowOf(view, 'sky').text[1], 'Sky race', 'else as it is');
 
   const trips = own(
     'trips',
@@ -691,18 +631,17 @@ test("a view's words come from the language files, a blog's own first", () => {
     { columns: ['name', 'km', 'kind'] },
   );
 
-  assert.match(
-    renderTable(
-      { template: trips, settings: trips.settings },
-      {
-        posts: [{ id: 'a', path: 'a.md', title: 'A', km: 3, kind: 'hut' }],
-        language,
-        link: String,
-      },
-    ),
-    />name<\/th><th[^>]*>km<\/th>.*>hut<\/td>/,
-    'no words: its id or value',
+  const plain = dataOf(
+    { template: trips, settings: trips.settings },
+    { posts: [{ id: 'a', path: 'a.md', title: 'A', km: 3, kind: 'hut' }] },
   );
+
+  assert.deepEqual(
+    plain.data.headers,
+    ['name', 'km', 'kind'],
+    'no words: its id',
+  );
+  assert.equal(rowOf(plain, 'a').text[2], 'hut', 'or value');
 });
 
 test('a field without key: is the key of its name in the front matter', () => {
@@ -728,7 +667,7 @@ test('a field without key: is the key of its name in the front matter', () => {
 });
 
 test('a view without where: lists every post on the front page', () => {
-  const html = renderTable(
+  const view = dataOf(
     readSpec(
       'view: adventures\nlinks: { title: ../adventure/index.md }',
       templates,
@@ -753,30 +692,32 @@ test('a view without where: lists every post on the front page', () => {
         },
         { id: 'race', title: 'A race', date: '2025-07-01', listed: false },
       ],
-      language,
-      link: String,
     },
   );
 
-  assert.match(
-    html,
-    /^<table data-sort="" data-filter="" data-list="" data-link="adventure" hidden=""/,
+  assert.equal(
+    view.as,
+    'list',
     'drawn as the theme lists posts, not as a table',
   );
+  assert.equal(view.link, 'adventure');
   assert.deepEqual(
-    [...html.matchAll(/data-post="([^"]*)"/g)].map((match) => match[1]),
+    view.data.rows.map((row) => row.post),
     ['gear', 'walk'],
     'newest first; one not on the front page left out',
   );
-  assert.match(
-    html,
-    /<th[^>]*data-multiple=""[^>]*>Tags<\/th>/,
+
+  const tags = view.data.headers.indexOf('Tags');
+
+  assert.equal(
+    view.data.columns[tags].multiple,
+    true,
     'tags: several values a cell',
   );
-  assert.ok(
-    html.includes(
-      `<td data-value="Hiking${SEPARATOR}Switzerland">Hiking, Switzerland</td>`,
-    ),
+  assert.equal(rowOf(view, 'walk').text[tags], 'Hiking, Switzerland');
+  assert.equal(
+    rowOf(view, 'walk').values[tags],
+    `Hiking${SEPARATOR}Switzerland`,
     'filtered by each tag',
   );
 });

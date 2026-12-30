@@ -2,22 +2,28 @@ import { formatNumber, type NumberFormat } from '../../lib/table-format.mjs';
 
 export interface GraphData {
   labels: string[];
-  charts: {
-    title: string;
-    /** What it says to a screen reader: its title and values */
-    label: string;
-    values: (number | null)[];
-    format: NumberFormat;
-  }[];
+  charts: Chart[];
+}
+
+export interface Chart {
+  title: string;
+  /** What it says to a screen reader: its title and values */
+  label: string;
+  values: (number | null)[];
+  format: NumberFormat;
 }
 
 /**
- * Draws a table of posts with as: graph, a bar chart a column, from the
- * build's data (lib/views.mjs) into `element`
+ * One chart of a table of posts with as: graph (lib/views.mjs), a bar a
+ * label, drawn by Chart.js on `canvas` (app/components/view-block.gts):
+ * the `index`th theme colour, its grid the canvas's own colour, its
+ * words its frame's
  */
-export async function tableGraph(
-  element: HTMLElement,
-  { labels, charts }: GraphData,
+export async function barChart(
+  canvas: HTMLCanvasElement,
+  labels: string[],
+  { values, format }: Chart,
+  index: number,
   locale: string,
 ) {
   const {
@@ -37,87 +43,57 @@ export async function tableGraph(
     Tooltip,
   );
 
-  const style = getComputedStyle(element);
+  // A canvas takes no CSS: the colours as the browser works them out
+  const style = getComputedStyle(canvas);
+  const grid = style.color;
+  const text = getComputedStyle(canvas.parentElement!).color;
   // A chart a theme colour in turn: colour-1, colour-2... colour-7, again
-  const colour = (index: number) =>
+  const colour =
     style.getPropertyValue(`--color-colour-${(index % 7) + 1}-500`).trim() ||
-    'currentColor';
-  const text = style.color;
-  // The text's colour, faint: the browser mixes it (a theme's colours are
-  // oklch, a canvas doesn't read color-mix() itself)
-  const probe = document.createElement('span');
+    text;
+  // A bar's own value, as a table has it: 27.1 km, 6:45:49
+  const formatted = (value: number) => formatNumber(value, format, locale);
+  // The axis in whole numbers, its unit in the title: hours for times
+  const tick = (value: number) =>
+    format.format === 'pace' || format.format === 'stars'
+      ? formatted(value)
+      : formatNumber(
+          format.format === 'duration' ? value / 60 : value,
+          { decimals: 0 },
+          locale,
+        );
 
-  probe.style.color = 'color-mix(in srgb, currentColor 15%, transparent)';
-  element.append(probe);
-
-  const grid = getComputedStyle(probe).color;
-
-  probe.remove();
-
-  const drawn = charts.map(({ title, label, values, format }, index) => {
-    const figure = document.createElement('figure');
-    const caption = document.createElement('figcaption');
-    const frame = document.createElement('div');
-    const canvas = document.createElement('canvas');
-    // A bar's own value, as a table has it: 27.1 km, 6:45:49
-    const formatted = (value: number) => formatNumber(value, format, locale);
-    // The axis in whole numbers, its unit in the title: hours for times
-    const tick = (value: number) =>
-      format.format === 'pace' || format.format === 'stars'
-        ? formatted(value)
-        : formatNumber(
-            format.format === 'duration' ? value / 60 : value,
-            { decimals: 0 },
-            locale,
-          );
-
-    figure.className = 'm-0';
-    caption.className = 'mb-1 text-sm font-semibold';
-    caption.textContent = title;
-    frame.className = 'relative h-64';
-    canvas.setAttribute('role', 'img');
-    canvas.setAttribute('aria-label', label);
-    frame.append(canvas);
-    figure.append(caption, frame);
-    element.append(figure);
-
-    return new Chart(canvas, {
-      type: 'bar',
-      data: {
-        labels,
-        datasets: [
-          { data: values, backgroundColor: colour(index), borderRadius: 4 },
-        ],
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        animation: false,
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            callbacks: { label: (item) => formatted(Number(item.raw)) },
-          },
+  const chart = new Chart(canvas, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{ data: values, backgroundColor: colour, borderRadius: 4 }],
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: { label: (item) => formatted(Number(item.raw)) },
         },
-        scales: {
-          x: { grid: { display: false }, ticks: { color: text } },
-          y: {
-            beginAtZero: true,
-            grid: { color: grid },
-            border: { display: false },
-            ticks: {
-              color: text,
-              maxTicksLimit: 5,
-              callback: (value) => tick(Number(value)),
-            },
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: text } },
+        y: {
+          beginAtZero: true,
+          grid: { color: grid },
+          border: { display: false },
+          ticks: {
+            color: text,
+            maxTicksLimit: 5,
+            callback: (value) => tick(Number(value)),
           },
         },
       },
-    });
+    },
   });
 
-  return () => {
-    for (const chart of drawn) chart.destroy();
-    element.replaceChildren();
-  };
+  return () => chart.destroy();
 }

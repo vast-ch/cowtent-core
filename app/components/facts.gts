@@ -1,10 +1,10 @@
 import { hash } from '@ember/helper';
 import { LinkTo } from '@ember/routing';
-import { htmlSafe } from '@ember/template';
 
 import { t } from 'ember-intl';
 
 import { pickOne } from '../content/table-filter.ts';
+import { Inline } from './inline.gts';
 import { Stars } from './stars.gts';
 
 import type { TOC } from '@ember/component/template-only';
@@ -30,7 +30,7 @@ export const Facts: TOC<{
     <table class="mt-6 w-full text-left text-sm/6 text-slate-700">
       <tbody class="divide-y divide-slate-200">
         {{#each @facts.rows as |row|}}
-          <tr data-test-fact={{row.label}} data-fact-key={{row.key}}>
+          <tr data-test-fact={{row.label}}>
             <th scope="row" class={{TH}}>{{row.label}}</th>
             <td class={{TD}}>{{#if row.filter}}{{#let row.filter as |f|}}
                   {{! Each a link to the home, picked }}
@@ -41,7 +41,7 @@ export const Facts: TOC<{
                     >{{#if row.stars}}<Stars
                           @rating={{row.stars}}
                         />{{else}}{{value}}{{/if}}</LinkTo>{{/each}}
-                {{/let}}{{else}}{{htmlSafe row.html}}{{/if}}</td>
+                {{/let}}{{else}}<Inline @parts={{row.parts}} />{{/if}}</td>
           </tr>
         {{/each}}
       </tbody>

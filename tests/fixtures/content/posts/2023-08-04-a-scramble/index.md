@@ -1,5 +1,6 @@
 ---
 title: "T6: A scramble"
+excerpt: "A dummy post for the tests, with everything a post can have. It goes back to the first Munro. More in Scotland."
 date: 2023-08-04T12:00:00+02:00
 tags:
   - munro
@@ -17,20 +18,19 @@ points:
 distance: 12.5
 ascent: 1750
 duration: "5:36"
+Warm-up: "The day before, [the first Munro](../2020-05-01-first-munro/index.md)"
 references:
   "Route": "https://example.com/route"
   "Strava": "https://example.com/strava"
 ---
 
-A dummy post for the tests, with everything a post can have. It goes back to [the first Munro](../2020-05-01-first-munro/index.md).
+A dummy post for the tests, with everything a post can have. It goes back to [the first Munro](../2020-05-01-first-munro/index.md). More [in Scotland](/?filter=country:Scotland).
 
 ![An inline photo](./inline.jpg)
 
 ## The gully
 
-![Up the gully](./the-gully.gpx)
-
-Or only [the GPX file](./the-gully.gpx).
+Up the gully: [the GPX file](./the-gully.gpx).
 
 ## What worked
 

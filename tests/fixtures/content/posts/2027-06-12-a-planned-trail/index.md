@@ -1,5 +1,6 @@
 ---
 title: A planned trail
+excerpt: "A dummy race for the tests: signed up for, not run yet. It has its page, but isn't on the front page, in the feed or in the tags."
 date: 2027-06-12
 listed: false
 tags:

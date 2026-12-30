@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { renderFeed, renderTemplate } from '../../lib/markdown.mjs';
+import { renderTemplate } from '../../lib/markdown.mjs';
 
 const renderPage = async (markdown, options) =>
   (await renderTemplate(markdown, { view: () => undefined, ...options }))
@@ -10,7 +10,7 @@ const renderPage = async (markdown, options) =>
 const language = { t: (key) => key };
 const options = { resolveAsset: (url) => url, link: (id) => id, language };
 
-test('the site gets a badge, the feed an emoji', async () => {
+test('a checked item gets a badge for its symbol', async () => {
   const markdown = '- [x] **Microspikes**\n  Grip.\n- [-] No ice axe\n';
 
   const page = await renderPage(markdown, options);
@@ -19,13 +19,6 @@ test('the site gets a badge, the feed an emoji', async () => {
     /<li class="check" data-check="done"><span class="check-mark" data-check="done" role="img" aria-label="post.checklist.done"><\/span><strong>Microspikes<\/strong><br>/,
   );
   assert.doesNotMatch(page, /<input/);
-
-  const feed = await renderFeed(markdown, options);
-  assert.match(
-    feed,
-    /<li class="check" data-check="done">✅ <strong>Microspikes<\/strong><br>\nGrip\.<\/li>/,
-  );
-  assert.match(feed, /➖ No ice axe/);
 });
 
 test('an unknown symbol and a link stay as they are', async () => {

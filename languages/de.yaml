@@ -94,7 +94,7 @@ post:
       climbed: Bisher aufgestiegen
       to-climb: Noch aufzusteigen
     enlarge: Karte vergrössern
-    # The button in the map's lightbox between the flat map and 3D
+    # The terrain button under the map's zoom, between the flat map and 3D
     three-d: In 3D zeigen
     flat: Flach zeigen
     close: Schliessen

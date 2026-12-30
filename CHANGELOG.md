@@ -1,5 +1,25 @@
 # Changelog
 
+## v0.30.0 - 2026-12-30
+
+- **A post's excerpt is its `excerpt:`,** a sentence or two in its front
+  matter: on its card, its description when shared, and in the feed. No
+  excerpt is made from the story.
+- **The RSS feed is each post's title, excerpt, cover and link,** the
+  story on the blog. Tables, facts, routes and the gallery have no copy
+  of their own for the feed.
+- **No maps in a post's text:** a post's maps are its `routes/` folder,
+  drawn by its view's `map:`. A GPX linked in the text is a link to the
+  file.
+- **3D is MapLibre's own terrain button:** on the terrain the map tilts,
+  off it lies flat again.
+- **Every link inside the blog opens in the app,** without loading the
+  site anew: one written as an address in a story (`[in Scotland](/?filter=country:Scotland)`),
+  and a link to a post in a fact or a table's value, written as its file
+  like in a story.
+- **A graph's charts are in the page from the start,** their titles too;
+  the browser draws their bars.
+
 ## v0.29.0 - 2026-12-30
 
 - **Links open their page without loading the site anew:** a post in a

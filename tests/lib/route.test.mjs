@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { renderFeed, renderTemplate } from '../../lib/markdown.mjs';
+import { renderTemplate } from '../../lib/markdown.mjs';
 
 const renderPage = async (markdown, options) =>
   (await renderTemplate(markdown, { view: () => undefined, ...options }))
@@ -11,7 +11,6 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import {
-  mapUrl,
   nearestRoute,
   pointAtTime,
   routeAtTime,
@@ -20,47 +19,15 @@ import {
   trackOf,
 } from '../../lib/route.mjs';
 
-const gpx = `<gpx><trk><trkseg>
-  <trkpt lat="46.6322" lon="7.9012"/><trkpt lon="7.9922" lat="46.6511"/>
-</trkseg></trk></gpx>`;
-const language = {
-  language: 'en',
-  t: (key) =>
-    ({
-      'post.route.map': 'The route',
-      'post.route.download': 'Download the GPX',
-    })[key],
-};
 const options = {
   resolveAsset: (url) => `/assets/${url.slice(2)}`,
-  readAsset: () => gpx,
   link: (id) => id,
-  language,
+  language: { t: (key) => key },
 };
 
-test('the link is openstreetmap.org, centred on the track, as close as it fits', () => {
-  assert.equal(
-    mapUrl(gpx),
-    'https://www.openstreetmap.org/#map=13/46.6416/7.9467',
-  );
-});
-
-test('an embedded GPX is a map with a download link, a linked one a link', async () => {
-  const page = await renderPage(
-    '![Up the gully](./route.gpx)\n\nOr [only the file](./route.gpx).\n',
-    options,
-  );
-
+test('a GPX linked in the text is a link to the file', async () => {
   assert.match(
-    page,
-    /^<figure class="route"><div class="route-map not-prose[^"]*" data-track="\[\[46\.6322,7\.9012\],\[46\.6511,7\.9922\]\]" role="region" aria-label="Up the gully"><a href="https:\/\/www\.openstreetmap\.org\/#map=[^"]+">Up the gully<\/a><\/div>/,
-  );
-  assert.match(
-    page,
-    /<figcaption>Up the gully · <a href="\/assets\/route\.gpx" download>Download the GPX<\/a> · <a href="https:\/\/www\.openstreetmap\.org\/#map=[^"]+">openstreetmap\.org<\/a><\/figcaption><\/figure>/,
-  );
-  assert.match(
-    page,
+    await renderPage('Or [only the file](./route.gpx).\n', options),
     /<p>Or <a href="\/assets\/route\.gpx">only the file<\/a>\.<\/p>/,
   );
 });
@@ -89,25 +56,6 @@ test('the track keeps the elevation of the points that have one', () => {
       [46.2, 7.2],
       [46.3, 7.3, 1791],
     ],
-  );
-});
-
-test('without words in the brackets the map is "The route"', async () => {
-  assert.match(
-    await renderPage('![](./route.gpx)', options),
-    /aria-label="The route"/,
-  );
-});
-
-test('the feed links the map instead', async () => {
-  const feed = await renderFeed('![Up the gully](./route.gpx)', {
-    ...options,
-    resolveAsset: (url) => `https://blog.example.com/assets/${url.slice(2)}`,
-  });
-
-  assert.match(
-    feed,
-    /^<p><a href="https:\/\/www\.openstreetmap\.org\/#map=[^"]+">Up the gully<\/a> · <a href="https:\/\/blog\.example\.com\/assets\/route\.gpx" download>/,
   );
 });
 
