@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.29.0 - 2026-12-30
 
 - **Links open their page without loading the site anew:** a post in a
   table of posts (the races, `links:`), and a link in the text to another
