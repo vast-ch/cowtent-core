@@ -8,5 +8,3 @@ tags:
 country: Scotland
 rating: 2
 ---
-
-A dummy post for the tests. Rain, mostly.

@@ -1061,6 +1061,25 @@ module('Acceptance | blog', function (hooks) {
     assert.strictEqual(currentURL(), '/?filter=country%3AScotland');
   });
 
+  test("a post's excerpt is its first paragraph, a lead, its links too", async function (assert) {
+    await visit(SCRAMBLE);
+    assert
+      .dom('.prose > p.lead:first-child')
+      .hasText(
+        'A dummy post for the tests, with everything a post can have. It goes back to the first Munro. More in Scotland.',
+      );
+    assert
+      .dom('[data-test-lead] a[href="/adventure/2020-05-01-first-munro"]')
+      .exists('a link to a post, in the app');
+    assert
+      .dom('meta[name="description"]', document.head)
+      .hasAttribute(
+        'content',
+        'A dummy post for the tests, with everything a post can have. It goes back to the first Munro. More in Scotland.',
+        'its text when shared, no Markdown',
+      );
+  });
+
   test('a link to a post in a fact opens it in the app', async function (assert) {
     await visit(SCRAMBLE);
     assert

@@ -15,6 +15,3 @@ winner: "3:01:00"
 position: 50
 starters: 200
 ---
-
-A dummy post for the tests: the only one with more than 2000 m of ascent,
-and a race report.

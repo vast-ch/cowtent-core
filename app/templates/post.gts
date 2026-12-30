@@ -57,8 +57,8 @@ const Neighbour: TOC<{
 </template>;
 
 /**
- * A post: date, title and tags, the cover, the facts, the story, the
- * route's map, the gallery, then the way to the next one.
+ * A post: date, title and tags, the cover, the facts, the excerpt and the
+ * story, the route's map, the gallery, then the way to the next one.
  */
 <template>
   {{#if @model}}
@@ -116,8 +116,8 @@ const Neighbour: TOC<{
             <Facts @facts={{@model.facts}} />
           {{/if}}
 
-          {{#if @model.body}}
-            <Prose @body={{@model.body}} />
+          {{#if (or @model.body post.lead)}}
+            <Prose @body={{@model.body}} @lead={{post.lead}} />
           {{/if}}
 
           {{#if @model.routes.length}}

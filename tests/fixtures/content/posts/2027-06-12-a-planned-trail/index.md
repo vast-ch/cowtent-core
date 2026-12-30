@@ -12,6 +12,3 @@ type: Trail
 rating: 4
 price: CHF 95
 ---
-
-A dummy race for the tests: signed up for, not run yet. It has its page,
-but isn't on the front page, in the feed or in the tags.

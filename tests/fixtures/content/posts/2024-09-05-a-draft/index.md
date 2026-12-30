@@ -6,5 +6,3 @@ published: false
 tags:
   - tip
 ---
-
-A dummy draft for the tests: the newest post, but not in a build.
