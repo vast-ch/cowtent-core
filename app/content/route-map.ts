@@ -182,8 +182,8 @@ const visibility = (hidden: LayerName[], name: LayerName) =>
 
 /**
  * The routes of a post on OpenStreetMap, in the place of the link to it
- * that lib/route.mjs leaves in a `.route-map` (`data-tracks`, or one
- * `data-track`), each in its colour: the tracks and the points of
+ * in its `.route-map` (`data-tracks`, app/components/route.gts), each in
+ * its colour: the tracks and the points of
  * the facts with a latitude and longitude as layers of the map, every
  * photo of the gallery that knows where it was taken as a small round
  * photo (a marker, for its HTML). Tilted (the 3D button, or dragged), it
@@ -209,9 +209,7 @@ export async function routeMap(
   type Track = [number, number, number?][];
 
   const tracks = (
-    container.dataset['tracks']
-      ? (JSON.parse(container.dataset['tracks']) as Track[])
-      : [JSON.parse(container.dataset['track'] ?? '[]') as Track]
+    JSON.parse(container.dataset['tracks'] ?? '[]') as Track[]
   ).filter((track) => track.length > 0);
 
   if (!tracks.length) return NONE;

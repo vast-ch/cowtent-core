@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **No maps in a post's text:** a post's maps are its `routes/` folder,
+  drawn by its view's `map:`. A GPX linked in the text is a link to the
+  file.
+
 ## v0.29.0 - 2026-12-30
 
 - **Links open their page without loading the site anew:** a post in a

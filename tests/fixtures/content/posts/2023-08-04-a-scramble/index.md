@@ -28,9 +28,7 @@ A dummy post for the tests, with everything a post can have. It goes back to [th
 
 ## The gully
 
-![Up the gully](./the-gully.gpx)
-
-Or only [the GPX file](./the-gully.gpx).
+Up the gully: [the GPX file](./the-gully.gpx).
 
 ## What worked
 

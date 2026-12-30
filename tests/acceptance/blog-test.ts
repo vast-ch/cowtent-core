@@ -153,9 +153,7 @@ module('Acceptance | blog', function (hooks) {
     await visit(SCRAMBLE);
 
     const sources = [
-      ...document.querySelectorAll(
-        '.prose img:not(.route-map img), [data-test-gallery] img',
-      ),
+      ...document.querySelectorAll('.prose img, [data-test-gallery] img'),
     ].map((img) => img.getAttribute('src') ?? '');
 
     assert.strictEqual(sources.length, 5);
@@ -882,21 +880,10 @@ module('Acceptance | blog', function (hooks) {
       .exists('a photo taken on the first route, ringed in its colour');
   });
 
-  test('a GPX embedded in the text is a map of only its track', async function (assert) {
+  test('a GPX linked in the text is a link to the file', async function (assert) {
     await visit(SCRAMBLE);
 
-    assert
-      .dom('.prose figure.route .route-map')
-      .hasAttribute('aria-label', 'Up the gully');
-    assert.dom('.prose figure.route .route-map .maplibregl-map').exists();
-    assert.dom('.prose .route-layers').doesNotExist('nothing to switch');
-    assert.dom('.prose .route-photo').doesNotExist();
-    assert
-      .dom('.prose figure.route figcaption a[download]')
-      .hasText('Download the GPX');
-    assert
-      .dom('.prose p > a[href$=".gpx"]')
-      .hasText('the GPX file', 'a linked GPX stays a link');
+    assert.dom('.prose p > a[href$=".gpx"]').hasText('the GPX file');
   });
 
   test('a post without routes has no map', async function (assert) {

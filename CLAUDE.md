@@ -11,6 +11,48 @@ reads the old shape, no conversion, no fallback, no "moved to" error, no
 redirect, no shim in the tests either. A blog in an old shape may fail.
 Assume the data is in the current shape and keep the code simple.
 
+**Ember's own way, no rendering and swapping.** What a page shows is
+templates and components, their data passed in as arguments; the build
+makes components (`lib/template.mjs`), not HTML for the app to patch. Not
+wanted, anywhere:
+
+- HTML strings rendered with `htmlSafe` and then searched
+  (`querySelector`) for things to latch onto;
+- data read back from the page: `data-*` attributes or JSON written into
+  the HTML to be parsed again;
+- prerendered markup hidden or replaced, a component mounted beside it,
+  `{{in-element}}` into HTML Ember didn't render;
+- code that replaces, moves or removes the children of an element Glimmer
+  rendered (`replaceChildren`, `innerHTML` on it).
+
+Fine: a modifier on a component's own element that hands it to a library
+that isn't Ember (MapLibre, Chart.js), its data as the modifier's
+arguments, and measuring the layout. Where there's no reasonable, easy
+way to do something Ember's way, don't add it quietly: tell the user it
+is unwanted code pollution, what it is and why, and let the user decide.
+
+Known, to take out:
+
+- `app/components/route.gts` writes the tracks as JSON in `data-tracks`,
+  `routeMap` (`app/content/route-map.ts`) parses them back: pass them as
+  an option instead.
+- `routeMap` takes the fallback link Glimmer rendered out of its
+  container (`replaceChildren`) and puts it back without WebGL, and
+  `moveTo` moves the map's element between the page and the lightbox: the
+  fallback should be the template's (`{{#unless drawn}}`), the map in an
+  element of its own.
+- The altitude profile (`app/content/route-profile.ts`) and the map's
+  controls (`control`, `button` in `route-map.ts`) are built with
+  `createElement` and `innerHTML`: the profile could be a component (an
+  SVG template, tracked state); the controls are MapLibre's to place.
+- "Show the source" (`app/components/post-source.gts`) scrolls the
+  Markdown and the post together by searching both for `.line` and
+  `data-source-line`: it measures the layout, but finds what to measure
+  in the page.
+- Table cells and fact values are HTML strings from the build
+  (`htmlSafe` in `smart-table.gts`, `facts.gts`): a link to a post in a
+  value is a plain `<a>`, so it loads the site anew.
+
 - `bin/cowtent.mjs` runs Vite in this package's folder (Babel, Embroider and Vite
   read their config from the working folder) and passes the blog's folder as
   `BLOG_CONTENT`, the output as `BLOG_OUT`.
