@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **A post's excerpt is its `excerpt:`,** a sentence or two in its front
+  matter: on its card, its description when shared, and in the feed. No
+  excerpt is made from the story.
+- **The RSS feed is each post's title, excerpt, cover and link,** the
+  story on the blog. Tables, facts, routes and the gallery have no copy
+  of their own for the feed.
 - **No maps in a post's text:** a post's maps are its `routes/` folder,
   drawn by its view's `map:`. A GPX linked in the text is a link to the
   file.

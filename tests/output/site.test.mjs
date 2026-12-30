@@ -175,7 +175,7 @@ for (const { id, title, source } of pagesOf(root).filter(
   });
 }
 
-test('the RSS feed has every listed post, with absolute image URLs', () => {
+test('the RSS feed has every listed post: its title, excerpt, cover and link, no story', () => {
   const rss = readFileSync(join(dist, 'rss.xml'), 'utf8');
 
   for (const post of posts)
@@ -185,7 +185,14 @@ test('the RSS feed has every listed post, with absolute image URLs', () => {
       post.id,
     );
 
-  assert.doesNotMatch(rss, /src="\.\//, 'relative image URLs in the feed');
+  for (const post of listed)
+    if (post.excerpt)
+      assert.ok(
+        rss.includes(`<description><![CDATA[${post.excerpt}]]></description>`),
+        `${post.id}: its excerpt`,
+      );
+
+  assert.doesNotMatch(rss, /<content:encoded>/, 'no story in the feed');
   assert.doesNotMatch(rss, /__(ASSET|PHOTO)_\d+__/);
   assert.match(
     rss,
@@ -232,28 +239,16 @@ test('every map is OpenStreetMap, worldwide: no swisstopo left', () => {
   );
 });
 
-test("a post's routes are its map, and each listed post's linked in the feed", () => {
-  const rss = readFileSync(join(dist, 'rss.xml'), 'utf8');
-  let routes = 0;
-
+test("a post's routes are its map", () => {
   for (const post of posts) {
     const own = mapFiles(views.get(ADVENTURE), dirname(post.path));
 
-    // Only the listed posts are in the feed
-    if (listed.includes(post)) routes += own.length;
     assert.equal(
       page(`/${ADVENTURE}/${post.id}`).includes('data-test-route'),
       own.length > 0,
       `${post.id}: a map only with routes`,
     );
   }
-
-  assert.equal(
-    rss.match(/openstreetmap\.org<\/a> · <a href="[^"]+\.gpx" download/g)
-      ?.length ?? 0,
-    routes,
-    'every route in the feed',
-  );
 });
 
 test('the site installs as an app, with icons that exist', () => {

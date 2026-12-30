@@ -1,7 +1,7 @@
 # cowtent-core
 
 **cowtent** = cow + tent = content, the platform of an outdoor blog. Markdown posts with photos, a gallery,
-flat front matter shown as facts (distance, ascent, time), checklists, tables that sort and filter, views of posts (lists, tables, graphs and pages, each with its filter), a post's Markdown next to it, a post's routes on OpenStreetMap, in 3D too, with their points and photos, tags and filters, themes, an RSS feed,
+flat front matter shown as facts (distance, ascent, time), checklists, tables that sort and filter, views of posts (lists, tables, graphs and pages, each with its filter), a post's Markdown next to it, a post's routes on OpenStreetMap, in 3D too, with their points and photos, tags and filters, themes, an RSS feed (each post its title, excerpt, photo and link),
 prerendered to a static site. Ember 7 (compatless) on Vite, WarpDrive,
 Tailwind CSS 4.
 
@@ -169,9 +169,11 @@ type: Trail
 position: 289
 ```
 
-- The post's own six keys are what core runs on: the title, the date
-  (the order of posts, the feed), the tags, `published: false` a draft,
-  `listed: false` off the home, the feed and the filters, `width`.
+- The post's own seven keys are what core runs on: the title, the
+  `excerpt` (a sentence or two: its card, its description when shared,
+  the feed), the date (the order of posts, the feed), the tags,
+  `published: false` a draft, `listed: false` off the home, the feed and
+  the filters, `width`.
 - Everything else is data. `site/data.yaml` (below) says how a key
   looks; nothing says which keys there may be. A key it doesn't know is
   shown like its value, so a misspelt one is a row of its own, not a
@@ -458,8 +460,8 @@ filter: [hut, distance]
 - Every value is checked at build time against its field, in every view
   its post is a row of, and a mistake says which post and key:
   `position must be a plain number, got "third"`.
-- The table is written at build time (`lib/views.mjs`): the prerender
-  and the feed have it, and in the browser it's the table that sorts and
+- The table's data is made at build time (`lib/views.mjs`): the
+  prerender draws it, and in the browser it's the table that sorts and
   filters (`app/components/smart-table.gts`), its footer the totals of the
   rows the filter leaves.
 - A post with `listed: false` has its page and is in the views that pick

@@ -81,12 +81,10 @@ test('a link to an address of the blog is a LinkTo, its query too', async () => 
 });
 
 test("a value's links: inside the blog with their route, others a plain link", async () => {
-  const { partsOf } = await import('../../lib/links.mjs');
+  const { inline } = await import('../../lib/inline.mjs');
 
   assert.deepEqual(
-    partsOf(
-      'See <em>it</em> <a href="/adventure/x">here</a>, <a href="https://e.com">there</a>',
-    ),
+    inline('See *it* [here](../x/index.md), [there](https://e.com)'),
     [
       'See ',
       { tag: 'em', children: ['it'] },

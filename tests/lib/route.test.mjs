@@ -11,7 +11,6 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import {
-  mapUrl,
   nearestRoute,
   pointAtTime,
   routeAtTime,
@@ -20,21 +19,11 @@ import {
   trackOf,
 } from '../../lib/route.mjs';
 
-const gpx = `<gpx><trk><trkseg>
-  <trkpt lat="46.6322" lon="7.9012"/><trkpt lon="7.9922" lat="46.6511"/>
-</trkseg></trk></gpx>`;
 const options = {
   resolveAsset: (url) => `/assets/${url.slice(2)}`,
   link: (id) => id,
   language: { t: (key) => key },
 };
-
-test('the link is openstreetmap.org, centred on the track, as close as it fits', () => {
-  assert.equal(
-    mapUrl(gpx),
-    'https://www.openstreetmap.org/#map=13/46.6416/7.9467',
-  );
-});
 
 test('a GPX linked in the text is a link to the file', async () => {
   assert.match(

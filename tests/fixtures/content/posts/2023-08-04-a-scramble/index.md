@@ -1,5 +1,6 @@
 ---
 title: "T6: A scramble"
+excerpt: "A dummy post for the tests, with everything a post can have. It goes back to the first Munro. More in Scotland."
 date: 2023-08-04T12:00:00+02:00
 tags:
   - munro

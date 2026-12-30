@@ -1,5 +1,6 @@
 ---
 title: An unlisted ultra
+excerpt: "A dummy race for the tests, not on the front page: a short note, linking the big skyrace."
 date: 2024-09-21
 listed: false
 tags:

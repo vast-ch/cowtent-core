@@ -1,5 +1,6 @@
 ---
 title: A big skyrace
+excerpt: "A dummy post for the tests: the only one with more than 2000 m of ascent, and a race report."
 date: 2022-07-03T12:00:00+02:00
 tags:
   - race
