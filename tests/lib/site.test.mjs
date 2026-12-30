@@ -124,7 +124,7 @@ test("without site/index.yaml every setting is core's", () => {
   assert.deepEqual(settings.navigation, []);
 });
 
-test('the menu: links to pages, and headings over entries of their own', () => {
+test('the menu: links to pages, and headings over entries of their own, each link with the pages of a post its page opens', () => {
   const dir = mkdtempSync(join(tmpdir(), 'cowtent-site-'));
 
   mkdirSync(join(dir, 'site'));
@@ -133,11 +133,20 @@ test('the menu: links to pages, and headings over entries of their own', () => {
     '- { label: Home, page: index }\n- label: Races\n  items:\n    - { label: Year by year, page: races-all }\n',
   );
 
+  // Core's pages: the home's list opens ../adventure/index.md, the races
+  // table ../race/index.md
   assert.deepEqual(readSite(dir).navigation, [
-    { label: 'Home', route: 'index', id: 'index' },
+    { label: 'Home', route: 'index', id: 'index', opens: ['adventure'] },
     {
       label: 'Races',
-      items: [{ label: 'Year by year', route: 'page', id: 'races-all' }],
+      items: [
+        {
+          label: 'Year by year',
+          route: 'page',
+          id: 'races-all',
+          opens: ['race'],
+        },
+      ],
     },
   ]);
 });
@@ -156,6 +165,6 @@ test('site/<name>.yaml is the key <name> of site/index.yaml', () => {
 
   assert.equal(settings.theme, 'night');
   assert.deepEqual(settings.navigation, [
-    { label: 'Home', route: 'index', id: 'index' },
+    { label: 'Home', route: 'index', id: 'index', opens: ['adventure'] },
   ]);
 });

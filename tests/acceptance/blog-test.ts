@@ -416,6 +416,22 @@ module('Acceptance | blog', function (hooks) {
     assert.strictEqual(currentURL(), '/page/races-all');
   });
 
+  test('the menu marks the page shown, and the page that opens a post shown', async function (assert) {
+    await visit('/page/about');
+    assert.dom('[data-test-explore] a.active').exists({ count: 1 });
+    assert.dom('[data-test-explore] a.active').hasText('About me');
+
+    // The home's list opens ../adventure/index.md, the races table
+    // ../race/index.md
+    await visit('/adventure/2023-08-04-a-scramble');
+    assert.dom('[data-test-explore] a.active').exists({ count: 1 });
+    assert.dom('[data-test-explore] a.active').hasText('Adventures');
+
+    await visit('/race/2022-07-03-big-skyrace');
+    assert.dom('[data-test-explore] a.active').exists({ count: 1 });
+    assert.dom('[data-test-explore] a.active').hasText('Races');
+  });
+
   // The sidebar's filters, off while the filters move into the pages
   // (as: list): skipped with them
   skip('Adventures in Explore lists every post, without the filter', async function (assert) {
