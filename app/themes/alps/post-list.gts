@@ -12,9 +12,9 @@ import { postOn } from '../../content/links.ts';
 const SIZES = '(min-width: 1024px) 24rem, (min-width: 640px) 40vw, 100vw';
 
 /**
- * One post a row: its cover on the left, then the date, the title, the
- * excerpt and at the bottom its tags and filters. On a phone the cover is
- * on top.
+ * One post a row: its cover on the left, always as wide, uncropped and as
+ * high as it is, then the date, the title, the excerpt and at the bottom
+ * its tags and filters. On a phone the cover is on top.
  */
 export const PostList: TOC<{
   Args: { posts: Post[]; link?: string; view?: string };
@@ -31,8 +31,8 @@ export const PostList: TOC<{
           @link={{@link}}
           @view={{@view}}
           @sizes={{SIZES}}
-          @imageClass="aspect-[3/2] sm:absolute sm:inset-0 sm:aspect-auto sm:h-full!"
-          class="relative sm:w-2/5 sm:shrink-0"
+          @imageClass="h-auto"
+          class="sm:w-2/5 sm:shrink-0"
         >
           <:else>
             <div class="h-2 w-full bg-colour-1-600 sm:h-auto sm:w-2"></div>
