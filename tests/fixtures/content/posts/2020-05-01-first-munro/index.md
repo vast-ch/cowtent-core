@@ -8,5 +8,3 @@ country: Scotland
 rating: 4
 ascent: 1100
 ---
-
-A dummy post for the tests (tests/acceptance). Up a hill, down a hill.

@@ -100,3 +100,27 @@ test("a value's links: inside the blog with their route, others a plain link", a
     ],
   );
 });
+
+test("a post's excerpt: its parts the lead, its text the card's and the feed's", async () => {
+  const { readMeta } = await import('../../lib/markdown.mjs');
+  const meta = readMeta(
+    '---\ntitle: X\nexcerpt: "Up *the* [ridge](../2020-05-01-first-munro/index.md)."\n---\n\nStory.\n',
+  );
+
+  assert.equal(meta.excerpt, 'Up the ridge.');
+  assert.deepEqual(meta.lead, [
+    'Up ',
+    { tag: 'em', children: ['the'] },
+    ' ',
+    {
+      tag: 'a',
+      href: '/adventure/2020-05-01-first-munro',
+      link: {
+        route: 'detail',
+        models: ['adventure', '2020-05-01-first-munro'],
+      },
+      children: ['ridge'],
+    },
+    '.',
+  ]);
+});

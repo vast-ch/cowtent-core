@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- **A post's excerpt is the first paragraph of its page,** a lead,
+  larger than the story after it, in every theme. It can have Markdown
+  links and emphasis; its card, its description when shared and the
+  feed take its text.
+
 ## v0.30.0 - 2026-12-30
 
 - **A post's excerpt is its `excerpt:`,** a sentence or two in its front
