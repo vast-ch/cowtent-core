@@ -3,15 +3,6 @@ import { isTesting } from '@embroider/macros';
 
 import { routeColour } from './route-colours.ts';
 import { TERRAIN_SOURCE } from './route-map-3d.ts';
-import {
-  distanceAlong,
-  profileChart,
-  profileOf,
-  photoPin,
-  walkerPin,
-} from './route-profile.ts';
-
-import type { Profile } from './route-profile.ts';
 
 import type {
   IControl,
@@ -39,15 +30,6 @@ export interface LayerLabels {
   enlarge: string;
   threeD: string;
   flat: string;
-  /** The altitude profile's (app/content/route-profile.ts) */
-  play: string;
-  pause: string;
-  fromStart: string;
-  toEnd: string;
-  climbed: string;
-  toClimb: string;
-  zoomIn: string;
-  zoomOut: string;
 }
 
 export type LayerName = 'track' | 'photos' | 'points' | 'profile';
@@ -81,6 +63,8 @@ export interface MapEvents {
   switched?: (hidden: LayerName[]) => void;
   photo?: (index: number) => void;
   enlarge?: () => void;
+  /** Moved by hand: the profile's walk stops */
+  dragged?: () => void;
 }
 
 export interface RouteMap {
@@ -91,6 +75,10 @@ export interface RouteMap {
    * lightbox and back, so it's one map that doesn't load anything again
    */
   moveTo: (place: HTMLElement, inLightbox: boolean) => void;
+  /** The walker at the profile's spot, followed while it walks; gone without */
+  walkTo: (lngLat: [number, number] | undefined, walking: boolean) => void;
+  /** The route the profile zoomed in on, or all of them */
+  fitRoute: (route: number | undefined) => void;
   remove: () => void;
 }
 
@@ -102,6 +90,8 @@ export interface Pins {
   tracks: Track[];
   points?: Point[];
   photos?: GalleryPhoto[];
+  /** An altitude profile along its bottom (app/components/route-profile.gts) */
+  profile?: boolean;
   labels?: LayerLabels;
   /** The map in its lightbox: the wheel zooms it, no button to enlarge it */
   inLightbox?: boolean;
@@ -110,6 +100,84 @@ export interface Pins {
   state?: MapState;
   on?: MapEvents;
 }
+
+/** A walker, for the pin on the map at the profile's spot */
+const WALKER =
+  '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="13" cy="4" r="2"/><path d="M10.5 7.5l-3 1.5-1.5 4 1.8.6 1.1-2.9 1.2-.6-1.6 8.4L5 21.2l1.4 1.3 4.2-3.4.9-3.6 2 2V22h1.9v-5.7l-2.1-2.1.7-3.5 1.2 1.5H19v-1.9h-2.9l-1.9-3.1c-.5-.8-1.2-1.2-2-1.2-.3 0-.6.1-.9.2z"/><path d="M17.3 9.3l1.4 13h-1l-1.3-12.4z"/></svg>';
+
+/** An element with its classes */
+const el = <K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  className: string,
+) => {
+  const element = document.createElement(tag);
+
+  element.className = className;
+
+  return element;
+};
+
+/**
+ * A photo where it was taken: a round bubble on a pin, the pin's tip on the
+ * place, so the photo doesn't hide it. Ringed in colour-1 while it's the
+ * one shown (`is-shown`).
+ */
+function photoPin(src: string, caption: string): HTMLButtonElement {
+  const pin = el('button', 'route-photo group/pin block cursor-pointer');
+  const bubble = el(
+    'span',
+    'route-bubble flex flex-col items-center drop-shadow-md',
+  );
+  const img = el(
+    'img',
+    'aspect-square w-full rounded-full object-cover ring-2 ring-white group-[.is-shown]/pin:ring-4 group-[.is-shown]/pin:ring-colour-1-600',
+  );
+  const tip = el(
+    'span',
+    'route-tip -mt-px h-0 w-0 border-x-[4px] border-t-[6px] border-x-transparent border-t-white group-[.is-shown]/pin:border-t-colour-1-600',
+  );
+
+  pin.type = 'button';
+  pin.title = caption;
+  pin.setAttribute('aria-label', caption);
+  img.src = src;
+  img.alt = '';
+  bubble.append(img, tip);
+  pin.append(bubble);
+
+  return pin;
+}
+
+/** The walker on the map at the profile's spot: a pin like the photos' */
+function walkerPin(): HTMLButtonElement {
+  const pin = el('button', 'route-walker pointer-events-none block w-8');
+  const bubble = el('span', 'flex flex-col items-center drop-shadow-md');
+
+  pin.type = 'button';
+  pin.tabIndex = -1;
+  pin.setAttribute('aria-hidden', 'true');
+  bubble.innerHTML = WALKER;
+  bubble.firstElementChild!.setAttribute(
+    'class',
+    'aspect-square w-full rounded-full bg-colour-1-600 p-1 text-white ring-2 ring-white',
+  );
+  bubble.append(
+    el(
+      'span',
+      '-mt-px h-0 w-0 border-x-[6px] border-t-[9px] border-x-transparent border-t-white',
+    ),
+  );
+  pin.append(bubble);
+
+  return pin;
+}
+
+/** A length in CSS, rem or px, in pixels */
+const pixels = (length: string) =>
+  parseFloat(length) *
+  (length.trim().endsWith('rem')
+    ? parseFloat(getComputedStyle(document.documentElement).fontSize)
+    : 1);
 
 /** How tilted the terrain button makes the map */
 const PITCH = 60;
@@ -130,7 +198,13 @@ const POINT_RIM = '#1c1917';
 const EXPAND =
   '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-const NONE: RouteMap = { apply: () => {}, moveTo: () => {}, remove: () => {} };
+const NONE: RouteMap = {
+  apply: () => {},
+  moveTo: () => {},
+  walkTo: () => {},
+  fitRoute: () => {},
+  remove: () => {},
+};
 
 /** Marks the 3D button's tilt as a move by hand, like a drag's or the zoom's */
 const BY_HAND = { byHand: true };
@@ -204,6 +278,7 @@ export async function routeMap(
   container: HTMLElement,
   {
     tracks: all,
+    profile: hasProfile = false,
     points = [],
     photos = [],
     labels,
@@ -285,8 +360,7 @@ export async function routeMap(
 
   // As high as the map, the profile's height kept for it
   // (--profile-height), higher with room for the photos' pins on it
-  element.className =
-    'route-map-canvas size-full [--profile-height:5.5rem] sm:[--profile-height:7rem] has-[.with-photos]:[--profile-height:7.25rem] sm:has-[.with-photos]:[--profile-height:9rem]';
+  element.className = 'route-map-canvas size-full';
   container.append(element);
 
   let map: MapLibreMap;
@@ -433,7 +507,7 @@ export async function routeMap(
   const pins = new Map<number, { pin: HTMLElement; marker: Marker }>();
 
   for (const { photo, caption, position, index } of placed) {
-    const pin = photoPin(photo.imageUrlFor(480, 'avif') ?? '', caption, 'map');
+    const pin = photoPin(photo.imageUrlFor(480, 'avif') ?? '', caption);
 
     pin.style.width = `${size}px`;
     pin.addEventListener('click', (event) => {
@@ -466,14 +540,7 @@ export async function routeMap(
     });
   }
 
-  // Along its bottom, the altitude profile, when the tracks have
-  // elevations; a walker on the map where it's hovered, or walked along
-  // when played
-  const profiles = labels ? tracks.map(profileOf) : [];
-  const hasProfile =
-    profiles.length > 0 &&
-    profiles.every((profile): profile is Profile => profile !== undefined);
-  const locale = document.documentElement.lang || undefined;
+  // The walker at the profile's spot
   const walker = walkerPin();
 
   // Seen even behind a ridge in 3D, where MapLibre would fade it
@@ -494,82 +561,18 @@ export async function routeMap(
     else map.jumpTo({ center: at });
   };
 
-  const chart =
-    hasProfile && labels
-      ? profileChart(
-          profiles,
-          placed.flatMap(
-            ({ photo, caption, position, along, route, index }) => {
-              // On its route where it was at that time, or else where it's
-              // close to one
-              const candidates =
-                route !== null && route < profiles.length
-                  ? [route]
-                  : profiles.map((_, each) => each);
-
-              for (const each of candidates) {
-                const distance = distanceAlong(
-                  profiles[each]!,
-                  (each === route && along) || position,
-                );
-
-                if (distance !== undefined) {
-                  return [
-                    {
-                      index,
-                      caption,
-                      route: each,
-                      distance,
-                      src: photo.imageUrlFor(160, 'avif') ?? '',
-                    },
-                  ];
-                }
-              }
-
-              return [];
-            },
-          ),
-          labels,
-          {
-            at: (point, walking) => {
-              if (!point) {
-                walkerMarker.remove();
-
-                return;
-              }
-
-              walkerMarker.setLngLat(point.lngLat).addTo(map);
-
-              if (walking) follow(point.lngLat);
-            },
-            photo: (index) => on.photo?.(index),
-            // The map shows the route zoomed in on, or all of them again
-            zoomed: (route) => {
-              map.fitBounds(
-                route === undefined ? bounds : routeBounds[route]!,
-                {
-                  padding: fitPadding(),
-                  pitch: map.getPitch(),
-                  bearing: map.getBearing(),
-                },
-                BY_HAND,
-              );
-            },
-          },
-          locale,
-        )
-      : undefined;
-
-  if (chart) {
-    element.append(chart.element);
-    element.classList.add('has-profile');
-  }
+  if (hasProfile) element.classList.add('has-profile');
 
   // What the map fits a route into: clear of the profile along its bottom
   // and with room for a photo's pin at its top, while they're shown
   function fitPadding() {
+    // As high as the room kept for it (--profile-height, app/components/route.gts)
     const profile =
-      chart && !chart.element.hidden ? chart.element.offsetHeight + 8 : 0;
+      hasProfile && !current.hidden.includes('profile')
+        ? pixels(
+            getComputedStyle(element).getPropertyValue('--profile-height'),
+          ) + 8
+        : 0;
     // The photos' pins stand up from where they were taken
     const pin = pins.size && !current.hidden.includes('photos') ? size + 6 : 0;
 
@@ -583,7 +586,7 @@ export async function routeMap(
 
   // A drag stops the walk
   map.on('movestart', (event) => {
-    if ((event as { originalEvent?: Event }).originalEvent) chart?.pause();
+    if ((event as { originalEvent?: Event }).originalEvent) on.dragged?.();
   });
 
   // A switch for each of what's on the map, when there's more than the track
@@ -592,7 +595,7 @@ export async function routeMap(
     name === 'track'
       ? true
       : name === 'profile'
-        ? chart !== undefined
+        ? hasProfile
         : (name === 'points' ? located.length : pins.size) > 0,
   );
 
@@ -683,10 +686,9 @@ export async function routeMap(
       pin.style.zIndex = index === shown ? '1' : '';
     }
 
-    chart?.show(!off.includes('profile'), !off.includes('photos'), shown);
     element.classList.toggle(
       'has-profile',
-      chart !== undefined && !off.includes('profile'),
+      hasProfile && !off.includes('profile'),
     );
 
     for (const [name, input] of switches) input.checked = !off.includes(name);
@@ -756,13 +758,34 @@ export async function routeMap(
   return {
     apply,
     moveTo: (next, lightbox) => {
-      if (element.parentElement !== next) next.replaceChildren(element);
+      if (element.parentElement !== next) next.append(element);
 
       place(lightbox);
       map.resize();
     },
+    walkTo: (at, walking) => {
+      if (!at) {
+        walkerMarker.remove();
+
+        return;
+      }
+
+      walkerMarker.setLngLat(at).addTo(map);
+
+      if (walking) follow(at);
+    },
+    fitRoute: (route) => {
+      map.fitBounds(
+        route === undefined ? bounds : routeBounds[route]!,
+        {
+          padding: fitPadding(),
+          pitch: map.getPitch(),
+          bearing: map.getBearing(),
+        },
+        BY_HAND,
+      );
+    },
     remove: () => {
-      chart?.remove();
       map.remove();
     },
   };

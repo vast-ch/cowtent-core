@@ -5,6 +5,8 @@
 - **No maps in a post's text:** a post's maps are its `routes/` folder,
   drawn by its view's `map:`. A GPX linked in the text is a link to the
   file.
+- **3D is MapLibre's own terrain button:** on the terrain the map tilts,
+  off it lies flat again.
 
 ## v0.29.0 - 2026-12-30
 

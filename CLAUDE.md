@@ -47,18 +47,14 @@ Known, to take out, in this order:
    template draws a `<figure>` a chart, a modifier on its own `<canvas>`
    hands it to Chart.js, the colour read from an element of the
    template.
-2. The map's controls (`control`, `button` and the layer switches in
-   `app/content/route-map.ts`): buttons and checkboxes of
-   `app/components/route.gts`'s template over the map, not MapLibre
-   controls, their state tracked.
-3. The altitude profile (`app/content/route-profile.ts`, about 400 lines
-   of it by hand, its relief `innerHTML`): a `RouteProfile` component,
-   its relief an SVG template from the profile's numbers, hover, zoom
-   and playing tracked state, the map's walker following that state.
-4. The pins on the map (`photoPin`, `walkerPin`): MapLibre places a
-   marker's element, so the pin is a component rendered into the empty
-   element of its marker. To decide when the rest is done.
-5. Internal links that are plain `<a>`, loading the site anew: in a
+2. The map's own buttons, built by hand (`control`, `button` and the layer
+   switches in `app/content/route-map.ts`): the enlarge button and the
+   checkboxes, as buttons and checkboxes of `app/components/route.gts`'s
+   template over the map, their state tracked.
+3. The pins on the map (`photoPin`, `walkerPin` in `route-map.ts`):
+   MapLibre places a marker's element, so the pin could be a component
+   rendered into its marker's element. To decide.
+4. Internal links that are plain `<a>`, loading the site anew: in a
    story, a link written as a site path (`[races](/?tags=race)`), and
    any in table cells and fact values, which are HTML strings from the
    build (`htmlSafe` in `smart-table.gts`, `facts.gts`): a Markdown link
@@ -129,7 +125,9 @@ would do without it.
   when the map is about to be seen). Tilted is 3D, on the AWS terrain tiles. Map and terrain are
   winds.mobi's: tile.osm.ch, worldwide
   (`app/content/route-map-3d.ts`). The altitude profile along the map's
-  bottom, its walker and the walk are `app/content/route-profile.ts`. Write maps the MapLibre way: layers of
+  bottom is `app/components/route-profile.gts`, an SVG template; its
+  numbers and the walk's state are `app/content/route-profile.ts`.
+  Tilted is MapLibre's own terrain button. Write maps the MapLibre way: layers of
   the style for the track and points, markers only for HTML like photos.
 - Style with Tailwind classes on the elements, in templates and in the
   TS that builds the map and the profile (`el(tag, classes)`), states
