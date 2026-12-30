@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.33.0 - 2026-12-30
 
 - **Search:** a Search button in every theme, Cmd+K (Ctrl+K) or `/`
   open a box that finds posts by their title, excerpt, tags, facts and
