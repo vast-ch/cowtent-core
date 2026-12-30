@@ -166,12 +166,14 @@ for (const { id, title, source } of pagesOf(root).filter(
       source.match(/^```view\s*$/gm)?.length ?? 0,
       'views of posts',
     );
-    // A graph is drawn in the browser, not in the prerender
-    assert.doesNotMatch(
-      html,
-      /class="table-graph [^"]*"[^>]*>\s*<figure/,
-      'no graph drawn in the prerender',
-    );
+    // A graph's charts are prerendered, their titles; their bars are drawn
+    // in the browser
+    if (html.includes('class="table-graph '))
+      assert.match(
+        html,
+        /<figure[^>]*>\s*(?:<!--[^>]*-->\s*)*<figcaption[^>]*>(?:<!--[^>]*-->)*[^<]+[\s\S]*?<canvas/,
+        'each chart its title and canvas',
+      );
   });
 }
 

@@ -46,16 +46,11 @@ and in a value of a table or a fact (`Inline`, its parts from
 
 Known, to take out, in this order:
 
-1. The graphs (`app/content/table-graph.ts`) make their figure, caption
-   and canvas by hand, and a span to read a colour: `ViewBlock`'s
-   template draws a `<figure>` a chart, a modifier on its own `<canvas>`
-   hands it to Chart.js, the colour read from an element of the
-   template.
-2. The map's own buttons, built by hand (`control`, `button` and the layer
+1. The map's own buttons, built by hand (`control`, `button` and the layer
    switches in `app/content/route-map.ts`): the enlarge button and the
    checkboxes, as buttons and checkboxes of `app/components/route.gts`'s
    template over the map, their state tracked.
-3. The pins on the map (`photoPin`, `walkerPin` in `route-map.ts`):
+2. The pins on the map (`photoPin`, `walkerPin` in `route-map.ts`):
    MapLibre places a marker's element, so the pin could be a component
    rendered into its marker's element. To decide.
 
