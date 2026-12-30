@@ -230,11 +230,6 @@ test('every map is OpenStreetMap, worldwide: no swisstopo left', () => {
     pages.match(/Content-Security-Policy" content="([^"]+)"/)?.[1] ?? '',
     /geo\.admin\.ch|swisstopo/,
   );
-  if (pages.includes('data-test-route'))
-    assert.ok(
-      pages.includes('https://www.openstreetmap.org/#map='),
-      'the routes link to openstreetmap.org',
-    );
 });
 
 test("a post's routes are its map, and each listed post's linked in the feed", () => {

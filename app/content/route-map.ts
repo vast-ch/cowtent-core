@@ -186,8 +186,8 @@ const visibility = (hidden: LayerName[], name: LayerName) =>
   hidden.includes(name) ? 'none' : 'visible';
 
 /**
- * The routes of a post on OpenStreetMap, in the place of the link to it
- * in its `.route-map` (app/components/route.gts), each in its colour: the tracks and the points of
+ * The routes of a post on OpenStreetMap, in its `.route-map`
+ * (app/components/route.gts), each in its colour: the tracks and the points of
  * the facts with a latitude and longitude as layers of the map, every
  * photo of the gallery that knows where it was taken as a small round
  * photo (a marker, for its HTML). Tilted (the 3D button, or dragged), it
@@ -277,7 +277,6 @@ export async function routeMap(
   for (const { position } of placed) bounds.extend(position);
 
   const { center, zoom, pitch = 0, bearing = 0, hidden } = state;
-  const fallback = [...container.childNodes];
   // The map's own element, which moves with it (moveTo)
   const element = document.createElement('div');
 
@@ -286,7 +285,7 @@ export async function routeMap(
   element.className =
     'route-map-canvas size-full [--profile-height:5.5rem] sm:[--profile-height:7rem] has-[.with-photos]:[--profile-height:7.25rem] sm:has-[.with-photos]:[--profile-height:9rem]';
   element.dataset['terrain'] = 'off';
-  container.replaceChildren(element);
+  container.append(element);
 
   let map: MapLibreMap;
 
@@ -383,8 +382,8 @@ export async function routeMap(
       attributionControl: { compact: true },
     });
   } catch {
-    // No WebGL: the link to the route on openstreetmap.org stays
-    container.replaceChildren(...fallback);
+    // No WebGL: no map
+    element.remove();
 
     return NONE;
   }

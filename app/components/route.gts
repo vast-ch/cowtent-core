@@ -65,11 +65,6 @@ export class Route extends Component<{ Args: Args }> {
     };
   }
 
-  /** Until the map is drawn, the link to the first route on openstreetmap.org */
-  get mapLink() {
-    return this.args.routes[0]?.map;
-  }
-
   get isMany() {
     return this.args.routes.length > 1;
   }
@@ -162,9 +157,7 @@ export class Route extends Component<{ Args: Args }> {
             role="region"
             aria-labelledby="route-title"
             {{this.onPage labels}}
-          >
-            <a href={{this.mapLink}}>{{t "post.route.map"}}</a>
-          </div>
+          ></div>
         </figure>
 
         {{! Each GPX to download, a dot of its colour on the map; several
