@@ -111,8 +111,11 @@ export interface Pins {
   on?: MapEvents;
 }
 
-/** How tilted the 3D button makes the map */
+/** How tilted the terrain button makes the map */
 const PITCH = 60;
+
+/** The terrain a tilted map stands on */
+const TERRAIN = { source: 'terrain', exaggeration: 1 };
 
 /**
  * Around the route when the whole of it is shown; at the bottom, the
@@ -284,7 +287,6 @@ export async function routeMap(
   // (--profile-height), higher with room for the photos' pins on it
   element.className =
     'route-map-canvas size-full [--profile-height:5.5rem] sm:[--profile-height:7rem] has-[.with-photos]:[--profile-height:7.25rem] sm:has-[.with-photos]:[--profile-height:9rem]';
-  element.dataset['terrain'] = 'off';
   container.append(element);
 
   let map: MapLibreMap;
@@ -368,6 +370,8 @@ export async function routeMap(
           'horizon-color': '#f5f5f4',
           'sky-horizon-blend': 0.6,
         },
+        // Tilted from the address, on the terrain
+        ...(pitch > 0 ? { terrain: TERRAIN } : {}),
       },
       // Where the address says, or the whole route
       ...(center && zoom !== undefined
@@ -380,6 +384,12 @@ export async function routeMap(
       bearing,
       maxPitch: 85,
       attributionControl: { compact: true },
+      ...(labels && {
+        locale: {
+          'TerrainControl.Enable': labels.threeD,
+          'TerrainControl.Disable': labels.flat,
+        },
+      }),
     });
   } catch {
     // No WebGL: no map
@@ -443,23 +453,17 @@ export async function routeMap(
 
   let enlargeBox: HTMLElement | undefined;
 
-  // Under the zoom and the compass: 3D, or flat again
-  let threeD: HTMLButtonElement | undefined;
-
+  // Under the zoom and the compass, MapLibre's terrain button: on the
+  // terrain the map tilts, off it lies flat again
   if (labels) {
-    map.addControl(
-      control((box) => {
-        threeD = button('route-3d text-xs font-bold text-stone-800');
-        threeD.addEventListener('click', () => {
-          map.easeTo(
-            { pitch: map.getPitch() > 0 ? 0 : PITCH, bearing: 0 },
-            BY_HAND,
-          );
-        });
-        box.append(threeD);
-      }),
-      'top-left',
-    );
+    map.addControl(new maplibregl.TerrainControl(TERRAIN), 'top-left');
+    map.on('terrain', () => {
+      const on = map.getTerrain() !== null;
+
+      if (on === map.getPitch() > 0) return;
+
+      map.easeTo({ pitch: on ? PITCH : 0, bearing: 0 }, BY_HAND);
+    });
   }
 
   // Along its bottom, the altitude profile, when the tracks have
@@ -643,29 +647,10 @@ export async function routeMap(
   // whatever tiles are still coming in
   let ready = false;
 
-  // Tilted, the map stands on the terrain; flat, it doesn't need it
-  const terrain = (wanted: boolean) => {
-    const on = map.getTerrain() !== null;
-
-    if (wanted === on) return;
-
-    map.setTerrain(wanted ? { source: 'terrain', exaggeration: 1 } : null);
-    element.dataset['terrain'] = wanted ? 'on' : 'off';
-  };
-
-  const showAngle = () => {
-    const tilted = map.getPitch() > 0;
-
-    if (threeD && labels) {
-      threeD.textContent = tilted ? '2D' : '3D';
-      threeD.title = tilted ? labels.flat : labels.threeD;
-      threeD.setAttribute('aria-label', threeD.title);
-      threeD.setAttribute('aria-pressed', String(tilted));
-    }
-
-    // Before the map has loaded, the terrain comes with it (load below)
-    if (ready) terrain(tilted);
-    else element.dataset['terrain'] = tilted ? 'loading' : 'off';
+  // Told what to show by the address: tilted on the terrain, flat without
+  const terrain = (tilted: boolean) => {
+    if (ready && tilted !== (map.getTerrain() !== null))
+      map.setTerrain(tilted ? TERRAIN : null);
   };
 
   const sameView = (next: MapState) => {
@@ -726,11 +711,10 @@ export async function routeMap(
     }
 
     show(next);
-    showAngle();
+    terrain((next.pitch ?? 0) > 0);
   }
 
   show(current);
-  showAngle();
 
   // The whole of it above the profile, now that it's there
   if (!(center && zoom !== undefined))
@@ -738,9 +722,7 @@ export async function routeMap(
   map.once('load', () => {
     ready = true;
     show(current);
-    showAngle();
   });
-  map.on('pitchend', showAngle);
 
   // Moved by hand (a drag, the wheel, the keys, the zoom or 3D buttons),
   // not resized or told what to show by the other map or the address

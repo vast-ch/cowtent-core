@@ -641,9 +641,8 @@ module('Acceptance | blog', function (hooks) {
       .includesText('Photos')
       .includesText('Points', 'a switch for the point with coordinates');
     assert
-      .dom('[data-test-route] .route-3d')
-      .hasText('3D')
-      .hasAttribute('aria-pressed', 'false');
+      .dom('[data-test-route] .maplibregl-ctrl-terrain')
+      .hasAttribute('title', 'Show in 3D');
     assert.false(currentURL().includes('lat='), 'a clean address until moved');
     assert
       .dom('[data-test-route] [data-test-route-downloads]')
@@ -752,28 +751,29 @@ module('Acceptance | blog', function (hooks) {
     assert.true(points('.route-map-lightbox').checked, 'the same');
   });
 
-  test('the 3D button tilts the map, the 2D one lays it flat again', async function (assert) {
+  test('the terrain button tilts the map onto the terrain, again lays it flat', async function (assert) {
     await visit(`${SCRAMBLE}?pitch=45&bearing=20&lat=46.64&lng=7.97&zoom=13`);
 
     assert
-      .dom('[data-test-route] .route-3d')
-      .hasText('2D', 'tilted from the address')
-      .hasAttribute('aria-pressed', 'true');
+      .dom('[data-test-route] .maplibregl-ctrl-terrain-enabled')
+      .hasAttribute(
+        'title',
+        'Show flat',
+        'tilted from the address, on the terrain',
+      );
 
-    await click('[data-test-route] .route-3d');
+    await click('[data-test-route] .maplibregl-ctrl-terrain-enabled');
     await waitUntil(() => !currentURL().includes('pitch='), { timeout: 5000 });
     assert.false(currentURL().includes('bearing='), 'flat and north up');
-    assert.dom('[data-test-route] .route-3d').hasText('3D');
     assert
-      .dom('[data-test-route] .route-map-canvas')
-      .hasAttribute('data-terrain', 'off', 'flat, without the terrain');
+      .dom('[data-test-route] .maplibregl-ctrl-terrain')
+      .hasAttribute('title', 'Show in 3D');
 
-    await click('[data-test-route] .route-3d');
+    await click('[data-test-route] .maplibregl-ctrl-terrain');
     await waitUntil(() => currentURL().includes('pitch=60'), { timeout: 5000 });
-    assert.dom('[data-test-route] .route-3d').hasText('2D', 'tilted again');
     assert
-      .dom('[data-test-route] .route-map-canvas')
-      .hasAttribute('data-terrain', /^(loading|on)$/, 'and on the terrain');
+      .dom('[data-test-route] .maplibregl-ctrl-terrain-enabled')
+      .exists('tilted again, on the terrain');
   });
 
   test('under the map, the altitude profile: hovered, its numbers and a walker on the map', async function (assert) {
