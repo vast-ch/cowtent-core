@@ -4,9 +4,6 @@
 
 - **The menu shows where you are,** in every theme: the link of the page
   shown is underlined in the blog's colour, the heading over it coloured.
-  On a post's page, the link of the page whose list or table opens it:
-  Adventures on `/adventure/<post id>` (the home's `links:` say
-  `../adventure/index.md`), Year by year on `/race/<post id>`.
 
 ## v0.27.0 - 2026-12-29
 

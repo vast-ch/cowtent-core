@@ -1,15 +1,12 @@
-import Component from '@glimmer/component';
 import { array } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { LinkTo } from '@ember/routing';
-import { service } from '@ember/service';
 
 import { t } from 'ember-intl';
 
 import site from 'virtual:blog-site';
 
 import type { TOC } from '@ember/component/template-only';
-import type RouterService from '@ember/routing/router-service';
 import type { MenuItem } from 'virtual:blog-site';
 
 // From the site's base: /rss.xml, or /blog/rss.xml
@@ -20,39 +17,9 @@ const noop = () => {};
 const isPage = (item: MenuItem) => item.route === 'page';
 
 /**
- * A link of the menu, underlined when it's the page shown (Ember gives it
- * the class active) or a post's page that page opens: Adventures on
- * /adventure/<post id> when the home's list opens ../adventure/index.md
- */
-class MenuLink extends Component<{
-  Args: { item: MenuItem; onNavigate?: () => void };
-}> {
-  @service declare router: RouterService;
-
-  get opensShown() {
-    const route = this.router.currentRoute;
-
-    return (
-      route?.name === 'detail' &&
-      (this.args.item.opens ?? []).includes(String(route.params?.['page_id']))
-    );
-  }
-
-  <template>
-    <LinkTo
-      @route={{@item.route}}
-      @models={{if (isPage @item) (array @item.id) (array)}}
-      class="hover:text-colour-1-700 [&.active]:text-colour-1-700 [&.active]:underline [&.active]:decoration-2 [&.active]:underline-offset-4
-        {{if this.opensShown 'active'}}"
-      {{on "click" (if @onNavigate @onNavigate noop)}}
-    >{{@item.label}}</LinkTo>
-  </template>
-}
-
-/**
  * Entries of the menu: a link, or a heading (no link) over its own
- * entries, indented under it, coloured when the link of the page shown is
- * under it
+ * entries, indented under it. The link of the page shown is underlined
+ * (Ember gives it the class active), and its heading coloured.
  */
 const MenuItems: TOC<{
   Args: { items: MenuItem[]; onNavigate?: () => void };
@@ -74,7 +41,12 @@ const MenuItems: TOC<{
     {{else}}
       <li class="flex items-center gap-2">
         <span class="text-colour-1-600" aria-hidden="true">→</span>
-        <MenuLink @item={{item}} @onNavigate={{@onNavigate}} />
+        <LinkTo
+          @route={{item.route}}
+          @models={{if (isPage item) (array item.id) (array)}}
+          class="hover:text-colour-1-700 [&.active]:text-colour-1-700 [&.active]:underline [&.active]:decoration-2 [&.active]:underline-offset-4"
+          {{on "click" (if @onNavigate @onNavigate noop)}}
+        >{{item.label}}</LinkTo>
       </li>
     {{/if}}
   {{/each}}
