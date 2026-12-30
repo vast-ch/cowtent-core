@@ -12,7 +12,6 @@ const render = (markdown) =>
     resolveAsset: (url) => url,
     link: (path) => `/blog/${path}`,
     language: { t: (key) => key },
-    readAsset: () => '',
     absolute: (url) => url,
   });
 
@@ -33,7 +32,10 @@ test('links to posts and pages written as files are LinkTos, a place on one its 
     html,
     /href="\/blog\/adventure\/2020-05-01-first-munro#the-top"/,
   );
-  assert.match(html, /<LinkTo @route="page" @model="about-me">c<\/LinkTo>/);
+  assert.match(
+    html,
+    /<LinkTo @route="page" @models=\{\{array "about-me"\}\}>c<\/LinkTo>/,
+  );
 });
 
 test('with show-source, each block knows its line of the Markdown', async () => {
@@ -43,7 +45,6 @@ test('with show-source, each block knows its line of the Markdown', async () => 
     resolveAsset: (url) => url,
     link: (path) => path,
     language: { t: (key) => key },
-    readAsset: () => '',
   };
   const html = await renderPage(markdown, { ...options, sourceLines: true });
 
@@ -56,5 +57,48 @@ test('with show-source, each block knows its line of the Markdown', async () => 
     await renderPage(markdown, options),
     /data-source-line/,
     'without it, nothing',
+  );
+});
+
+test('a link to an address of the blog is a LinkTo, its query too', async () => {
+  const template = await render(
+    'All [Munros](/?tags=munro), [about](/page/about), [a race](/race/x), [a file](/assets/a.gpx).',
+  );
+
+  assert.match(
+    template,
+    /<LinkTo @route="index" @query=\{\{hash tags="munro"\}\}>Munros<\/LinkTo>/,
+  );
+  assert.match(
+    template,
+    /<LinkTo @route="page" @models=\{\{array "about"\}\}>about<\/LinkTo>/,
+  );
+  assert.match(
+    template,
+    /<LinkTo @route="detail" @models=\{\{array "race" "x"\}\}>a race<\/LinkTo>/,
+  );
+  assert.match(template, /<a href="\/assets\/a\.gpx">a file<\/a>/);
+});
+
+test("a value's links: inside the blog with their route, others a plain link", async () => {
+  const { partsOf } = await import('../../lib/links.mjs');
+
+  assert.deepEqual(
+    partsOf(
+      'See <em>it</em> <a href="/adventure/x">here</a>, <a href="https://e.com">there</a>',
+    ),
+    [
+      'See ',
+      { tag: 'em', children: ['it'] },
+      ' ',
+      {
+        tag: 'a',
+        href: '/adventure/x',
+        link: { route: 'detail', models: ['adventure', 'x'] },
+        children: ['here'],
+      },
+      ', ',
+      { tag: 'a', href: 'https://e.com', children: ['there'] },
+    ],
   );
 });

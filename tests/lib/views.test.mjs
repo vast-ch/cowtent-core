@@ -533,7 +533,9 @@ test('a ```view block in the Markdown becomes a ViewBlock with its data', async 
     'its title opens the post on the page race',
   );
   assert.ok(views[0].data.rows.every((row) => row.post));
-  assert.ok(views[0].data.rows.some((row) => row.html[1].includes('★★★★☆')));
+  assert.ok(
+    views[0].data.rows.some((row) => row.parts[1].join('').includes('★★★★☆')),
+  );
 });
 
 test('numbers read the same in the build and in the browser', () => {

@@ -1055,6 +1055,21 @@ module('Acceptance | blog', function (hooks) {
     assert.strictEqual(currentURL(), '/adventure/2020-05-01-first-munro');
   });
 
+  test('a link in the text to an address of the blog opens it in the app', async function (assert) {
+    await visit(SCRAMBLE);
+    await click('.prose a[href="/?filter=country%3AScotland"]');
+    assert.strictEqual(currentURL(), '/?filter=country%3AScotland');
+  });
+
+  test('a link to a post in a fact opens it in the app', async function (assert) {
+    await visit(SCRAMBLE);
+    assert
+      .dom('[data-test-fact="Warm-up"] td')
+      .hasText('The day before, the first Munro', 'its words, no HTML');
+    await click('[data-test-fact="Warm-up"] a');
+    assert.strictEqual(currentURL(), '/adventure/2020-05-01-first-munro');
+  });
+
   test('a marked table comes back once after another page', async function (assert) {
     await visit(SCRAMBLE);
     await visit('/page/about');

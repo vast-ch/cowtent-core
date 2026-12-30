@@ -40,6 +40,10 @@ arguments, and measuring the layout. Where there's no reasonable, easy
 way to do something Ember's way, don't add it quietly: tell the user it
 is unwanted code pollution, what it is and why, and let the user decide.
 
+Every link inside the blog is a `LinkTo`, in a story (`lib/template.mjs`)
+and in a value of a table or a fact (`Inline`, its parts from
+`lib/links.mjs`); only links to other sites and to files are `<a>`.
+
 Known, to take out, in this order:
 
 1. The graphs (`app/content/table-graph.ts`) make their figure, caption
@@ -54,13 +58,6 @@ Known, to take out, in this order:
 3. The pins on the map (`photoPin`, `walkerPin` in `route-map.ts`):
    MapLibre places a marker's element, so the pin could be a component
    rendered into its marker's element. To decide.
-4. Internal links that are plain `<a>`, loading the site anew: in a
-   story, a link written as a site path (`[races](/?tags=race)`), and
-   any in table cells and fact values, which are HTML strings from the
-   build (`htmlSafe` in `smart-table.gts`, `facts.gts`): a Markdown link
-   in a `text` value, a point's `link`, a `links:` URL. Every link inside
-   the blog is a `LinkTo`; only links to other sites and to files are
-   `<a>`.
 
 Fine as they are: `route-colours.ts`'s canvas that's never on the page
 (it only turns a theme colour into RGB for MapLibre).

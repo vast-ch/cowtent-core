@@ -24,7 +24,7 @@ test('a comment above a table makes it a SmartTable that sorts, filters or both'
       filter: true,
       data: {
         headers: ['A', 'B'],
-        rows: [{ html: ['1', '✅'], text: ['1', '✅'] }],
+        rows: [{ parts: [['1'], ['✅']], text: ['1', '✅'] }],
       },
     },
   ]);

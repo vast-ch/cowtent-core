@@ -1,10 +1,10 @@
 import { hash } from '@ember/helper';
 import { LinkTo } from '@ember/routing';
-import { htmlSafe } from '@ember/template';
 
 import { t } from 'ember-intl';
 
 import { pickOne } from '../content/table-filter.ts';
+import { Inline } from './inline.gts';
 import { Stars } from './stars.gts';
 
 import type { TOC } from '@ember/component/template-only';
@@ -41,7 +41,7 @@ export const Facts: TOC<{
                     >{{#if row.stars}}<Stars
                           @rating={{row.stars}}
                         />{{else}}{{value}}{{/if}}</LinkTo>{{/each}}
-                {{/let}}{{else}}{{htmlSafe row.html}}{{/if}}</td>
+                {{/let}}{{else}}<Inline @parts={{row.parts}} />{{/if}}</td>
           </tr>
         {{/each}}
       </tbody>

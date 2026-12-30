@@ -2,6 +2,8 @@ import { withDefaults } from '@warp-drive/core/reactive';
 
 import type { Type } from '@warp-drive/core/types/symbols';
 
+import type { Part } from '../components/inline.gts';
+
 /**
  * The front matter of the Markdown files, as WarpDrive resources.
  *
@@ -66,13 +68,13 @@ export interface Facts {
   ascent?: number;
   /** h:mm or h:mm:ss */
   duration?: string;
-  /** The table to show: labels are text, values HTML */
+  /** The table to show: labels are text, values their parts (lib/links.mjs) */
   // A stars row has them, for Stars; a filtered one, what it picks in the
   // front page's filter (app/content/table-filter.ts)
   rows: {
     key: string;
     label: string;
-    html: string;
+    parts: Part[];
     stars?: number;
     filter?: { key: string; values: string[] };
   }[];

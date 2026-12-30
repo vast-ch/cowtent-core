@@ -7,6 +7,10 @@
   file.
 - **3D is MapLibre's own terrain button:** on the terrain the map tilts,
   off it lies flat again.
+- **Every link inside the blog opens in the app,** without loading the
+  site anew: one written as an address in a story (`[in Scotland](/?filter=country:Scotland)`),
+  and a link to a post in a fact or a table's value, written as its file
+  like in a story.
 
 ## v0.29.0 - 2026-12-30
 

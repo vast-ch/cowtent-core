@@ -17,12 +17,13 @@ points:
 distance: 12.5
 ascent: 1750
 duration: "5:36"
+Warm-up: "The day before, [the first Munro](../2020-05-01-first-munro/index.md)"
 references:
   "Route": "https://example.com/route"
   "Strava": "https://example.com/strava"
 ---
 
-A dummy post for the tests, with everything a post can have. It goes back to [the first Munro](../2020-05-01-first-munro/index.md).
+A dummy post for the tests, with everything a post can have. It goes back to [the first Munro](../2020-05-01-first-munro/index.md). More [in Scotland](/?filter=country:Scotland).
 
 ![An inline photo](./inline.jpg)
 

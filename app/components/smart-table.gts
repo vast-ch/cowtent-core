@@ -10,6 +10,7 @@ import { Table, Tabs, ToggleButton } from 'frontile';
 import site from 'virtual:blog-site';
 
 import { tabOf } from '../../lib/expression.mjs';
+import { Inline } from './inline.gts';
 import { Stars } from './stars.gts';
 import { ThemePostList } from './themed.gts';
 import { themeColour } from '../content/theme-colours.ts';
@@ -34,6 +35,7 @@ import type { Filter, Kind, Picked } from '../content/smart-table.ts';
 import type { SortItem } from 'frontile';
 import type Owner from '@ember/owner';
 import type { Post } from '../content/schemas.ts';
+import type { Part } from './inline.gts';
 import type Store from '../services/store.ts';
 import type RouterService from '@ember/routing/router-service';
 
@@ -79,11 +81,11 @@ export interface TableData {
     id?: string;
   };
   /**
-   * Each row's cells: as HTML to show, as text to filter, and as the value
+   * Each row's cells: their parts to show (lib/links.mjs), as text to filter, and as the value
    * to sort and total by when it has one (a table of posts)
    */
   rows: {
-    html: string[];
+    parts: Part[][];
     text: string[];
     values?: (string | undefined)[];
     /** The tab it's in */
@@ -366,7 +368,6 @@ export class SmartTable extends Component<{
               ['key', String(index)],
               ['index', String(index)],
               ['post', row.post ?? ''],
-              ...row.html.map((html, column) => [keyOf(column), html]),
               ...(row.scales ?? []).flatMap((scale, column) =>
                 scale === undefined ? [] : [[`s${column}`, String(scale)]],
               ),
@@ -461,6 +462,12 @@ export class SmartTable extends Component<{
 
     return page && row.data.post ? [page, row.data.post] : undefined;
   };
+
+  /** A cell's parts: its text, emphasis and links (lib/links.mjs) */
+  partsOf = (row: { data: Item }, column: { key: string }) =>
+    this.args.data.rows[Number(row.data['index'])]?.parts[
+      Number(column.key.slice(1))
+    ] ?? [];
 
   /** A column's key in the address: its id, else its name */
   keyOf = (column: number) =>
@@ -677,16 +684,16 @@ export class SmartTable extends Component<{
                 <LinkTo
                   @route="detail"
                   @models={{this.linkOf c.row c.column}}
-                >{{cellOf c.row c.column}}</LinkTo>
+                ><Inline @parts={{this.partsOf c.row c.column}} /></LinkTo>
               {{else if scale}}
                 {{! The colour scale: green the lowest of its column, red the
                 highest (lib/views.mjs) }}
                 <span
                   class="smart-table-scale -mx-1.5 rounded-md px-1.5 py-0.5 text-stone-900"
                   style={{scale}}
-                >{{cellOf c.row c.column}}</span>
+                ><Inline @parts={{this.partsOf c.row c.column}} /></span>
               {{else}}
-                {{cellOf c.row c.column}}
+                <Inline @parts={{this.partsOf c.row c.column}} />
               {{/if}}
             {{/let}}
           </:cell>
@@ -723,5 +730,3 @@ const ratingOf = (row: { data: Item }, column: { key: string }) => {
 
   return rating === undefined ? undefined : Number(rating);
 };
-const cellOf = (row: { data: Item }, column: { key: string }) =>
-  htmlSafe(row.data[column.key] ?? '');

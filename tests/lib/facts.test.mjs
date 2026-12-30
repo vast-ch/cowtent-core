@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 import { factsOf } from '../../lib/facts.mjs';
 import { readLanguage } from '../../lib/language.mjs';
+import { htmlOf } from '../../lib/links.mjs';
 import { readView, readViews } from '../../lib/views.mjs';
 
 const language = readLanguage('/nowhere', 'en');
@@ -19,7 +20,10 @@ const facts = (meta, view = adventure) =>
   );
 const text = (html) => html.replace(/<[^>]*>/g, '');
 const rows = (meta, ...more) =>
-  facts(meta, ...more).rows.map(({ label, html }) => [label, text(html)]);
+  facts(meta, ...more).rows.map(({ label, parts }) => [
+    label,
+    text(htmlOf(parts)),
+  ]);
 
 test("a post's page shows every key of its front matter, in its order, but the post's own", () => {
   assert.deepEqual(
@@ -71,11 +75,11 @@ test('a key no field describes looks like its value', () => {
     'text, a number with its decimals, h:mm a duration',
   );
   assert.equal(
-    website.html,
+    htmlOf(website.parts),
     '<a href="https://example.com/race">example.com</a>',
   );
-  assert.equal(text(dates.html), '22 Aug 2025');
-  assert.equal(list.html, 'Gleckstein, Schreckhorn');
+  assert.equal(text(htmlOf(dates.parts)), '22 Aug 2025');
+  assert.equal(htmlOf(list.parts), 'Gleckstein, Schreckhorn');
 });
 
 test('the words the home filters by link to it, the stars too', () => {
@@ -103,9 +107,9 @@ test('points and links are a type of their own', () => {
     references: { Strava: 'https://www.strava.com/activities/1' },
   });
 
-  assert.equal(text(result.rows[0].html), 'Stechelberg (910 m) → Top');
+  assert.equal(text(htmlOf(result.rows[0].parts)), 'Stechelberg (910 m) → Top');
   assert.equal(
-    result.rows[1].html,
+    htmlOf(result.rows[1].parts),
     '<a href="https://www.strava.com/activities/1">Strava</a>',
   );
   assert.deepEqual(result.points[1], {
@@ -182,6 +186,6 @@ test("on a race's page, only the words the home filters by link to it", () => {
   ).rows.filter((row) => ['type', 'rating'].includes(row.key));
 
   assert.equal(type.filter, undefined, 'the front page has no type');
-  assert.equal(type.html, 'Trail');
+  assert.equal(htmlOf(type.parts), 'Trail');
   assert.deepEqual(rating.filter, { key: 'rating', values: ['★★★★☆'] });
 });
