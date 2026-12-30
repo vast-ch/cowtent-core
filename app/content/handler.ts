@@ -8,16 +8,15 @@ import { schemas } from './schemas.ts';
  * which the build turns into modules (see lib/vite-plugin-blog.mjs).
  *
  *   GET /posts                 all posts, newest first
- *   GET /posts/<id>            one post, with its HTML
- *   GET /pages/<id>            one page, with its HTML
+ *   GET /posts/<id>            one post
+ *   GET /pages/<id>            one page
  *   GET /pages/index           the home, pages/index/index.md
  *
- * The front matter of every file is bundled; the HTML of a post or page
- * is a separate chunk, loaded when that post is opened.
+ * The front matter of every file is bundled; the story of a post or page
+ * is its component (app/content/body.ts).
  */
 
 type Meta = { id: string; [key: string]: unknown };
-type Loader = () => Promise<string>;
 
 // Vite reads the glob options statically: they have to be written out each time
 // A draft's meta is null in a build (lib/vite-plugin-blog.mjs)
@@ -38,18 +37,6 @@ const META = {
       query: '?meta',
       import: 'default',
       eager: true,
-    }),
-  },
-};
-
-const HTML: Partial<Record<keyof typeof META, Record<string, Loader>>> = {
-  posts: import.meta.glob<string>('@content/posts/*/index.md', {
-    import: 'default',
-  }),
-  pages: {
-    ...import.meta.glob<string>('/pages/*/index.md', { import: 'default' }),
-    ...import.meta.glob<string>('@content/pages/*/index.md', {
-      import: 'default',
     }),
   },
 };
@@ -93,9 +80,9 @@ const ATTRIBUTES = new Map(
   ]),
 );
 
-function resource(collection: Collection, meta: Meta, html?: string) {
+function resource(collection: Collection, meta: Meta) {
   const type = TYPES[collection];
-  const values: Record<string, unknown> = { ...meta, html };
+  const values: Record<string, unknown> = meta;
   const attributes = Object.fromEntries(
     (ATTRIBUTES.get(type) ?? [])
       .filter((name) => values[name] !== undefined)
@@ -113,16 +100,12 @@ class NotFoundError extends Error {
   status = 404;
 }
 
-async function findOne(collection: Collection, id: string) {
+function findOne(collection: Collection, id: string) {
   const entry = INDEX[collection].get(id);
 
   if (!entry) throw new NotFoundError(`No ${TYPES[collection]} "${id}"`);
 
-  const html = await HTML[collection]?.[entry.path]?.();
-
-  return {
-    data: resource(collection, entry.meta, html),
-  };
+  return Promise.resolve({ data: resource(collection, entry.meta) });
 }
 
 function findPosts() {

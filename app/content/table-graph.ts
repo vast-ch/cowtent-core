@@ -1,6 +1,6 @@
 import { formatNumber, type NumberFormat } from '../../lib/table-format.mjs';
 
-interface GraphData {
+export interface GraphData {
   labels: string[];
   charts: {
     title: string;
@@ -12,10 +12,14 @@ interface GraphData {
 }
 
 /**
- * Draws a table of posts with as: graph, a bar chart a column, from what
- * the build wrote in data-graph (lib/views.mjs)
+ * Draws a table of posts with as: graph, a bar chart a column, from the
+ * build's data (lib/views.mjs) into `element`
  */
-export async function tableGraph(element: HTMLElement) {
+export async function tableGraph(
+  element: HTMLElement,
+  { labels, charts }: GraphData,
+  locale: string,
+) {
   const {
     Chart,
     BarController,
@@ -33,8 +37,6 @@ export async function tableGraph(element: HTMLElement) {
     Tooltip,
   );
 
-  const { labels, charts } = JSON.parse(element.dataset.graph!) as GraphData;
-  const locale = element.dataset.locale;
   const style = getComputedStyle(element);
   // A chart a theme colour in turn: colour-1, colour-2... colour-7, again
   const colour = (index: number) =>

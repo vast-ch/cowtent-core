@@ -21,6 +21,7 @@ import { PROSE_SIZES, photoUrl } from '../content/photo.ts';
 import { widthOf, widthClass } from '../content/width.ts';
 
 import type { TOC } from '@ember/component/template-only';
+import type { ComponentLike } from '@glint/template';
 import type { GalleryPhoto } from '../content/gallery.ts';
 import type { PostRoute } from '../content/route.ts';
 import type { Facts as FactRows, Post } from '../content/schemas.ts';
@@ -90,7 +91,11 @@ const Neighbour: TOC<{
         <PostTags @post={{post}} class="mt-5" />
 
         {{#if site.showSource}}
-          <PostSource @post={{post}} @facts={{@model.facts}} />
+          <PostSource
+            @post={{post}}
+            @body={{@model.body}}
+            @facts={{@model.facts}}
+          />
         {{/if}}
 
         {{#let (postCover post.id @model.view) as |cover|}}
@@ -111,8 +116,8 @@ const Neighbour: TOC<{
             <Facts @facts={{@model.facts}} />
           {{/if}}
 
-          {{#if post.html}}
-            <Prose @html={{post.html}} />
+          {{#if @model.body}}
+            <Prose @body={{@model.body}} />
           {{/if}}
 
           {{#if @model.routes.length}}
@@ -162,6 +167,7 @@ const Neighbour: TOC<{
   Args: {
     model: {
       post: Post;
+      body?: ComponentLike;
       newer?: Post;
       older?: Post;
       view: string;

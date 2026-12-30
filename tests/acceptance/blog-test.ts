@@ -974,9 +974,6 @@ module('Acceptance | blog', function (hooks) {
     assert
       .dom('.smart-table')
       .exists({ count: 2 }, 'the unmarked one stays as it is');
-    assert
-      .dom('table[hidden]')
-      .exists({ count: 2 }, 'each marked table is there once, for the feed');
     assert.deepEqual(passes(), [
       'Season pass',
       'Winter pass',
@@ -1051,6 +1048,24 @@ module('Acceptance | blog', function (hooks) {
       ['Schreckhorn', 'Glecksten', 'Bäregg'],
       'by altitude, the highest first',
     );
+  });
+
+  test('a table of posts opens a post in the app, no page loaded anew', async function (assert) {
+    await visit('/page/races-all');
+
+    const link = [
+      ...document.querySelectorAll<HTMLAnchorElement>('.smart-table td a'),
+    ].find((a) => a.getAttribute('href') === '/race/2022-07-03-big-skyrace')!;
+
+    assert.ok(link, 'the race is a link');
+    await click(link);
+    assert.strictEqual(currentURL(), '/race/2022-07-03-big-skyrace');
+  });
+
+  test('a link in the text to another post opens it in the app', async function (assert) {
+    await visit(SCRAMBLE);
+    await click('.prose a[href="/adventure/2020-05-01-first-munro"]');
+    assert.strictEqual(currentURL(), '/adventure/2020-05-01-first-munro');
   });
 
   test('a marked table comes back once after another page', async function (assert) {

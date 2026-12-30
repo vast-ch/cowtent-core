@@ -58,13 +58,12 @@ const listed = posts.filter((post) => isListed(post, post.path));
 test('the address opens the home, a list of every post but the unlisted ones', () => {
   const html = page('/');
 
-  assert.ok(html.includes('data-table="adventures"'), 'views/adventures.yaml');
   assert.match(html, /data-page-width="md"/, 'md, the default');
 
-  // The table the list is drawn from (as: list, lib/views.mjs)
+  // The list's cards, prerendered (as: list, app/components/view-block.gts)
   for (const post of posts) {
     assert.equal(
-      new RegExp(`data-post="${post.id}"`).test(html),
+      new RegExp(`data-test-post="${post.id}"`).test(html),
       listed.includes(post),
       post.id,
     );
@@ -160,17 +159,17 @@ for (const { id, title, source } of pagesOf(root).filter(
 
     assert.equal(titleOf(html), escape(`${title} - ${site.title}`));
 
-    // Each ```view block is a table of posts in the prerender, or a
-    // graph's data (lib/views.mjs)
+    // Each ```view block is prerendered where it's written: a SmartTable,
+    // or a graph's place (app/components/view-block.gts)
     assert.equal(
-      html.match(/<table [^>]*data-table=|<div [^>]*data-graph=/g)?.length ?? 0,
+      html.match(/class="smart-table |class="table-graph /g)?.length ?? 0,
       source.match(/^```view\s*$/gm)?.length ?? 0,
       'views of posts',
     );
-    // A graph is only its data: drawn in the browser, not in the prerender
+    // A graph is drawn in the browser, not in the prerender
     assert.doesNotMatch(
       html,
-      /<div [^>]*data-graph=[^>]*>\s*<figure/,
+      /class="table-graph [^"]*"[^>]*>\s*<figure/,
       'no graph drawn in the prerender',
     );
   });

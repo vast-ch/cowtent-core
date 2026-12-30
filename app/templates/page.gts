@@ -9,6 +9,7 @@ import { menuLabel } from '../content/menu.ts';
 import { PROSE_SIZES, photoUrl } from '../content/photo.ts';
 
 import type { TOC } from '@ember/component/template-only';
+import type { ComponentLike } from '@glint/template';
 import type { Page } from '../content/schemas.ts';
 import { widthOf, widthClass } from '../content/width.ts';
 
@@ -60,12 +61,14 @@ const previewImage = (id: string) => {
             />
           {{/if}}
         {{/let}}
-        {{#if page.html}}
-          <Prose @html={{page.html}} class="mt-10" />
+        {{#if @model.body}}
+          <Prose @body={{@model.body}} class="mt-10" />
         {{/if}}
       </article>
     {{/let}}
   {{else}}
     <NotFound />
   {{/if}}
-</template> satisfies TOC<{ Args: { model: { page: Page } | null } }>;
+</template> satisfies TOC<{
+  Args: { model: { page: Page; body?: ComponentLike } | null };
+}>;

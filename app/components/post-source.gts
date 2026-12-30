@@ -11,6 +11,7 @@ import { Facts } from './facts.gts';
 import { Lightbox } from './lightbox.gts';
 import { Prose } from './prose.gts';
 
+import type { ComponentLike } from '@glint/template';
 import type { Facts as FactRows, Post } from '../content/schemas.ts';
 
 type Pair = [markdown: number, post: number];
@@ -130,7 +131,7 @@ const together = modifier((grid: HTMLElement, [html]: [string | undefined]) => {
  * scrolled together. On a phone, one above the other.
  */
 export class PostSource extends Component<{
-  Args: { post: Post; facts?: FactRows };
+  Args: { post: Post; body?: ComponentLike; facts?: FactRows };
 }> {
   @tracked isOpen = false;
   @tracked html?: string;
@@ -196,8 +197,8 @@ export class PostSource extends Component<{
             {{#if @facts}}
               <Facts @facts={{@facts}} />
             {{/if}}
-            {{#if @post.html}}
-              <Prose @html={{@post.html}} />
+            {{#if @body}}
+              <Prose @body={{@body}} />
             {{/if}}
           </div>
         </div>

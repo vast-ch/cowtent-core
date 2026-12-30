@@ -23,6 +23,15 @@ Assume the data is in the current shape and keep the code simple.
   favicon.svg. What doesn't change while a reader uses the page (the
   filters' ranges, a table's too) is worked out at build time, not in the
   browser.
+- A post's or page's story is a component: the plugin writes its
+  `index.md.gjs` (`renderTemplate` in `lib/markdown.mjs`, `lib/template.mjs`),
+  a template Embroider compiles like any other. HTML stays HTML; a ```view
+  block, or a Markdown table marked `sort`/`filter`, is `<ViewBlock>` with
+  its data from the build (`viewDataOf` in `lib/views.mjs`); a link to a
+  post or page is `<LinkTo>`. The prerender renders those components and
+  the browser takes them over (rehydration): nothing is found in the page
+  and swapped. Another component in the text is one more line in
+  `lib/template.mjs`.
 - `lib/host.mjs`: after prerendering, the CSP as a `<meta>` in every page
   (hashes of its inline scripts) and `dist/_headers`, so a blog's host
   config is only `pnpm build` and `dist`.
