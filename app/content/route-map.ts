@@ -94,7 +94,12 @@ export interface RouteMap {
   remove: () => void;
 }
 
+// [lat, lng, elevation?] of each point of a route (lib/route.mjs)
+export type Track = [number, number, number?][];
+
 export interface Pins {
+  /** Each route's track, in its colour */
+  tracks: Track[];
   points?: Point[];
   photos?: GalleryPhoto[];
   labels?: LayerLabels;
@@ -182,8 +187,7 @@ const visibility = (hidden: LayerName[], name: LayerName) =>
 
 /**
  * The routes of a post on OpenStreetMap, in the place of the link to it
- * in its `.route-map` (`data-tracks`, app/components/route.gts), each in
- * its colour: the tracks and the points of
+ * in its `.route-map` (app/components/route.gts), each in its colour: the tracks and the points of
  * the facts with a latitude and longitude as layers of the map, every
  * photo of the gallery that knows where it was taken as a small round
  * photo (a marker, for its HTML). Tilted (the 3D button, or dragged), it
@@ -196,6 +200,7 @@ const visibility = (hidden: LayerName[], name: LayerName) =>
 export async function routeMap(
   container: HTMLElement,
   {
+    tracks: all,
     points = [],
     photos = [],
     labels,
@@ -205,12 +210,7 @@ export async function routeMap(
     on = {},
   }: Pins,
 ): Promise<RouteMap> {
-  // [lat, lng, elevation?] of each route (lib/route.mjs)
-  type Track = [number, number, number?][];
-
-  const tracks = (
-    JSON.parse(container.dataset['tracks'] ?? '[]') as Track[]
-  ).filter((track) => track.length > 0);
+  const tracks = all.filter((track) => track.length > 0);
 
   if (!tracks.length) return NONE;
 

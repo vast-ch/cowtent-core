@@ -33,11 +33,9 @@ is unwanted code pollution, what it is and why, and let the user decide.
 
 Known, to take out:
 
-- `app/components/route.gts` writes the tracks as JSON in `data-tracks`,
-  `routeMap` (`app/content/route-map.ts`) parses them back: pass them as
-  an option instead.
-- `routeMap` takes the fallback link Glimmer rendered out of its
-  container (`replaceChildren`) and puts it back without WebGL, and
+- `routeMap` (`app/content/route-map.ts`) takes the fallback link
+  Glimmer rendered out of its container (`replaceChildren`) and puts it
+  back without WebGL, and
   `moveTo` moves the map's element between the page and the lightbox: the
   fallback should be the template's (`{{#unless drawn}}`), the map in an
   element of its own.

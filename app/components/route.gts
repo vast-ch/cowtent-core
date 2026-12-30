@@ -65,10 +65,6 @@ export class Route extends Component<{ Args: Args }> {
     };
   }
 
-  get tracks() {
-    return JSON.stringify(this.args.routes.map((route) => route.track));
-  }
-
   /** Until the map is drawn, the link to the first route on openstreetmap.org */
   get mapLink() {
     return this.args.routes[0]?.map;
@@ -85,6 +81,7 @@ export class Route extends Component<{ Args: Args }> {
   /** The map, drawn in `place` if it isn't yet */
   draw(place: HTMLElement, labels: LayerLabels, inLightbox: boolean) {
     this.map ??= routeMap(place, {
+      tracks: this.args.routes.map((route) => route.track),
       points: this.args.points,
       photos: this.args.photos,
       labels,
@@ -162,7 +159,6 @@ export class Route extends Component<{ Args: Args }> {
         <figure class="route mt-6">
           <div
             class="route-map isolate flex aspect-[16/15] w-full items-center justify-center overflow-hidden rounded-2xl bg-stone-100 font-sans sm:aspect-[16/10]"
-            data-tracks={{this.tracks}}
             role="region"
             aria-labelledby="route-title"
             {{this.onPage labels}}
@@ -203,7 +199,6 @@ export class Route extends Component<{ Args: Args }> {
             <div class="flex min-h-0 flex-1 px-4 pb-4 sm:px-16" data-beside>
               <div
                 class="route-map route-map-lightbox isolate min-h-0 w-full flex-1 overflow-hidden rounded-xl bg-stone-100 font-sans"
-                data-tracks={{this.tracks}}
                 role="region"
                 aria-label={{t "post.route.map"}}
                 {{this.inLightbox labels}}
