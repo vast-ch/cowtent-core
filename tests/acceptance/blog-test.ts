@@ -1448,4 +1448,46 @@ module('Acceptance | blog', function (hooks) {
 
     assert.dom('[data-test-search] input').isFocused();
   });
+
+  test('a list a page at a time, the page in the address', async function (assert) {
+    const ids = () =>
+      [...document.querySelectorAll('[data-test-post]')].map((element) =>
+        element.getAttribute('data-test-post'),
+      );
+
+    await visit('/page/paged');
+    assert.deepEqual(
+      ids(),
+      [
+        '2023-08-04-a-scramble',
+        '2022-07-03-big-skyrace',
+        '2021-06-02-second-munro',
+      ],
+      'per-page: 3',
+    );
+
+    await click('.smart-table-pages [aria-label="Page 2"]');
+    assert.strictEqual(currentURL(), '/page/paged?page=2');
+    assert.deepEqual(ids(), ['2020-05-01-first-munro']);
+
+    await visit('/page/paged?page=9');
+    assert.deepEqual(
+      ids(),
+      ['2020-05-01-first-munro'],
+      'past the last page, the last',
+    );
+
+    await click('.smart-table-toggle');
+    await click('.smart-table-filter .smart-table-choice');
+    assert.notOk(
+      currentURL().includes('page='),
+      'a pick starts the list from its first page',
+    );
+  });
+
+  test('fewer posts than a page: all of them, no pager', async function (assert) {
+    await visit('/');
+    assert.dom('[data-test-post]').exists({ count: 4 });
+    assert.dom('.smart-table-pages').doesNotExist();
+  });
 });

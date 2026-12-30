@@ -128,6 +128,14 @@ post:
     all: All
     # The footer of a table of posts, under the totals
     total: Total
+    # The pager under a list of posts, a page at a time
+    pages: Pages
+    previous: Previous
+    next: Next
+    previous-page: Previous page
+    next-page: Next page
+    page: "Page {page}"
+    more-pages: More pages
 
   gallery:
     heading: Photo gallery

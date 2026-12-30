@@ -6,6 +6,10 @@
   open a box that finds posts by their title, excerpt, tags, facts and
   story, the words found marked in a bit of each; a result opens the
   post's page (#22).
+- **A list a page at a time:** `per-page:` in a view (core's
+  `adventures`, the home: 12) shows its posts that many a page, a pager
+  under them, the page in the address (`?page=2`) to bookmark or send
+  (#23).
 
 ## v0.32.0 - 2026-12-30
 

@@ -25,6 +25,8 @@ export type ViewData =
       view?: string;
       /** A list's: the page its posts' cards open (links: title:) */
       link?: string;
+      /** A list's: its posts a page at a time, this many a page (per-page:) */
+      perPage?: number;
       data: TableData;
     }
   | { as: 'graph'; graph: GraphData; locale: string };
@@ -67,6 +69,7 @@ export const ViewBlock: TOC<{ Args: { view: ViewData } }> = <template>
         @filter={{table.filter}}
         @list={{isList table}}
         @link={{table.link}}
+        @perPage={{table.perPage}}
         @view={{table.view}}
         @words={{hash
           filter=(t "post.table.filter")
@@ -77,6 +80,13 @@ export const ViewBlock: TOC<{ Args: { view: ViewData } }> = <template>
           total=(t "post.table.total")
           all=(t "post.table.all")
           locale=(t "locale")
+          pages=(t "post.table.pages")
+          previous=(t "post.table.previous")
+          next=(t "post.table.next")
+          previousPage=(t "post.table.previous-page")
+          nextPage=(t "post.table.next-page")
+          page=(t "post.table.page" page="{page}")
+          morePages=(t "post.table.more-pages")
         }}
       />
     {{else}}

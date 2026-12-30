@@ -11,6 +11,7 @@ import assert from 'node:assert/strict';
 
 import {
   detailPagesOf,
+  homeViewOf,
   isListed,
   pagesOf,
   readAll,
@@ -55,19 +56,30 @@ const posts = readAll(root, 'posts');
 // listed: false has its page, but isn't on the front page or in the feed
 const listed = posts.filter((post) => isListed(post, post.path));
 
-test('the address opens the home, a list of every post but the unlisted ones', () => {
+test('the address opens the home, a list of the newest posts but the unlisted ones', () => {
   const html = page('/');
 
   assert.match(html, /data-page-width="md"/, 'md, the default');
 
-  // The list's cards, prerendered (as: list, app/components/view-block.gts)
+  // The list's cards of its first page, prerendered (as: list,
+  // app/components/view-block.gts): the newest, as many as its per-page:
+  const perPage = homeViewOf(root, views)?.settings['per-page'];
+  const first = [...listed]
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)))
+    .slice(0, perPage ?? listed.length);
+
   for (const post of posts) {
     assert.equal(
       new RegExp(`data-test-post="${post.id}"`).test(html),
-      listed.includes(post),
+      first.includes(post),
       post.id,
     );
   }
+  assert.equal(
+    /smart-table-pages/.test(html),
+    first.length < listed.length,
+    'a pager when there are more',
+  );
 });
 
 for (const post of posts) {
