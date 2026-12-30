@@ -154,8 +154,9 @@ and the feed use the 960 px one.
 Flat: every key at the top, the post's own and its data side by side.
 
 ```yaml
-title: E51 # the post's own: title, date, tags,
-date: 2023-07-15 # published, listed, width
+title: E51 # the post's own: title, excerpt, date,
+excerpt: My first ultra in the Alps. # tags, published, listed, width
+date: 2023-07-15
 tags: [race, trail-running]
 location: Grindelwald # its data: any key, any value
 country: Switzerland
@@ -191,8 +192,12 @@ position: 289
   key: `category-position` reads Cat. position, `Parking` as it is. A
   view's `facts: [location, distance, …]` are its rows in that order,
   computed fields too.
-- The numbers the sidebar filters by are read from `rating`, `distance`,
-  `ascent` and `duration` (`lib/fact-limits.mjs`).
+- The home's Filter is its view's `filter:` (core's `adventures`: tags,
+  country, region, grade, fun, rating, distance, ascent, gradient,
+  time). The ranges of `rating`, `distance`, `ascent` and `duration` for
+  the sidebar's filters are worked out at build time
+  (`lib/fact-limits.mjs`); the sidebar's filters are switched off for
+  now.
 
 ## Pages and views of posts
 
@@ -391,17 +396,20 @@ gradient:
   table: full width, the groups along the bottom (the years), each bar
   the group's total by the field's `total:` (`sum` adds up, `avg` the
   mean, `min`, `max`, `count`), its unit in brackets in the title
-  (`Distance [km]`). The build writes no table, only the charts' data in
-  `data-graph` (titles, what each says to a screen reader, the bars'
-  numbers), and the browser draws them with Chart.js
-  (`app/content/table-graph.ts`, loaded only on a page with a graph),
-  each chart in the next of the theme's colours (colour-1, colour-2...).
+  (`Distance [km]`). The build writes no table, only the charts' data
+  (titles, what each says to a screen reader, the bars' numbers).
+  `ViewBlock`'s template draws a figure a chart, its title and its
+  canvas, prerendered too; in the browser Chart.js draws the bars on the
+  canvas (`app/content/table-graph.ts`, loaded only on a page with a
+  graph), each chart in the next of the theme's colours (colour-1,
+  colour-2...), its grid a faint line of the text's colour.
 - `as: list` draws the rows as the theme lists posts (its
   `post-list.gts`), with the view's tabs and filter over them: core's
   `adventures`, the home, newest first, filtered by tags, rating and
-  ranges of distance, altitude gain, gradient and time. The build writes
-  the table hidden, with each row's post (`data-post`) and the page its
-  cards open (`data-link`); the browser draws the list from it.
+  ranges of distance, altitude gain, gradient and time. The build gives
+  it each row's post and the page its cards open (`links: title:`); the
+  theme's list draws the cards from them, in the prerender and in the
+  browser alike.
 - `as: detail` is a post's page, its fact box (above): `facts:` its
   rows, else every key.
 - `tabs:` puts a tab per value of a field above the table, like the

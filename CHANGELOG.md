@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.30.0 - 2026-12-30
 
 - **A post's excerpt is its `excerpt:`,** a sentence or two in its front
   matter: on its card, its description when shared, and in the feed. No
@@ -17,6 +17,8 @@
   site anew: one written as an address in a story (`[in Scotland](/?filter=country:Scotland)`),
   and a link to a post in a fact or a table's value, written as its file
   like in a story.
+- **A graph's charts are in the page from the start,** their titles too;
+  the browser draws their bars.
 
 ## v0.29.0 - 2026-12-30
 
