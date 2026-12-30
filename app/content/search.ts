@@ -1,3 +1,5 @@
+import MiniSearch from 'minisearch';
+
 import type posts from 'virtual:blog-search';
 
 export type Entry = (typeof posts)[number];
@@ -24,6 +26,7 @@ export interface Result {
 
 // How much a word found in each field counts
 const WEIGHTS = { title: 8, excerpt: 4, tags: 3, facts: 2, story: 1 };
+const SEARCHED = Object.keys(WEIGHTS) as (keyof typeof WEIGHTS)[];
 
 // The most results shown, and the length of a bit of a long field
 const MOST = 20;
@@ -39,31 +42,18 @@ export const fold = (text: string) =>
     .map((char) => char.normalize('NFD').charAt(0).toLowerCase().charAt(0))
     .join('');
 
-const wordsOf = (query: string) => fold(query).split(/\s+/).filter(Boolean);
+// A word as MiniSearch splits text into them: between spaces and
+// punctuation
+const WORD = /[^\n\r\p{Z}\p{P}]+/gu;
 
-// The places of the words in a folded text, overlapping ones merged
-function rangesOf(folded: string, words: string[]) {
-  const ranges: [number, number][] = [];
-
-  for (const word of words) {
-    for (
-      let at = folded.indexOf(word);
-      at >= 0;
-      at = folded.indexOf(word, at + word.length)
-    ) {
-      ranges.push([at, at + word.length]);
-    }
-  }
-  ranges.sort((a, b) => a[0] - b[0]);
-
-  return ranges.reduce<[number, number][]>((merged, range) => {
-    const last = merged.at(-1);
-
-    if (last && range[0] <= last[1]) last[1] = Math.max(last[1], range[1]);
-    else merged.push([...range]);
-
-    return merged;
-  }, []);
+// The places of the words found in a folded text
+function rangesOf(folded: string, terms: Set<string>) {
+  return [...folded.matchAll(WORD)]
+    .filter(([word]) => terms.has(word))
+    .map(({ 0: word, index }): [number, number] => [
+      index,
+      index + word.length,
+    ]);
 }
 
 // The text from `from` to `to`, its matches marked
@@ -111,52 +101,60 @@ function bitOf(text: string, ranges: [number, number][]): Part[] {
   return parts;
 }
 
+// Each list of posts searched by its index, made the first time
+const INDEXES = new WeakMap<Entry[], MiniSearch<Entry>>();
+
+function indexOf(entries: Entry[]) {
+  let index = INDEXES.get(entries);
+
+  if (!index) {
+    index = new MiniSearch<Entry>({
+      fields: SEARCHED,
+      processTerm: fold,
+      searchOptions: {
+        boost: WEIGHTS,
+        combineWith: 'AND',
+        // "lom" finds Lomond, "lomnd" too: a word of 4 letters and more
+        // may have a letter wrong for every 5
+        prefix: true,
+        fuzzy: (term) => (term.length > 3 ? 0.2 : false),
+      },
+    });
+    index.addAll(entries);
+    INDEXES.set(entries, index);
+  }
+
+  return index;
+}
+
 /**
  * The posts with every word of the query, in their title, excerpt, tags,
- * facts or story: the best first (a word in the title counts the most),
- * else the newest
+ * facts or story, the start of a word or with a typo too (MiniSearch): the
+ * best first, a word in the title counting the most. The words of each
+ * that matched are marked.
  */
 export function search(entries: Entry[], query: string): Result[] {
-  const words = wordsOf(query);
+  const byId = new Map(entries.map((entry) => [entry.id, entry]));
 
-  if (!words.length) return [];
-
-  return entries
-    .map((entry) => {
-      const folded = {
-        title: fold(entry.title),
-        excerpt: fold(entry.excerpt),
-        tags: fold(entry.tags),
-        facts: fold(entry.facts),
-        story: fold(entry.story),
-      };
-      let score = 0;
-
-      for (const word of words) {
-        const weights = (Object.keys(WEIGHTS) as (keyof typeof WEIGHTS)[])
-          .filter((field) => folded[field].includes(word))
-          .map((field) => WEIGHTS[field]);
-
-        if (!weights.length) return undefined;
-        score += Math.max(...weights);
-      }
-
-      return { entry, folded, score };
-    })
-    .filter((found) => found !== undefined)
-    .sort((a, b) => b.score - a.score)
+  return indexOf(entries)
+    .search(query)
     .slice(0, MOST)
-    .map(({ entry, folded }) => ({
-      id: entry.id,
-      title: entry.title,
-      date: entry.date,
-      titleParts: partsOf(entry.title, rangesOf(folded.title, words)),
-      hits: FIELDS.flatMap((field) => {
-        const ranges = rangesOf(folded[field], words);
+    .map(({ id, terms }) => {
+      const entry = byId.get(id as string)!;
+      const found = new Set(terms);
 
-        return ranges.length
-          ? [{ field, parts: bitOf(entry[field], ranges) }]
-          : [];
-      }).slice(0, 2),
-    }));
+      return {
+        id: entry.id,
+        title: entry.title,
+        date: entry.date,
+        titleParts: partsOf(entry.title, rangesOf(fold(entry.title), found)),
+        hits: FIELDS.flatMap((field) => {
+          const ranges = rangesOf(fold(entry[field]), found);
+
+          return ranges.length
+            ? [{ field, parts: bitOf(entry[field], ranges) }]
+            : [];
+        }).slice(0, 2),
+      };
+    });
 }

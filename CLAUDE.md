@@ -77,7 +77,9 @@ would do without it.
 - `virtual:blog-search` (`lib/search.mjs`): every listed post's title,
   excerpt, tag names, facts and story as plain text, imported by the
   search (`app/components/search.gts`, Frontile's CommandDialog) the
-  first time it opens; a result opens `/post/<id>`.
+  first time it opens, indexed by MiniSearch then (typos, word starts,
+  ranking; `app/content/search.ts` marks the words it matched); a result
+  opens `/post/<id>`.
 - A post's or page's story is a component: the plugin writes its
   `index.md.gjs` (`renderTemplate` in `lib/markdown.mjs`, `lib/template.mjs`),
   a template Embroider compiles like any other. HTML stays HTML; a ```view

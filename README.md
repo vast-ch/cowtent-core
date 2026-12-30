@@ -182,8 +182,9 @@ position: 289
   shown like its value, so a misspelt one is a row of its own, not a
   mistake.
 - **The fact box** before the story is its post view's (`lib/facts.mjs`):
-  core's `views/posts/index.yaml` has no `facts:`, so it shows every key
-  but the post's own, in the order written, then each field worked out
+  core's `views/posts/index.yaml` has no `facts:`, so it shows the date
+  first, then every key but the post's own and `points:`, in the order
+  written, then each field worked out
   from them (`compute:`, like gradient, pace and percentile; not `year`,
   from the date, or `count()`) that the post has what for, then its
   links. A key looks like
@@ -191,9 +192,9 @@ position: 289
   the home's view has in its `filter:` links to the home filtered by
   it), or like its value without one: text, Markdown links too; a number
   with its decimals; `h:mm` or `h:mm:ss` a duration; a date; a URL a
-  link; a list; `points:` the places on the way (`name`, `altitude`,
-  `link`, `latitude`, `longitude`, a pin each on the route's map); a map
-  of links (`label: URL`). Its label is the field's words, else the
+  link; a list; a map of links (`label: URL`). `points:`, the places on
+  the way (`name`, `altitude`, `link`, `latitude`, `longitude`), is no
+  row: a pin each on the route's map. Its label is the field's words, else the
   key: `category-position` reads Cat. position, `Parking` as it is. A
   post view's `facts: [location, distance, …]` are its rows in that
   order, computed fields too.
@@ -476,14 +477,19 @@ filter: [hut, distance]
 Every theme has a Search button (on a phone, a magnifying glass in the
 bar at the top), and Cmd+K (Ctrl+K) or `/` opens it on any page. It
 looks through every listed post: its title, excerpt, tags by their
-names, facts (a point's name too) and story, as plain text. Each result
-is a post's title and date, with a bit of where its words were found,
-marked; a word in the title counts the most. A result opens the post's
-page, `/post/<id>`.
+names, facts (a point's name too) and story, as plain text. A post has
+every word typed, or one starting with it, or one with a typo (a letter
+wrong for every five, from four letters up): `lomnd` finds Lomond, `lom`
+too, and `grutschalp` Grütschalp. Each result is a post's title and
+date, with a bit of where its words were found, marked; a word in the
+title counts the most. A result opens the post's page, `/post/<id>`.
 
 The build writes what it looks through (`lib/search.mjs`,
-`virtual:blog-search`), loaded the first time the search opens; the box
-is Frontile's `CommandDialog` (`app/components/search.gts`).
+`virtual:blog-search`), loaded the first time the search opens, and
+[MiniSearch](https://lucaong.github.io/minisearch/) indexes it in the
+browser then, ranks the posts and says which of their words matched
+(`app/content/search.ts`), the words marked; the box is Frontile's
+`CommandDialog` (`app/components/search.gts`).
 
 ## Page width
 

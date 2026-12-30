@@ -8,7 +8,6 @@ import site from 'virtual:blog-site';
 import { DraftRibbon } from '../components/draft-ribbon.gts';
 import { Facts } from '../components/facts.gts';
 import { Feedback } from '../components/feedback.gts';
-import { FormattedDate } from '../components/formatted-date.gts';
 import { Gallery } from '../components/gallery.gts';
 import { Head } from '../components/head.gts';
 import { NotFound } from '../components/not-found.gts';
@@ -76,25 +75,13 @@ const Neighbour: TOC<{
       >
         <DraftRibbon @post={{post}} />
 
-        <FormattedDate
-          @date={{post.date}}
-          class="text-sm font-medium tracking-wide text-stone-500 uppercase"
-        />
         <h1
-          class="mt-3 font-display text-4xl font-semibold text-stone-900 sm:text-5xl"
+          class="font-display text-4xl font-semibold text-stone-900 sm:text-5xl"
         >
           {{post.title}}
         </h1>
         {{! Each a link to the home, filtered by it }}
         <PostTags @post={{post}} class="mt-5" />
-
-        {{#if site.showSource}}
-          <PostSource
-            @post={{post}}
-            @body={{@model.body}}
-            @facts={{@model.facts}}
-          />
-        {{/if}}
 
         {{#let (postCover post.id) as |cover|}}
           {{#if cover}}
@@ -138,6 +125,15 @@ const Neighbour: TOC<{
             <Feedback @post={{post}} />
           {{/if}}
         </div>
+
+        {{! After the article: the Markdown it's written in, beside it }}
+        {{#if site.showSource}}
+          <PostSource
+            @post={{post}}
+            @body={{@model.body}}
+            @facts={{@model.facts}}
+          />
+        {{/if}}
 
         {{#if (or @model.newer @model.older)}}
           <nav

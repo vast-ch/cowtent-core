@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.33.0 - 2026-12-30
 
 - **Search:** a Search button in every theme, Cmd+K (Ctrl+K) or `/`
   open a box that finds posts by their title, excerpt, tags, facts and
@@ -25,6 +25,14 @@
     percentile), its links last.
   - A view's own words are `views: lists: <name>:` and
     `views: posts: <name>:` in the language files.
+- **A post's date is its first fact,** not a line above its title, in
+  every theme. Its `points:` are its map's pins, not a row of its facts.
+- **Show the source is after the article,** below the story, the map and
+  the photos.
+- **Search forgives typos and finds the start of a word:** `lomnd` and
+  `lom` find Lomond, the word in the post marked
+  ([MiniSearch](https://lucaong.github.io/minisearch/)). A result is as
+  high as its lines, however many there are.
 
 ## v0.32.0 - 2026-12-30
 

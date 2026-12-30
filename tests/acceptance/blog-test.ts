@@ -525,8 +525,8 @@ module('Acceptance | blog', function (hooks) {
     assert.dom('[data-test-fact="Altitude gain"] td').hasText('1750 m');
     assert.dom('[data-test-fact="Duration"] td').hasText('5:36:00');
     assert
-      .dom('[data-test-fact="Points"] td')
-      .hasText('The bottom (900 m) → The top (2650 m)');
+      .dom('[data-test-fact="Points"]')
+      .doesNotExist("the places on the way are the map's");
     assert
       .dom('[data-test-fact="Grade"] a')
       .hasText('T6', 'a word to filter by, a link to the front page filtered');
@@ -1117,6 +1117,9 @@ module('Acceptance | blog', function (hooks) {
     await visit('/post/2022-07-03-big-skyrace');
 
     assert.dom('h1').hasText('A big skyrace');
+    assert
+      .dom('[data-test-fact]:first-child')
+      .hasAttribute('data-test-fact', 'Date', 'its date the first fact');
     assert.dom('[data-test-fact="Country"]').exists('every key');
     assert.dom('[data-test-fact="Top"] td').hasText('25 %', 'a computed field');
     assert
@@ -1428,6 +1431,30 @@ module('Acceptance | blog', function (hooks) {
 
     assert.strictEqual(currentURL(), SCRAMBLE, "the post's page");
     assert.dom('[data-test-search] input').doesNotExist('and it closes');
+  });
+
+  test('the search: more results than fit, each as high as its lines', async function (assert) {
+    await visit('/');
+    await triggerKeyEvent(document.body, 'keydown', '/');
+    await waitFor('[data-test-search] input');
+    await fillIn('[data-test-search] input', 'the');
+    await waitFor('[data-test-search-result]');
+
+    // A box too short for them all, as on a blog with many posts
+    document.querySelector<HTMLElement>(
+      '[data-test-search] [role=listbox]',
+    )!.style.height = '100px';
+
+    const results = [...document.querySelectorAll('[data-test-search-result]')];
+
+    assert.true(results.length > 2, 'several results');
+    assert.deepEqual(
+      results
+        .filter((result) => result.scrollHeight > result.clientHeight + 1)
+        .map((result) => result.textContent.trim().slice(0, 30)),
+      [],
+      'each as high as its lines, none spilling over the next',
+    );
   });
 
   test('a button in the theme opens the search', async function (assert) {
