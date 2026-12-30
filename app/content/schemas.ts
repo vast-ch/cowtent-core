@@ -17,8 +17,6 @@ export const PostSchema = withDefaults({
     { kind: 'field', name: 'title' },
     { kind: 'field', name: 'date' },
     { kind: 'field', name: 'excerpt' },
-    // The excerpt's parts, the post's first paragraph (readMeta, lib/markdown.mjs)
-    { kind: 'field', name: 'lead' },
     // false for a draft, which only the dev server has (lib/content.mjs)
     { kind: 'field', name: 'published' },
     // Made from the front matter: the numbers, points and rows (lib/facts.mjs)
@@ -88,7 +86,6 @@ export interface Post {
   title: string;
   date: string;
   excerpt: string;
-  lead?: Part[];
   published?: boolean;
   facts?: Facts;
   /** Its facts on its pages (/race/<id>) by detail view, null without any */

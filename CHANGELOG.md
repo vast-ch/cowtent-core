@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.32.0 - 2026-12-30
+
+- **A post's excerpt is plain text,** no Markdown: the same words as the
+  first paragraph of its page, on its card, when shared and in the feed.
+- **alps: a card's photo fills a frame at least 4:3,** as wide as ever,
+  cropped to fit: room for three lines of excerpt and the tags beside it.
+
 ## v0.31.0 - 2026-12-30
 
 - **A post's excerpt is the first paragraph of its page,** a lead,

@@ -1,6 +1,6 @@
 ---
 title: "T6: A scramble"
-excerpt: "A dummy post for the tests, with everything a post can have. It goes back to [the first Munro](../2020-05-01-first-munro/index.md). More [in Scotland](/?filter=country:Scotland)."
+excerpt: "A dummy post for the tests, with everything a post can have."
 date: 2023-08-04T12:00:00+02:00
 tags:
   - munro
@@ -23,6 +23,8 @@ references:
   "Route": "https://example.com/route"
   "Strava": "https://example.com/strava"
 ---
+
+It goes back to [the first Munro](../2020-05-01-first-munro/index.md). More [in Scotland](/?filter=country:Scotland).
 
 ![An inline photo](./inline.jpg)
 
