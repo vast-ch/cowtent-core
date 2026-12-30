@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **The menu shows where you are,** in every theme: the link of the page
+  shown is underlined in the blog's colour, the heading over it coloured.
+
 ## v0.27.0 - 2026-12-29
 
 - **References** heads a post's `references:` in its facts (Referenzen in

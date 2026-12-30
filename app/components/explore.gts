@@ -18,7 +18,8 @@ const isPage = (item: MenuItem) => item.route === 'page';
 
 /**
  * Entries of the menu: a link, or a heading (no link) over its own
- * entries, indented under it
+ * entries, indented under it. The link of the page shown is underlined
+ * (Ember gives it the class active), and its heading coloured.
  */
 const MenuItems: TOC<{
   Args: { items: MenuItem[]; onNavigate?: () => void };
@@ -28,7 +29,10 @@ const MenuItems: TOC<{
       <li class="flex flex-col gap-3" data-menu-group>
         <span class="flex items-center gap-2 text-stone-500">
           <span class="text-colour-1-600" aria-hidden="true">↓</span>
-          <span data-menu-heading>{{item.label}}</span>
+          <span
+            data-menu-heading
+            class="in-[[data-menu-group]:has(.active)]:text-colour-1-700"
+          >{{item.label}}</span>
         </span>
         <ul role="list" class="flex flex-col gap-3 pl-6">
           <MenuItems @items={{item.items}} @onNavigate={{@onNavigate}} />
@@ -40,7 +44,7 @@ const MenuItems: TOC<{
         <LinkTo
           @route={{item.route}}
           @models={{if (isPage item) (array item.id) (array)}}
-          class="hover:text-colour-1-700"
+          class="hover:text-colour-1-700 [&.active]:text-colour-1-700 [&.active]:underline [&.active]:decoration-2 [&.active]:underline-offset-4"
           {{on "click" (if @onNavigate @onNavigate noop)}}
         >{{item.label}}</LinkTo>
       </li>
