@@ -58,13 +58,13 @@ Known, to take out, in this order:
 4. The pins on the map (`photoPin`, `walkerPin`): MapLibre places a
    marker's element, so the pin is a component rendered into the empty
    element of its marker. To decide when the rest is done.
-5. "Show the source" (`app/components/post-source.gts`) scrolls the
-   Markdown and the post together by searching both for `.line` and
-   `data-source-line`: it measures the layout, but finds what to measure
-   in the page.
-6. Table cells and fact values are HTML strings from the build
-   (`htmlSafe` in `smart-table.gts`, `facts.gts`): a link to a post in a
-   value is a plain `<a>`, so it loads the site anew.
+5. Internal links that are plain `<a>`, loading the site anew: in a
+   story, a link written as a site path (`[races](/?tags=race)`), and
+   any in table cells and fact values, which are HTML strings from the
+   build (`htmlSafe` in `smart-table.gts`, `facts.gts`): a Markdown link
+   in a `text` value, a point's `link`, a `links:` URL. Every link inside
+   the blog is a `LinkTo`; only links to other sites and to files are
+   `<a>`.
 
 Fine as they are: `route-colours.ts`'s canvas that's never on the page
 (it only turns a theme colour into RGB for MapLibre).
