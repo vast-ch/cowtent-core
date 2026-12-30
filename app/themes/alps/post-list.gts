@@ -12,8 +12,8 @@ import { postOn } from '../../content/links.ts';
 const SIZES = '(min-width: 1024px) 24rem, (min-width: 640px) 40vw, 100vw';
 
 /**
- * One post a row: its cover on the left, always as wide, in a 16:9 frame
- * it fills (cropped to fit), then the date, the title, the excerpt and at the bottom
+ * One post a row: its cover on the left, always as wide, at least 16:9 and
+ * as high as the card, filled (cropped to fit), then the date, the title, the excerpt and at the bottom
  * its tags and filters. On a phone the cover is on top.
  */
 export const PostList: TOC<{
@@ -31,8 +31,8 @@ export const PostList: TOC<{
           @link={{@link}}
           @view={{@view}}
           @sizes={{SIZES}}
-          @imageClass="aspect-video"
-          class="sm:w-2/5 sm:shrink-0"
+          @imageClass="aspect-video sm:absolute sm:inset-0 sm:aspect-auto sm:h-full!"
+          class="relative sm:aspect-video sm:w-2/5 sm:shrink-0"
         >
           <:else>
             <div class="h-2 w-full bg-colour-1-600 sm:h-auto sm:w-2"></div>
