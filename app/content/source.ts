@@ -17,12 +17,17 @@ export async function sourceOf(id: string): Promise<string> {
 }
 
 /**
- * The Markdown as HTML with its syntax coloured, by Shiki with the
+ * The Markdown's lines, each its tokens in their colours, by Shiki with the
  * grammar VS Code uses: the front matter as YAML, headings, bold, links.
  * Shiki and its grammars load only here, when a reader opens the source;
  * dark, like the lightbox it's shown in.
  */
-export async function highlighted(markdown: string): Promise<string> {
+export interface Token {
+  content: string;
+  color?: string;
+}
+
+export async function highlighted(markdown: string): Promise<Token[][]> {
   const [{ createHighlighterCore }, { createJavaScriptRegexEngine }] =
     await Promise.all([
       import('shiki/core'),
@@ -34,8 +39,9 @@ export async function highlighted(markdown: string): Promise<string> {
     engine: createJavaScriptRegexEngine(),
   });
 
-  return highlighter.codeToHtml(markdown, {
-    lang: 'markdown',
-    theme: 'github-dark',
-  });
+  return highlighter
+    .codeToTokens(markdown, { lang: 'markdown', theme: 'github-dark' })
+    .tokens.map((line) =>
+      line.map(({ content, color }) => ({ content, color })),
+    );
 }

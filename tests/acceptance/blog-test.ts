@@ -1361,11 +1361,11 @@ module('Acceptance | blog', function (hooks) {
     assert.dom('[data-test-show-source]').hasText('Show the source');
 
     await click('[data-test-show-source]');
-    await waitFor('[data-test-source] pre');
+    await waitFor('[data-test-source] code');
 
     assert.dom('[data-test-lightbox-label]').hasText('T6: A scramble');
     assert
-      .dom('[data-test-source] pre')
+      .dom('[data-test-source] code')
       .includesText('## The passes', 'the Markdown as written')
       .includesText('<!-- sort filter -->');
     assert

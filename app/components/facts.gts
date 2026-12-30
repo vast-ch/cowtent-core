@@ -30,7 +30,7 @@ export const Facts: TOC<{
     <table class="mt-6 w-full text-left text-sm/6 text-slate-700">
       <tbody class="divide-y divide-slate-200">
         {{#each @facts.rows as |row|}}
-          <tr data-test-fact={{row.label}} data-fact-key={{row.key}}>
+          <tr data-test-fact={{row.label}}>
             <th scope="row" class={{TH}}>{{row.label}}</th>
             <td class={{TD}}>{{#if row.filter}}{{#let row.filter as |f|}}
                   {{! Each a link to the home, picked }}

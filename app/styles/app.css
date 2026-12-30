@@ -266,10 +266,3 @@ html:has(dialog[open]) {
     --check: "★";
   }
 }
-
-/* A post's Markdown (app/components/post-source.gts): long lines wrap,
-   like in the editor */
-.post-source pre {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
