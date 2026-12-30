@@ -272,6 +272,23 @@ test('a view with tabs: a tab a value of a column, which leaves the table', () =
   );
 });
 
+test('a list a page at a time: per-page:, a whole number, a list only', () => {
+  const list = (more) =>
+    readSpec(
+      `view: adventures\nlinks:\n  title: ../adventure/index.md\n${more}`,
+      templates,
+      fail,
+    );
+
+  assert.equal(list('per-page: 3').settings['per-page'], 3);
+  assert.throws(() => list('per-page: 0'), /per-page: is how many posts/);
+  assert.throws(() => list('per-page: ten'), /per-page: is how many posts/);
+  assert.throws(
+    () => readSpec('view: races-all\nper-page: 10', templates, fail),
+    /per-page: is for a list, as: list/,
+  );
+});
+
 test('a view grouped by a column has a row a value, with the totals', () => {
   const totals = new Map([
     ...templates,

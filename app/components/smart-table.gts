@@ -6,7 +6,8 @@ import { on } from '@ember/modifier';
 import { LinkTo } from '@ember/routing';
 import { htmlSafe } from '@ember/template';
 
-import { Table, Tabs, ToggleButton } from 'frontile';
+import { Pagination, Table, Tabs, ToggleButton } from 'frontile';
+import { modifier } from 'ember-modifier';
 import site from 'virtual:blog-site';
 
 import { tabOf } from '../../lib/expression.mjs';
@@ -112,6 +113,14 @@ export interface TableWords {
   /** The tab with every row */
   all: string;
   locale: string;
+  /** The pager under a list of posts: its name, its buttons' words, "Page {page}" */
+  pages: string;
+  previous: string;
+  next: string;
+  previousPage: string;
+  nextPage: string;
+  page: string;
+  morePages: string;
 }
 
 type Item = Record<string, string> & { key: string; index: string };
@@ -152,6 +161,8 @@ export class SmartTable extends Component<{
     list?: boolean;
     /** A list's: the page its posts' cards open (links: title: in its block) */
     link?: string;
+    /** A list's: its posts a page at a time, this many a page (per-page:) */
+    perPage?: number;
     /** Its view, a list's posts' covers its cover: (lib/views.mjs) */
     view?: string;
     words: TableWords;
@@ -183,6 +194,60 @@ export class SmartTable extends Component<{
 
   @service declare router: RouterService;
   @tracked isOpen = false;
+
+  /** The page of the list shown, 1 the first: the address's (?page=2), at most the last */
+  get page() {
+    const asked = Number(this.router.currentRoute?.queryParams['page']);
+    const last = Math.max(1, Math.ceil(this.posts.length / this.perPage));
+
+    return Number.isInteger(asked) && asked > 1 ? Math.min(asked, last) : 1;
+  }
+
+  /** How many posts a page shows: all of them without per-page: */
+  get perPage() {
+    return this.args.perPage ?? Math.max(1, this.posts.length);
+  }
+
+  /** The posts of the page shown */
+  get pagePosts() {
+    const from = (this.page - 1) * this.perPage;
+
+    return this.posts.slice(from, from + this.perPage);
+  }
+
+  get hasPages() {
+    return this.posts.length > this.perPage;
+  }
+
+  get pagerLabels() {
+    const words = this.args.words;
+
+    return {
+      previous: words.previous,
+      next: words.next,
+      previousPage: words.previousPage,
+      nextPage: words.nextPage,
+      morePages: words.morePages,
+      page: (page: number) => words.page.replace('{page}', String(page)),
+    };
+  }
+
+  // The list's element, to scroll back to its top on another page
+  element?: HTMLElement;
+
+  setElement = modifier((element: HTMLElement) => {
+    this.element = element;
+  });
+
+  // Into the address, a page a step back in the browser's history: to
+  // bookmark or send; then up to the list's first post
+  goTo = (page: number) => {
+    void this.router
+      .transitionTo({
+        queryParams: { page: page === 1 ? null : String(page) },
+      })
+      .then(() => this.element?.scrollIntoView({ block: 'start' }));
+  };
 
   /** The tabs, then the one with every row */
   get tabs() {
@@ -495,10 +560,11 @@ export class SmartTable extends Component<{
     return picked;
   }
 
-  // Into the address, which is what's picked: to bookmark or send
+  // Into the address, which is what's picked: to bookmark or send; a
+  // list from its first page again
   savePicks(picks: Picks) {
     void this.router.replaceWith({
-      queryParams: { filter: writePicks(picks) },
+      queryParams: { filter: writePicks(picks), page: null },
     });
   }
 
@@ -536,6 +602,7 @@ export class SmartTable extends Component<{
       class="smart-table not-prose [&_[data-part=sort-button]]:flex
         {{if @list 'mb-8' 'my-8'}}
         {{alignOf this.kinds}}"
+      {{this.setElement}}
     >
       {{#if this.tabs}}
         <Tabs
@@ -651,10 +718,28 @@ export class SmartTable extends Component<{
         <div class="mt-6">
           {{#if this.posts.length}}
             <ThemePostList
-              @posts={{this.posts}}
+              @posts={{this.pagePosts}}
               @link={{@link}}
               @view={{@view}}
             />
+            {{#if this.hasPages}}
+              <Pagination
+                @total={{this.posts.length}}
+                @pageSize={{this.perPage}}
+                @page={{this.page}}
+                @onChange={{this.goTo}}
+                @label={{@words.pages}}
+                @labels={{this.pagerLabels}}
+                {{! In the theme's colours, the page shown colour-1 }}
+                @classes={{hash
+                  page="text-stone-700 data-[active=true]:bg-colour-1-600 data-[active=true]:text-white"
+                  prev="text-stone-700"
+                  next="text-stone-700"
+                  ellipsis="text-stone-500"
+                }}
+                class="smart-table-pages mt-10"
+              />
+            {{/if}}
           {{else if this.allPosts}}
             <p class="text-stone-600">{{@words.empty}}</p>
           {{/if}}

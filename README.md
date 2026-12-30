@@ -411,6 +411,13 @@ gradient:
   it each row's post and the page its cards open (`links: title:`); the
   theme's list draws the cards from them, in the prerender and in the
   browser alike.
+- `per-page:` shows a list's posts a page at a time, that many a page,
+  with Frontile's `Pagination` under them (core's `adventures`: 12). The
+  page is in the address, `?page=2` (none on the first), to bookmark or
+  send; a step back in the browser goes to the page before. A pick in
+  the Filter or a tab starts from the first page again, and a page past
+  the last shows the last. The prerender has the first page. Without
+  `per-page:` a list shows every post, and a table always does.
 - `as: detail` is a post's page, its fact box (above): `facts:` its
   rows, else every key.
 - `tabs:` puts a tab per value of a field above the table, like the

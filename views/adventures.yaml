@@ -6,6 +6,8 @@
 
 as: list
 sort: -date
+# 12 posts a page, a pager under them to the others (?page=2)
+per-page: 12
 
 # Each card's photo: the post's cover, the photo in its gallery folder
 # named cover (gallery/cover - The ridge.jpg)
