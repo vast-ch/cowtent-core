@@ -1,7 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { renderFeed, renderPage } from '../../lib/markdown.mjs';
+import { renderFeed, renderTemplate } from '../../lib/markdown.mjs';
+
+const renderPage = async (markdown, options) =>
+  (await renderTemplate(markdown, { view: () => undefined, ...options }))
+    .template;
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';

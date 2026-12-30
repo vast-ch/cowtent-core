@@ -12,25 +12,23 @@ export const PHOTO_WIDTHS = [480, 960, 1440];
 export const PROSE_SIZES = '(min-width: 768px) 42rem, 100vw';
 
 /**
- * The attributes of a photo in a post's HTML, which comes from Markdown and
- * so can't use <ResponsiveImage>: every width for the browser to pick from,
- * and the size, so the page doesn't jump.
+ * A photo in a post's story, which comes from Markdown and so isn't a
+ * <ResponsiveImage> (lib/template.mjs): every width for the browser to
+ * pick from, and the size, so the page doesn't jump.
  */
-export function photoAttributes(photo: ImageData) {
+export function photoImage(photo: ImageData) {
   const widths = photo.availableWidths ?? PHOTO_WIDTHS;
   const fallback = widths.find((width) => width >= 960) ?? widths.at(-1) ?? 960;
-  const height = photo.aspectRatio
-    ? Math.round(fallback / photo.aspectRatio)
-    : undefined;
-  const srcset = srcsetOf(photo);
 
-  return [
-    `src="${photo.imageUrlFor(fallback, 'avif')}"`,
-    `srcset="${srcset}"`,
-    `sizes="${PROSE_SIZES}"`,
-    `width="${fallback}"`,
-    height ? `height="${height}"` : '',
-  ].join(' ');
+  return {
+    src: photo.imageUrlFor(fallback, 'avif'),
+    srcset: srcsetOf(photo),
+    sizes: PROSE_SIZES,
+    width: fallback,
+    height: photo.aspectRatio
+      ? Math.round(fallback / photo.aspectRatio)
+      : undefined,
+  };
 }
 
 /**

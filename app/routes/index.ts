@@ -2,6 +2,7 @@ import Route from '@ember/routing/route';
 import { service } from '@ember/service';
 
 import { findPage } from '../content/requests.ts';
+import { bodyOf } from '../content/body.ts';
 import { orNotFound } from '../content/not-found.ts';
 
 import type Store from '../services/store.ts';
@@ -14,9 +15,12 @@ export default class IndexRoute extends Route {
 
   async model() {
     return orNotFound(async () => {
-      const { content } = await this.store.request(findPage('index'));
+      const [{ content }, body] = await Promise.all([
+        this.store.request(findPage('index')),
+        bodyOf('pages', 'index'),
+      ]);
 
-      return { page: content.data };
+      return { page: content.data, body };
     });
   }
 }

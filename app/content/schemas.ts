@@ -21,8 +21,6 @@ export const PostSchema = withDefaults({
     { kind: 'field', name: 'facts' },
     // Its facts on each of its pages, /race/<id>, by the page's view (lib/facts.mjs)
     { kind: 'field', name: 'views' },
-    // Only loaded with the single post, the list pages don't need it
-    { kind: 'field', name: 'html' },
     // Ids like munro or rating/4-stars, named in translations/
     { kind: 'field', name: 'tags' },
     // How wide it may be: xs, sm, md, lg, xl or full (lib/width.mjs)
@@ -34,7 +32,6 @@ export const PageSchema = withDefaults({
   type: 'page',
   fields: [
     { kind: 'field', name: 'title' },
-    { kind: 'field', name: 'html' },
     { kind: 'field', name: 'width' },
     // A page of a post each: the view as: detail it shows (lib/views.mjs)
     { kind: 'field', name: 'detail' },
@@ -91,7 +88,6 @@ export interface Post {
   facts?: Facts;
   /** Its facts on its pages (/race/<id>) by detail view, null without any */
   views?: Record<string, Facts | null>;
-  html?: string;
   tags?: string[];
   /** xs, sm, md, lg, xl or full, Frontile's sizes (lib/width.mjs) */
   width?: string;
@@ -101,7 +97,6 @@ export interface Page {
   [Type]: 'page';
   id: string;
   title: string;
-  html?: string;
   width?: string;
   /** A page of a post each, /<page>/<post id>: its view as: detail */
   detail?: string;

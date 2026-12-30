@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.29.0 - 2026-12-30
+
+- **Links open their page without loading the site anew:** a post in a
+  table of posts (the races, `links:`), and a link in the text to another
+  post or page. A post's or page's story is a component the build makes
+  of its Markdown: its view blocks and its tables marked `sort` or
+  `filter` are drawn where they're written, also in the prerendered page,
+  their lists' cards and tables' rows already there before the app has
+  loaded.
+
 ## v0.28.0 - 2026-12-30
 
 - **The menu shows where you are,** in every theme: the link of the page

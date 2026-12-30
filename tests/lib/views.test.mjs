@@ -11,12 +11,13 @@ import {
   readSpec,
   readViews,
   renderTable,
+  viewDataOf,
   mapFiles,
   rowsOf,
   valuesOf,
 } from '../../lib/views.mjs';
 import { readLanguage } from '../../lib/language.mjs';
-import { renderPage } from '../../lib/markdown.mjs';
+import { renderTemplate } from '../../lib/markdown.mjs';
 import { formatNumber, SEPARATOR, totalOf } from '../../lib/table-format.mjs';
 
 const language = readLanguage('/nowhere', 'en');
@@ -510,28 +511,29 @@ test("a blog's own view takes the place of core's, its own fields core's", () =>
   assert.equal(field('title').type, 'title', "core's");
 });
 
-test('a ```view block in the Markdown becomes the table', async () => {
-  const html = await renderPage(
-    'Mine:\n\n```view\nview: races-all\ntabs: null\ncolumns: [title, rating]\n```\n',
+test('a ```view block in the Markdown becomes a ViewBlock with its data', async () => {
+  const { template, views } = await renderTemplate(
+    'Mine:\n\n```view\nview: races-all\ntabs: null\ncolumns: [title, rating]\nlinks:\n  title: ../race/index.md\n```\n',
     {
       resolveAsset: (url) => url,
       link: (id) => id,
       language,
-      table: (source) =>
-        renderTable(readSpec(source, templates, fail), {
-          posts,
-          language,
-          link: (id) => id,
-        }),
+      view: (source) =>
+        viewDataOf(readSpec(source, templates, fail), { posts, language }),
     },
   );
 
-  assert.match(
-    html,
-    /<table data-sort="" data-filter="" data-table="races-all">/,
+  assert.match(template, /<ViewBlock @view=\{\{view0\}\} \/>/);
+  assert.doesNotMatch(template, /<code/);
+  assert.equal(views[0].as, 'table');
+  assert.equal(views[0].view, 'races-all');
+  assert.deepEqual(
+    views[0].data.columns.map((column) => column.link),
+    ['race', undefined],
+    'its title opens the post on the page race',
   );
-  assert.match(html, /★★★★☆/);
-  assert.doesNotMatch(html, /<code/);
+  assert.ok(views[0].data.rows.every((row) => row.post));
+  assert.ok(views[0].data.rows.some((row) => row.html[1].includes('★★★★☆')));
 });
 
 test('numbers read the same in the build and in the browser', () => {

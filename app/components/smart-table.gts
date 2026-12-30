@@ -3,6 +3,7 @@ import { service } from '@ember/service';
 import { cached, tracked } from '@glimmer/tracking';
 import { fn, hash } from '@ember/helper';
 import { on } from '@ember/modifier';
+import { LinkTo } from '@ember/routing';
 import { htmlSafe } from '@ember/template';
 
 import { Table, Tabs, ToggleButton } from 'frontile';
@@ -55,9 +56,11 @@ export interface ColumnData {
   ranges?: string[];
   /** Several values a cell (tags), filtered by each */
   multiple?: boolean;
+  /** The page its cells open their row's post on (links:), like race */
+  link?: string;
 }
 
-/** A Markdown table, read from its HTML (app/components/prose.gts) */
+/** A table of posts, from the build (app/components/view-block.gts) */
 export interface TableData {
   /** The columns' names, as text */
   headers: string[];
@@ -362,6 +365,7 @@ export class SmartTable extends Component<{
             Object.fromEntries([
               ['key', String(index)],
               ['index', String(index)],
+              ['post', row.post ?? ''],
               ...row.html.map((html, column) => [keyOf(column), html]),
               ...(row.scales ?? []).flatMap((scale, column) =>
                 scale === undefined ? [] : [[`s${column}`, String(scale)]],
@@ -447,6 +451,16 @@ export class SmartTable extends Component<{
       return { key: keyOf(index), name };
     });
   }
+
+  /**
+   * The page and post a cell opens, when its column has links:, else
+   * undefined
+   */
+  linkOf = (row: { data: Item }, column: { key: string }) => {
+    const page = this.columnData(Number(column.key.slice(1)))?.link;
+
+    return page && row.data.post ? [page, row.data.post] : undefined;
+  };
 
   /** A column's key in the address: its id, else its name */
   keyOf = (column: number) =>
@@ -659,6 +673,11 @@ export class SmartTable extends Component<{
             }}
               {{#if rating}}
                 <Stars @rating={{rating}} />
+              {{else if (this.linkOf c.row c.column)}}
+                <LinkTo
+                  @route="detail"
+                  @models={{this.linkOf c.row c.column}}
+                >{{cellOf c.row c.column}}</LinkTo>
               {{else if scale}}
                 {{! The colour scale: green the lowest of its column, red the
                 highest (lib/views.mjs) }}
