@@ -7,9 +7,24 @@
   story, the words found marked in a bit of each; a result opens the
   post's page (#22).
 - **A list a page at a time:** `per-page:` in a view (core's
-  `adventures`, the home: 12) shows its posts that many a page, a pager
-  under them, the page in the address (`?page=2`) to bookmark or send
-  (#23).
+  `views/lists/index.yaml`, the home: 12) shows its posts that many a
+  page, a pager under them, the page in the address (`?page=2`) to
+  bookmark or send (#23).
+- **Every post has one page, `/post/<post id>`,** wherever it's opened
+  from: a list's card or title, a link in a story, a search result, the
+  feed. The views are in two folders:
+  - `views/lists/<name>.yaml` show many posts, as a table, graphs or the
+    theme's cards. A `view` block without `view:` shows
+    `views/lists/index.yaml`, the home's adventures.
+  - `views/posts/<name>.yaml` draw a post's page: its `map:`, `gallery:`
+    and `cover:` (its cover on its card and in the feed too), and its
+    `facts:`. Every post is drawn by `views/posts/index.yaml`, a post with
+    `view: <name>` in its front matter by that file instead.
+  - Without `facts:`, a post's facts are every key of its front matter in
+    the order written, then what's worked out from them (gradient, pace,
+    percentile), its links last.
+  - A view's own words are `views: lists: <name>:` and
+    `views: posts: <name>:` in the language files.
 
 ## v0.32.0 - 2026-12-30
 

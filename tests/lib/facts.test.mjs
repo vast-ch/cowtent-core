@@ -4,24 +4,24 @@ import assert from 'node:assert/strict';
 import { factsOf } from '../../lib/facts.mjs';
 import { readLanguage } from '../../lib/language.mjs';
 import { textOf } from '../../lib/links.mjs';
-import { readView, readViews } from '../../lib/views.mjs';
+import { readPostViews, readView, readViews } from '../../lib/views.mjs';
 
 const language = readLanguage('/nowhere', 'en');
-const views = readViews('/nowhere');
-const adventure = views.get('adventure');
-const facts = (meta, view = adventure) =>
+const home = readViews('/nowhere').get('index');
+const post = readPostViews('/nowhere').get('index');
+const facts = (meta, view = post) =>
   factsOf(
     view,
     view.settings,
     { id: 'a', ...meta },
     'posts/a/index.md',
     language,
-    views.get('adventures'),
+    home,
   );
 const rows = (meta, ...more) =>
   facts(meta, ...more).rows.map(({ label, parts }) => [label, textOf(parts)]);
 
-test("a post's page shows every key of its front matter, in its order, but the post's own", () => {
+test("a post's page shows every key of its front matter, in its order, but the post's own, then what's worked out from them", () => {
   assert.deepEqual(
     rows({
       title: 'E51',
@@ -46,8 +46,10 @@ test("a post's page shows every key of its front matter, in its order, but the p
       ['Winner', '4:48:26'],
       ['Cat. position', '48'],
       ['Parking', 'Grimsel'],
+      ['Gradient', '5.2 %'],
+      ['Pace', '10:22 /km'],
     ],
-    "the view's columns say how theirs look, a value the others",
+    "the view's columns say how theirs look, a value the others; no year or count of one",
   );
 });
 
@@ -137,11 +139,14 @@ test('a map that is no links has no way to show', () => {
   );
 });
 
-test("a detail view's facts: are its rows, in its order, computed ones too", () => {
-  const view = readView('races', {
-    as: 'detail',
-    facts: ['gradient', 'distance'],
-  });
+test("a post view's facts: are its rows, in its order, computed ones too", () => {
+  const view = readView(
+    'races',
+    { facts: ['gradient', 'distance'] },
+    undefined,
+    undefined,
+    'posts',
+  );
 
   assert.deepEqual(
     rows({ distance: 10, ascent: 1000, price: 5 }, view),
@@ -171,17 +176,12 @@ test('the numbers for the sidebar, as written', () => {
   assert.equal(facts({ title: 'Only a title' }), undefined);
 });
 
-test("on a race's page, only the words the home filters by link to it", () => {
-  const views = readViews('/nowhere');
-  const race = views.get('race');
-  const [type, rating] = factsOf(
-    race,
-    race.settings,
-    { id: 'a', tags: ['race'], type: 'Trail', rating: 4 },
-    'posts/a/index.md',
-    language,
-    views.get('adventures'),
-  ).rows.filter((row) => ['type', 'rating'].includes(row.key));
+test('only the words the home filters by link to it', () => {
+  const [type, rating] = facts({
+    tags: ['race'],
+    type: 'Trail',
+    rating: 4,
+  }).rows.filter((row) => ['type', 'rating'].includes(row.key));
 
   assert.equal(type.filter, undefined, 'the front page has no type');
   assert.deepEqual(type.parts, ['Trail']);

@@ -201,17 +201,15 @@ data:
   category-starters: Cat. starters
   finishers: Finishers
 
-# One view's own words, where they're not every view's
+# One view's own words, where they're not every view's: views/lists/<name>
+# under lists:, views/posts/<name> under posts:
 views:
-  races-all:
-    data:
-      title: Race
-      location: Where
-      ascent: Ascent
-  races-statistics:
-    data:
-      ascent: Ascent
-  race:
-    data:
-      location: Where
-      ascent: Ascent
+  lists:
+    races-all:
+      data:
+        title: Race
+        location: Where
+        ascent: Ascent
+    races-statistics:
+      data:
+        ascent: Ascent

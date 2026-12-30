@@ -6,7 +6,8 @@ import assert from 'node:assert/strict';
 
 import {
   fieldsOf,
-  isDetail,
+  postViewOf,
+  readPostViews,
   readView,
   readSpec,
   readViews,
@@ -24,7 +25,7 @@ const templates = readViews('/nowhere');
 const races = templates.get('races-all');
 // A view of its own fields, not site/data.yaml's
 const own = (name, fields, raw = {}) =>
-  readView(name, raw, `views/${name}.yaml`, fieldsOf(fields));
+  readView(name, raw, `views/lists/${name}.yaml`, fieldsOf(fields));
 const fail = (message) => {
   throw new Error(message);
 };
@@ -94,9 +95,9 @@ test('a post has its values, read and worked out', () => {
   assert.deepEqual(values.price, { amount: 150, currency: 'CHF' });
   assert.ok(Math.abs(values.gradient - 3000 / 270) < 1e-9);
   assert.equal(
-    valuesOf(templates.get('race'), posts[0]).winner,
+    valuesOf(readPostViews('/nowhere').get('index'), posts[0]).winner,
     210,
-    "the race page's columns",
+    "a post's page's columns",
   );
   assert.equal(valuesOf(races, posts[2]).pace, undefined, 'no time, no pace');
 });
@@ -125,7 +126,8 @@ test('a wrong value says which and why', () => {
     /position must be a plain number/,
   );
   assert.throws(
-    () => valuesOf(templates.get('race'), post({ winner: '3h' })),
+    () =>
+      valuesOf(readPostViews('/nowhere').get('index'), post({ winner: '3h' })),
     /winner must be h:mm or h:mm:ss/,
   );
   assert.throws(
@@ -192,21 +194,15 @@ test('a view picks its rows and sorts them', () => {
   );
 });
 
-test('a view block is a table to sort and filter, its links and totals on its columns', () => {
+test('a view block is a table to sort and filter, its title opening its post, totals on its columns', () => {
   const view = table(
-    'view: races-all\nlinks: { title: ../race/index.md, distance: ../adventure/index.md }\ntabs: null\nwhere: { type: [Sky race, Ultra] }\ncolumns: [title, date, distance, ascent, time]',
+    'view: races-all\ntabs: null\nwhere: { type: [Sky race, Ultra] }\ncolumns: [title, date, distance, ascent, time]',
   );
   const [title, date, distance] = view.data.columns;
 
   assert.equal(view.as, 'table');
-  assert.equal(title.link, 'race', "a race's title opens the page links: says");
-  assert.equal(distance.link, 'adventure', 'each field its own page');
-  assert.equal(date.link, undefined, 'a field not in links: is no link');
-  assert.equal(
-    table('view: races-all\ntabs: null').data.columns[0].link,
-    undefined,
-    'without links:, no link',
-  );
+  assert.equal(title.link, true, 'a title opens its post');
+  assert.equal(date.link, undefined, 'no other field does');
   assert.deepEqual(
     distance,
     {
@@ -219,7 +215,7 @@ test('a view block is a table to sort and filter, its links and totals on its co
       multiple: false,
       filter: 'choices',
       ranges: ['< 30 km', '> 30 km'],
-      link: 'adventure',
+      link: undefined,
     },
     'a number with filter: true filters by ranges, worked out here',
   );
@@ -273,12 +269,7 @@ test('a view with tabs: a tab a value of a column, which leaves the table', () =
 });
 
 test('a list a page at a time: per-page:, a whole number, a list only', () => {
-  const list = (more) =>
-    readSpec(
-      `view: adventures\nlinks:\n  title: ../adventure/index.md\n${more}`,
-      templates,
-      fail,
-    );
+  const list = (more) => readSpec(`view: index\n${more}`, templates, fail);
 
   assert.equal(list('per-page: 3').settings['per-page'], 3);
   assert.throws(() => list('per-page: 0'), /per-page: is how many posts/);
@@ -342,14 +333,14 @@ test("as: graph is the charts' data, no table", () => {
   );
   assert.throws(
     () => readView('g', { as: 'chart', columns: ['distance'] }),
-    /as: is table \(the default\), graph, list or detail, got "chart"/,
+    /as: is table \(the default\), graph or list, got "chart"/,
   );
 });
 
 test('a mistake in a view block says what it is', () => {
   assert.throws(
     () => readSpec('view: done', templates, fail),
-    /needs a view:, one of adventure, adventures, /,
+    /view: is one of views\/lists: index, races-all, races-statistics/,
   );
   assert.throws(
     () => readSpec('view: races-all\nlayout: all', templates, fail),
@@ -357,34 +348,9 @@ test('a mistake in a view block says what it is', () => {
     'a view is one way of showing posts',
   );
   assert.throws(
-    () => readSpec('view: adventures', templates, fail),
-    /a list's cards open its title's page/,
-  );
-  assert.throws(
-    () =>
-      readSpec(
-        'view: races-all\nlinks: { country: ../race/index.md }',
-        templates,
-        fail,
-      ),
-    /links: country isn't shown/,
-  );
-  assert.throws(
     () => readSpec('view: races-all\nlinks: { title: race }', templates, fail),
-    /links: title: "race" is no page/,
-  );
-  assert.throws(
-    () =>
-      readSpec(
-        'view: races-statistics\nlinks: { races: ../race/index.md }',
-        templates,
-        fail,
-      ),
-    /a graph opens no page/,
-  );
-  assert.throws(
-    () => readSpec('view: race\nsort: rating', templates, fail),
-    /race is a post's page, just view:/,
+    /unknown links/,
+    'a title opens its post, nothing else is a link',
   );
   assert.throws(
     () => readSpec('view: races-all\nsort: speed', templates, fail),
@@ -397,11 +363,11 @@ test('a mistake in a view block says what it is', () => {
 });
 
 test('a mistake in a view says where', () => {
-  const view = (raw) => readView('t', raw, 'views/t.yaml');
+  const view = (raw) => readView('t', raw, 'views/lists/t.yaml');
 
   assert.throws(
     () => view({ columns: ['speed'] }),
-    /views\/t.yaml: columns: there is no field speed in site\/data.yaml/,
+    /views\/lists\/t.yaml: columns: there is no field speed in site\/data.yaml/,
   );
   assert.throws(
     () => view({ columns: ['distance'], filter: ['speed'] }),
@@ -418,7 +384,8 @@ test('a mistake in a view says where', () => {
   );
   assert.throws(
     () => view({ columns: ['distance'], facts: ['distance'] }),
-    /facts: is for a post's page, as: detail/,
+    /has unknown facts/,
+    "facts: is a post view's",
   );
   assert.throws(
     () => view({ columns: ['distance'], group: 'b' }),
@@ -461,18 +428,18 @@ test('a mistake in site/data.yaml says which field', () => {
 test("a blog's own view takes the place of core's, its own fields core's", () => {
   const blog = mkdtempSync(join(tmpdir(), 'cowtent-'));
 
-  mkdirSync(join(blog, 'views'));
+  mkdirSync(join(blog, 'views', 'lists'), { recursive: true });
   mkdirSync(join(blog, 'site'));
   writeFileSync(
     join(blog, 'site', 'data.yaml'),
     'kind: { type: text }\nbeds: { total: sum }\ndistance: { unit: mi }\n',
   );
   writeFileSync(
-    join(blog, 'views', 'races-all.yaml'),
+    join(blog, 'views', 'lists', 'races-all.yaml'),
     'where: { kind: run }\ncolumns: [title, kind]\n',
   );
   writeFileSync(
-    join(blog, 'views', 'huts.yaml'),
+    join(blog, 'views', 'lists', 'huts.yaml'),
     'columns: [title, beds, distance]\n',
   );
 
@@ -493,7 +460,7 @@ test("a blog's own view takes the place of core's, its own fields core's", () =>
 
 test('a ```view block in the Markdown becomes a ViewBlock with its data', async () => {
   const { template, views } = await renderTemplate(
-    'Mine:\n\n```view\nview: races-all\ntabs: null\ncolumns: [title, rating]\nlinks:\n  title: ../race/index.md\n```\n',
+    'Mine:\n\n```view\nview: races-all\ntabs: null\ncolumns: [title, rating]\n```\n',
     {
       resolveAsset: (url) => url,
       link: (id) => id,
@@ -506,11 +473,10 @@ test('a ```view block in the Markdown becomes a ViewBlock with its data', async 
   assert.match(template, /<ViewBlock @view=\{\{view0\}\} \/>/);
   assert.doesNotMatch(template, /<code/);
   assert.equal(views[0].as, 'table');
-  assert.equal(views[0].view, 'races-all');
   assert.deepEqual(
     views[0].data.columns.map((column) => column.link),
-    ['race', undefined],
-    'its title opens the post on the page race',
+    [true, undefined],
+    'its title opens its post',
   );
   assert.ok(views[0].data.rows.every((row) => row.post));
   assert.ok(
@@ -622,7 +588,7 @@ test("a view's words come from the language files, a blog's own first", () => {
   mkdirSync(join(blog, 'languages'));
   writeFileSync(
     join(blog, 'languages', 'de.yaml'),
-    'views:\n  races-all:\n    data:\n      ascent: Höhenmeter\n    values:\n      type:\n        Ultra: Ultralauf\n',
+    'views:\n  lists:\n    races-all:\n      data:\n        ascent: Höhenmeter\n      values:\n        type:\n          Ultra: Ultralauf\n',
   );
 
   const german = readLanguage(blog, 'de');
@@ -683,41 +649,33 @@ test('a field without key: is the key of its name in the front matter', () => {
   );
 });
 
-test('a view without where: lists every post on the front page', () => {
-  const view = dataOf(
-    readSpec(
-      'view: adventures\nlinks: { title: ../adventure/index.md }',
-      templates,
-      fail,
-    ),
-    {
-      posts: [
-        {
-          id: 'walk',
-          title: 'A walk',
-          date: '2025-05-01T10:00:00.000Z',
-          tags: ['hiking', 'switzerland'],
-          distance: 12,
-          ascent: 600,
-          duration: '4:00',
-        },
-        {
-          id: 'gear',
-          title: 'New shoes',
-          date: '2025-06-01T10:00:00.000Z',
-          tags: ['gear'],
-        },
-        { id: 'race', title: 'A race', date: '2025-07-01', listed: false },
-      ],
-    },
-  );
+test('a view block without view: is views/lists/index.yaml, without where: every post on the front page', () => {
+  const view = dataOf(readSpec('', templates, fail), {
+    posts: [
+      {
+        id: 'walk',
+        title: 'A walk',
+        date: '2025-05-01T10:00:00.000Z',
+        tags: ['hiking', 'switzerland'],
+        distance: 12,
+        ascent: 600,
+        duration: '4:00',
+      },
+      {
+        id: 'gear',
+        title: 'New shoes',
+        date: '2025-06-01T10:00:00.000Z',
+        tags: ['gear'],
+      },
+      { id: 'race', title: 'A race', date: '2025-07-01', listed: false },
+    ],
+  });
 
   assert.equal(
     view.as,
     'list',
     'drawn as the theme lists posts, not as a table',
   );
-  assert.equal(view.link, 'adventure');
   assert.deepEqual(
     view.data.rows.map((row) => row.post),
     ['gear', 'walk'],
@@ -747,21 +705,37 @@ test("the package has core's views, which a blog reads from it", () => {
   assert.ok(pkg.files.includes('views'), 'views/ is in files');
 });
 
-test("a view as: detail is a post's page, every post's without where:", () => {
-  const views = readViews('/nowhere');
+test("a post's page is its view: index, else the one its view: names", () => {
+  const blog = mkdtempSync(join(tmpdir(), 'cowtent-'));
 
-  assert.equal(views.get('race').settings.facts[0], 'location');
-  assert.ok(isDetail(views.get('race')));
-  assert.ok(isDetail(views.get('adventure')));
-  assert.ok(!isDetail(views.get('races-all')));
+  mkdirSync(join(blog, 'views', 'posts'), { recursive: true });
+  writeFileSync(
+    join(blog, 'views', 'posts', 'short.yaml'),
+    'facts: [distance]\n',
+  );
+
+  const views = readPostViews(blog);
+
+  assert.deepEqual([...views.keys()], ['index', 'short'], "core's and its own");
+  assert.equal(postViewOf(views, { id: 'a' }).name, 'index');
+  assert.equal(postViewOf(views, { id: 'a', view: 'short' }).name, 'short');
+  assert.throws(
+    () => postViewOf(views, { id: 'a', view: 'long' }, 'posts/a/index.md'),
+    /posts\/a\/index.md: view: long is no view in views\/posts, only index, short/,
+  );
+  assert.throws(
+    () => readView('p', { columns: ['title'] }, undefined, undefined, 'posts'),
+    /views\/posts\/p.yaml: has unknown columns/,
+    'a post view is its facts, map, gallery and cover',
+  );
 });
 
 test("a view's name is a word", () => {
   const blog = mkdtempSync(join(tmpdir(), 'cowtent-'));
 
-  mkdirSync(join(blog, 'views'));
+  mkdirSync(join(blog, 'views', 'lists'), { recursive: true });
   writeFileSync(
-    join(blog, 'views', 'My view.yaml'),
+    join(blog, 'views', 'lists', 'My view.yaml'),
     'columns: { title: {} }\n',
   );
 
@@ -769,34 +743,31 @@ test("a view's name is a word", () => {
 });
 
 test("map: a post's page's routes, worked out by files() in its folder", () => {
-  const post = mkdtempSync(join(tmpdir(), 'cowtent-'));
+  const dir = mkdtempSync(join(tmpdir(), 'cowtent-'));
 
   for (const file of ['route.gpx', 'race.gpx', 'x.jpg']) {
-    writeFileSync(join(post, file), '');
+    writeFileSync(join(dir, file), '');
   }
 
-  const race = readView('r', {
-    as: 'detail',
-    map: 'files("^race\\.gpx$")',
-  });
+  const post = (raw) => readView('r', raw, undefined, undefined, 'posts');
+  const race = post({ map: 'files("^race\\.gpx$")' });
 
-  assert.deepEqual(mapFiles(race, post), [
+  assert.deepEqual(mapFiles(race, dir), [
     { file: 'race.gpx', order: undefined, description: 'race' },
   ]);
   assert.deepEqual(
-    mapFiles(readView('r', { as: 'detail', map: 'files(".*")' }), post).map(
-      ({ file }) => file,
-    ),
+    mapFiles(post({ map: 'files(".*")' }), dir).map(({ file }) => file),
     ['race.gpx', 'route.gpx'],
     'only GPX files',
   );
-  assert.deepEqual(mapFiles(readView('r', { as: 'detail' }), post), []);
+  assert.deepEqual(mapFiles(post({}), dir), []);
   assert.throws(
     () => readView('r', { as: 'table', map: 'files(".gpx")' }),
-    /map: is a post's page's, as: detail/,
+    /has unknown map/,
+    "map: is a post view's",
   );
   assert.throws(
-    () => readView('r', { as: 'detail', map: 'files("(")' }),
+    () => post({ map: 'files("(")' }),
     /map: Invalid regular expression/,
   );
   assert.throws(

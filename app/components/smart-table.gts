@@ -59,8 +59,8 @@ export interface ColumnData {
   ranges?: string[];
   /** Several values a cell (tags), filtered by each */
   multiple?: boolean;
-  /** The page its cells open their row's post on (links:), like race */
-  link?: string;
+  /** Its cells open their row's post (the title's) */
+  link?: boolean;
 }
 
 /** A table of posts, from the build (app/components/view-block.gts) */
@@ -159,12 +159,8 @@ export class SmartTable extends Component<{
     filter: boolean;
     /** The rows shown as the theme lists posts, not as a table (as: list) */
     list?: boolean;
-    /** A list's: the page its posts' cards open (links: title: in its block) */
-    link?: string;
     /** A list's: its posts a page at a time, this many a page (per-page:) */
     perPage?: number;
-    /** Its view, a list's posts' covers its cover: (lib/views.mjs) */
-    view?: string;
     words: TableWords;
   };
 }> {
@@ -518,15 +514,11 @@ export class SmartTable extends Component<{
     });
   }
 
-  /**
-   * The page and post a cell opens, when its column has links:, else
-   * undefined
-   */
-  linkOf = (row: { data: Item }, column: { key: string }) => {
-    const page = this.columnData(Number(column.key.slice(1)))?.link;
-
-    return page && row.data.post ? [page, row.data.post] : undefined;
-  };
+  /** The post a cell opens, when its column links (the title), else undefined */
+  linkOf = (row: { data: Item }, column: { key: string }) =>
+    this.columnData(Number(column.key.slice(1)))?.link
+      ? row.data.post
+      : undefined;
 
   /** A cell's parts: its text, emphasis and links (lib/links.mjs) */
   partsOf = (row: { data: Item }, column: { key: string }) =>
@@ -717,11 +709,7 @@ export class SmartTable extends Component<{
       {{#if @list}}
         <div class="mt-6">
           {{#if this.posts.length}}
-            <ThemePostList
-              @posts={{this.pagePosts}}
-              @link={{@link}}
-              @view={{@view}}
-            />
+            <ThemePostList @posts={{this.pagePosts}} />
             {{#if this.hasPages}}
               <Pagination
                 @total={{this.posts.length}}
@@ -767,8 +755,8 @@ export class SmartTable extends Component<{
                 <Stars @rating={{rating}} />
               {{else if (this.linkOf c.row c.column)}}
                 <LinkTo
-                  @route="detail"
-                  @models={{this.linkOf c.row c.column}}
+                  @route="post"
+                  @model={{this.linkOf c.row c.column}}
                 ><Inline @parts={{this.partsOf c.row c.column}} /></LinkTo>
               {{else if scale}}
                 {{! The colour scale: green the lowest of its column, red the

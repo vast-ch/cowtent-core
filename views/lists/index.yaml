@@ -1,5 +1,6 @@
 # Every adventure, as the theme lists them, newest first: every post on
-# the front page (no where:). The home (pages/index/index.md) shows it.
+# the front page (no where:), each card opening its post. The home
+# (pages/index/index.md) shows it, and any view block without view:.
 #
 # filter: is the Filter over them, a row each of these fields
 # (site/data.yaml): their words, or ranges of a number like < 20 km.
@@ -8,10 +9,6 @@ as: list
 sort: -date
 # 12 posts a page, a pager under them to the others (?page=2)
 per-page: 12
-
-# Each card's photo: the post's cover, the photo in its gallery folder
-# named cover (gallery/cover - The ridge.jpg)
-cover: 'files("^gallery/cover(?: - (?<description>.+))?\.(?:avif|jpe?g|png|webp)$", "i")'
 
 filter:
   - tags

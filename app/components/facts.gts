@@ -16,8 +16,8 @@ const TD =
   'py-2 align-top [&_a]:text-colour-1-700 [&_a]:underline hover:[&_a]:text-colour-1-900';
 
 /**
- * A post's facts as a table, before the story: its front matter drawn by a
- * view's detail layout, formatted at build time (lib/facts.mjs); values may
+ * A post's facts as a table, before the story: its front matter drawn by
+ * its view (views/posts/), formatted at build time (lib/facts.mjs); values may
  * hold links.
  */
 export const Facts: TOC<{

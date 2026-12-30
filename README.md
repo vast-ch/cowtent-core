@@ -43,21 +43,22 @@ site/data.yaml          optional, the fields of the front matter it adds or
 site/cover - <alt>.jpg  optional, the sidebar photo, the rest the alt text
 site/favicon.svg        optional, the icon of the site and the app
 languages/<code>.yaml   tag names, and any of the core's words reworded
-posts/<slug>/index.md   a post, at /adventure/<slug>, its photos next to it
+posts/<slug>/index.md   a post, at /post/<slug>, its photos next to it
 posts/<slug>/gallery/   its gallery: "01 - The view.jpg", the name the caption;
                         its cover in it: "cover - The ridge at dawn.jpg"
 posts/<slug>/routes/    its routes on the map above the gallery: "01 - Up the ridge.gpx"
 pages/<slug>/index.md   a page at /page/<slug>; pages/index/index.md the
                         home (/); optional for core's (see below)
-views/<name>.yaml       optional, a view of posts of its own, or in place
-                        of core's (views/races-all.yaml, see below)
+views/lists/<name>.yaml optional, a list of posts of its own, or in place
+                        of core's (views/lists/races-all.yaml, see below)
+views/posts/<name>.yaml optional, a post's page of its own, or in place of
+                        core's (views/posts/index.yaml, see below)
 public/                 optional, copied as is
 ```
 
-**Core's views and pages are every blog's:** the views `adventures`,
-`adventure`, `races-all`, `races-statistics` and `race`, and the pages
-`index` (the home), `adventure`, `races-all`, `races-statistics` and `race`
-(see below). A blog's own file of the same name takes the place of
+**Core's views and pages are every blog's:** the list views `index`,
+`races-all` and `races-statistics`, the post view `index`, and the pages
+`index` (the home), `races-all` and `races-statistics` (see below). A blog's own file of the same name takes the place of
 core's; without it, core's is there. The starter has a copy of each, to
 look at and change.
 
@@ -175,14 +176,17 @@ position: 289
   its page, a lead, larger than the story; its card's, its description
   when shared and the feed's), the date (the order of posts, the feed), the tags,
   `published: false` a draft, `listed: false` off the home, the feed and
-  the filters, `width`.
+  the filters, `width`, `view` the post view of its page (below).
 - Everything else is data. `site/data.yaml` (below) says how a key
   looks; nothing says which keys there may be. A key it doesn't know is
   shown like its value, so a misspelt one is a row of its own, not a
   mistake.
-- **The fact box** before the story is its page's view's (`as: detail`,
-  `lib/facts.mjs`): core's `adventure` has no `facts:`, so it shows
-  every key but the post's own, in the order written. A key looks like
+- **The fact box** before the story is its post view's (`lib/facts.mjs`):
+  core's `views/posts/index.yaml` has no `facts:`, so it shows every key
+  but the post's own, in the order written, then each field worked out
+  from them (`compute:`, like gradient, pace and percentile; not `year`,
+  from the date, or `count()`) that the post has what for, then its
+  links. A key looks like
   its field says (its words, type, unit, decimals; a text or stars field
   the home's view has in its `filter:` links to the home filtered by
   it), or like its value without one: text, Markdown links too; a number
@@ -191,9 +195,9 @@ position: 289
   `link`, `latitude`, `longitude`, a pin each on the route's map); a map
   of links (`label: URL`). Its label is the field's words, else the
   key: `category-position` reads Cat. position, `Parking` as it is. A
-  view's `facts: [location, distance, …]` are its rows in that order,
-  computed fields too.
-- The home's Filter is its view's `filter:` (core's `adventures`: tags,
+  post view's `facts: [location, distance, …]` are its rows in that
+  order, computed fields too.
+- The home's Filter is its view's `filter:` (core's `index`: tags,
   country, region, grade, fun, rating, distance, ascent, gradient,
   time). The ranges of `rating`, `distance`, `ascent` and `duration` for
   the sidebar's filters are worked out at build time
@@ -202,72 +206,53 @@ position: 289
 
 ## Pages and views of posts
 
-Pages made from posts, in two parts:
+Every post has one page, `/post/<post id>`, wherever it's opened from: a
+list's card or title, a Markdown link (`../2021-06-07-an-teallach/index.md`),
+a search result, the feed. Pages show many posts with views. A view is a
+file in one of two folders:
 
-1. **A view**, `views/<name>.yaml`: one way of showing posts. Which
-   posts are its rows (`where:`), which of their fields it shows
-   (`columns:`) and filters by (`filter:`), and how it draws them:
-   a table (`as: table`), bar charts (`as: graph`), the theme's list of
-   posts (`as: list`) or one post's page (`as: detail`). Core's:
+1. **A list view**, `views/lists/<name>.yaml`: one way of showing many
+   posts. Which posts are its rows (`where:`), which of their fields it
+   shows (`columns:`) and filters by (`filter:`), and how it draws them:
+   a table (`as: table`), bar charts (`as: graph`) or the theme's list
+   of posts (`as: list`). A title opens its post. Core's:
 
-   | view               | as     | what                               |
-   | ------------------ | ------ | ---------------------------------- |
-   | `adventures`       | list   | every listed post, newest first    |
-   | `adventure`        | detail | a post's page, every key its facts |
-   | `races-all`        | table  | the races, a tab a year            |
-   | `races-statistics` | graph  | races, distance and ascent a year  |
-   | `race`             | detail | a race's page, its race facts      |
+   | view               | as    | what                              |
+   | ------------------ | ----- | --------------------------------- |
+   | `index`            | list  | every listed post, newest first   |
+   | `races-all`        | table | the races, a tab a year           |
+   | `races-statistics` | graph | races, distance and ascent a year |
 
-2. **A page**, `pages/<id>/index.md`, shows views with `view` blocks:
+2. **A post view**, `views/posts/<name>.yaml`: a post's page. Its map
+   (`map:`), gallery (`gallery:`), cover (`cover:`, on its card and in
+   the feed too) and facts (`facts:`). Every post's page is core's
+   `views/posts/index.yaml`, every key its facts; a post with
+   `view: <name>` in its front matter is drawn by
+   `views/posts/<name>.yaml` instead.
 
-   ````md
-   ```view
-   view: races-all
-   links:
-     title: ../race/index.md
-   ```
-   ````
+**A page**, `pages/<id>/index.md`, shows list views with `view` blocks.
+A block without `view:` shows `views/lists/index.yaml`:
 
-   Core's pages:
-
-   | page               | address                  | its view block, its titles opening |
-   | ------------------ | ------------------------ | ---------------------------------- |
-   | `index`            | `/`                      | `adventures`, the adventure page   |
-   | `adventure`        | `/adventure/<post id>`   | `adventure`                        |
-   | `races-all`        | `/page/races-all`        | `races-all`, the race page         |
-   | `races-statistics` | `/page/races-statistics` | `races-statistics`                 |
-   | `race`             | `/race/<post id>`        | `race`                             |
-
-**A page with a block of a view `as: detail` is a post's page:**
-`/<page>/<post id>`, one for every post of its view (without `where:`,
-every post, `listed: false` too). The page says how a post looks, and
-the address says which post: `/race/2023-07-15-e51` is the E51 on the
-race page. Its cover, map and gallery are the view's `cover:`, `map:`
-and `gallery:`. Every post's
-`/adventure/<post id>` is its canonical address, the feed's and a
-Markdown link's (`../2021-06-07-an-teallach/index.md`).
-
-**`links:` in a block** wires its fields to pages: each a field it
-shows and the file of the page it opens, from the page's own, as many
-as it likes.
-
+````md
 ```view
 view: races-all
-links:
-  title: ../race/index.md
-  location: ../adventure/index.md
 ```
+````
 
-makes each race's title a link to `/race/<post id>` and its location a
-link to `/adventure/<post id>`. A field not in `links:` is no link. A
-list (`as: list`) needs `title:`, the page its cards open; a graph opens
-nothing.
+Core's pages:
+
+| page               | address                  | its view blocks    |
+| ------------------ | ------------------------ | ------------------ |
+| `index`            | `/`                      | `index`            |
+| `races-all`        | `/page/races-all`        | `races-all`        |
+| `races-statistics` | `/page/races-statistics` | `races-statistics` |
 
 **The home is the page `pages/index/index.md`**, as Ember calls its
 home route, titled by `pages.index.title` in the language files. A view
 has no width: it fills the room its page gives it.
 
-A race is a post tagged `race`, its keys explained in `views/race.yaml`:
+A race is a post tagged `race`, its keys explained in
+`views/lists/races-all.yaml`:
 
 ```yaml
 title: Matterhorn Ultraks
@@ -285,8 +270,7 @@ starters: 230
 ```
 
 A block can change how its view shows on its page: `where`, `sort`,
-`columns`, `filter`, `group`, `tabs`, `tab` (a detail view's block is
-just `view:`).
+`columns`, `filter`, `group`, `tabs`, `tab`, `per-page`.
 
 ### Fields: site/data.yaml
 
@@ -331,18 +315,20 @@ gradient:
 
 ### Views
 
-- A view (`views/<name>.yaml`, its name a word) picks its posts with
-  `where:` (`where: { tags: race }`, by their fields), any post, on the
-  home or not. Without `where:`, every listed post is a row.
+- A list view (`views/lists/<name>.yaml`, its name a word) picks its
+  posts with `where:` (`where: { tags: race }`, by their fields), any
+  post, on the home or not. Without `where:`, every listed post is a row.
 - `columns:` is the fields a table shows, in order, or a graph's charts;
-  `filter:` the fields of its Filter (below); `facts:` a detail view's
-  rows. A list has no columns: only its `filter:`.
-- `map:` is the GPX files on the map of a detail view's pages, worked
-  out for each post by `files()`: a JavaScript regular expression (and
+  `filter:` the fields of its Filter (below). A list has no columns:
+  only its `filter:`.
+- A post view (`views/posts/<name>.yaml`) has `facts:`, the rows of the
+  fact box (above), and the files of the post's page:
+- `map:` is the GPX files on its map, worked out for each post by
+  `files()`: a JavaScript regular expression (and
   its flags, like `i`) on the paths of the post's files, its named
   groups each file's: `(?<order>…)` a number that puts them in order,
-  `(?<description>…)` its label under the map. Core's adventure and race
-  views:
+  `(?<description>…)` its label under the map. Core's
+  `views/posts/index.yaml`:
 
   ```yaml
   map: 'files("^routes/(?:(?<order>\d+) - )?(?<description>.+)\.gpx$")'
@@ -353,13 +339,13 @@ gradient:
   map, a link to download each: one reads Download the GPX, several each
   by its description.
 
-- `gallery:` is the photos of a detail view's pages, under the map,
-  `files()` the same way, `(?<description>…)` the caption. The numbered
-  ones in their order, each other one where it was taken among them (by
-  its capture time), else last. `cover:` is a post's cover in any view:
-  above the facts on its page, a list's card photo, the feed's and link
-  previews' photo, the first photo `files()` finds, `(?<description>…)`
-  its alt text. Core's views:
+- `gallery:` is the photos under the map, `files()` the same way,
+  `(?<description>…)` the caption. The numbered ones in their order,
+  each other one where it was taken among them (by its capture time),
+  else last. `cover:` is the post's cover: above the facts on its page,
+  its card's photo in a list, the feed's and link previews' photo, the
+  first photo `files()` finds, `(?<description>…)` its alt text. Core's
+  `views/posts/index.yaml`:
 
   ```yaml
   gallery: 'files("^gallery/(?:(?<order>\d+) - |cover - )?(?<description>.+)\.(?:avif|jpe?g|png|webp)$", "i")'
@@ -406,20 +392,17 @@ gradient:
   colour-2...), its grid a faint line of the text's colour.
 - `as: list` draws the rows as the theme lists posts (its
   `post-list.gts`), with the view's tabs and filter over them: core's
-  `adventures`, the home, newest first, filtered by tags, rating and
-  ranges of distance, altitude gain, gradient and time. The build gives
-  it each row's post and the page its cards open (`links: title:`); the
-  theme's list draws the cards from them, in the prerender and in the
-  browser alike.
+  `index`, the home, newest first, filtered by tags, rating and ranges
+  of distance, altitude gain, gradient and time. The build gives it each
+  row's post; the theme's list draws the cards from them, each opening
+  its post, in the prerender and in the browser alike.
 - `per-page:` shows a list's posts a page at a time, that many a page,
-  with Frontile's `Pagination` under them (core's `adventures`: 12). The
+  with Frontile's `Pagination` under them (core's `index`: 12). The
   page is in the address, `?page=2` (none on the first), to bookmark or
   send; a step back in the browser goes to the page before. A pick in
   the Filter or a tab starts from the first page again, and a page past
   the last shows the last. The prerender has the first page. Without
   `per-page:` a list shows every post, and a table always does.
-- `as: detail` is a post's page, its fact box (above): `facts:` its
-  rows, else every key.
 - `tabs:` puts a tab per value of a field above the table, like the
   sheets of a spreadsheet (`tabs: year`, the oldest first; `-year` the
   newest). Its column leaves the table, and the filter and the totals
@@ -440,7 +423,7 @@ hut:
 ```
 
 ```yaml
-# views/hikes.yaml, for posts tagged hike
+# views/lists/hikes.yaml, for posts tagged hike
 where:
   tags: hike
 
@@ -453,16 +436,20 @@ columns: [title, date, hut, distance, ascent, gradient]
 filter: [hut, distance]
 ```
 
-- A blog's own `views/<name>.yaml` adds a view, or takes the place of
-  core's of the same name.
+- A blog's own `views/lists/<name>.yaml` adds a view, or takes the
+  place of core's of the same name.
+- Its hikes' own page: `views/posts/hike.yaml`, a copy of core's
+  `views/posts/index.yaml` with `facts: [hut, distance, ascent]`, and
+  `view: hike` in each hike's front matter.
 
 ### Words, colours and checks
 
 - A field's words are in the language files, not in a view:
   `data.<field>` its heading, a filter's and a fact's label,
   `values.<field>.<value>` a text field's value (`type: Ultra` as
-  Ultralauf), and one view's own under `views.<view>.data` and
-  `views.<view>.values`, over every view's. Core's are in
+  Ultralauf), and one view's own under `views.lists.<view>.data` and
+  `views.lists.<view>.values` (a post view's `views.posts.<view>`), over
+  every view's. Core's are in
   `languages/en.yaml` and `de.yaml`; a blog's own
   `languages/<language>.yaml` rewords them (`data.ascent: Höhenmeter`)
   and has its own fields'. A field without words is headed by its name.
@@ -492,7 +479,7 @@ looks through every listed post: its title, excerpt, tags by their
 names, facts (a point's name too) and story, as plain text. Each result
 is a post's title and date, with a bit of where its words were found,
 marked; a word in the title counts the most. A result opens the post's
-page, `/adventure/<id>`, the address every post has.
+page, `/post/<id>`.
 
 The build writes what it looks through (`lib/search.mjs`,
 `virtual:blog-search`), loaded the first time the search opens; the box

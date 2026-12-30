@@ -9,8 +9,8 @@ export default class Router extends EmberRouter {
 
 Router.map(function () {
   this.route('page', { path: '/page/:page_id' });
-  // A post's page (/adventure/<post id>, /race/<post id>): its facts and
-  // routes by the page's view
-  this.route('detail', { path: '/:page_id/:post_id' });
+  // A post's page: its facts, cover, map and gallery by its view
+  // (views/posts/)
+  this.route('post', { path: '/post/:post_id' });
   this.route('not-found', { path: '/*path' });
 });

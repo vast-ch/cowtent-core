@@ -77,7 +77,7 @@ would do without it.
 - `virtual:blog-search` (`lib/search.mjs`): every listed post's title,
   excerpt, tag names, facts and story as plain text, imported by the
   search (`app/components/search.gts`, Frontile's CommandDialog) the
-  first time it opens; a result opens `/adventure/<id>`.
+  first time it opens; a result opens `/post/<id>`.
 - A post's or page's story is a component: the plugin writes its
   `index.md.gjs` (`renderTemplate` in `lib/markdown.mjs`, `lib/template.mjs`),
   a template Embroider compiles like any other. HTML stays HTML; a ```view
@@ -101,9 +101,15 @@ would do without it.
   up to seven, the first colour-1): `lib/colours.mjs` makes their shades,
   served as `virtual:blog-colours.css`, bundled
   after `app.css` (`app/app.ts`).
-- A post's cover, gallery and routes are its view's `cover:`,
+- Views are two folders: `views/lists/` (tables, graphs, the theme's
+  cards: `readViews`), shown by a page's ```view block (`index` without
+  `view:`), and `views/posts/` (`readPostViews`), a post's page. Every
+  post has one page, the route `post` at `/post/<id>` (`POST` in
+  `lib/links.mjs`), drawn by `views/posts/index.yaml` or the one its
+  `view:` names (`postViewOf`).
+- A post's cover, gallery and routes are its post view's `cover:`,
   `gallery:` and `map:`, worked out by `files()` (`lib/route.mjs`,
-  `lib/views.mjs`): core's views take its `gallery/` folder (the cover
+  `lib/views.mjs`): core's view takes its `gallery/` folder (the cover
   the photo named `cover - <alt>` in it, unnumbered photos placed by
   their capture time, `galleryOrder` in `lib/gallery.mjs`) and its
   `routes/` folder,

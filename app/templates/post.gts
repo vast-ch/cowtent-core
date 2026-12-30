@@ -25,13 +25,11 @@ import type { ComponentLike } from '@glint/template';
 import type { GalleryPhoto } from '../content/gallery.ts';
 import type { PostRoute } from '../content/route.ts';
 import type { Facts as FactRows, Post } from '../content/schemas.ts';
-import { ADVENTURE, postOn } from '../content/links.ts';
+// Its address wherever it's named
+const path = (id: string) => `/post/${id}`;
 
-// Its address wherever it's named, on whichever page it's shown
-const path = (id: string) => `/${ADVENTURE}/${id}`;
-
-const previewImage = (id: string, view: string) => {
-  const cover = postCover(id, view);
+const previewImage = (id: string) => {
+  const cover = postCover(id);
 
   return cover ? photoUrl(cover.photo) : undefined;
 };
@@ -42,8 +40,8 @@ const Neighbour: TOC<{
   Args: { post: Post; label: string };
 }> = <template>
   <LinkTo
-    @route="detail"
-    @models={{postOn undefined @post.id}}
+    @route="post"
+    @model={{@post.id}}
     ...attributes
     class="block rounded-2xl bg-white p-5 shadow-sm ring-1 ring-stone-200 hover:ring-colour-1-300"
   >
@@ -67,7 +65,7 @@ const Neighbour: TOC<{
       <Head
         @title={{post.title}}
         @description={{post.excerpt}}
-        @image={{previewImage post.id @model.view}}
+        @image={{previewImage post.id}}
         @path={{path post.id}}
         @type="article"
       />
@@ -98,7 +96,7 @@ const Neighbour: TOC<{
           />
         {{/if}}
 
-        {{#let (postCover post.id @model.view) as |cover|}}
+        {{#let (postCover post.id) as |cover|}}
           {{#if cover}}
             <ResponsiveImage
               @src={{cover.photo}}

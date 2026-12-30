@@ -7,7 +7,6 @@ import { PostTags } from '../../components/post-tags.gts';
 
 import type { TOC } from '@ember/component/template-only';
 import type { Post } from '../../content/schemas.ts';
-import { postOn } from '../../content/links.ts';
 
 const SIZES = '(min-width: 1024px) 20rem, (min-width: 640px) 40vw, 100vw';
 
@@ -16,7 +15,7 @@ const SIZES = '(min-width: 1024px) 20rem, (min-width: 640px) 40vw, 100vw';
  * and its cover on the right. On a phone the cover is on top.
  */
 export const PostList: TOC<{
-  Args: { posts: Post[]; link?: string; view?: string };
+  Args: { posts: Post[] };
 }> = <template>
   <div class="flex flex-col gap-8">
     {{#each @posts as |post|}}
@@ -27,8 +26,6 @@ export const PostList: TOC<{
         <DraftRibbon @post={{post}} />
         <PostCover
           @post={{post}}
-          @link={{@link}}
-          @view={{@view}}
           @sizes={{SIZES}}
           @imageClass="aspect-[3/2] sm:absolute sm:inset-0 sm:aspect-auto sm:h-full!"
           class="relative sm:w-2/5 sm:shrink-0"
@@ -44,8 +41,8 @@ export const PostList: TOC<{
           />
           <h2 class="mt-2 font-display text-2xl font-semibold text-stone-900">
             <LinkTo
-              @route="detail"
-              @models={{postOn @link post.id}}
+              @route="post"
+              @model={{post.id}}
               class="hover:text-colour-1-700"
             >{{post.title}}</LinkTo>
           </h2>

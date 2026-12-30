@@ -21,7 +21,7 @@ test('a story as plain text: no front matter, code or HTML', () => {
       '<!-- a note -->',
       '',
       '```view',
-      'view: adventures',
+      'view: index',
       '```',
       '',
       '| Where | When |',

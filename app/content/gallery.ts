@@ -18,22 +18,17 @@ export interface GalleryPhoto {
 }
 
 /**
- * The photos of a post's gallery on its page in each detail view, by the
- * view's gallery: (lib/views.mjs), resized by @responsive-image/vite-plugin.
+ * The photos of a post's gallery on its page, by its view's gallery:
+ * (lib/views.mjs), resized by @responsive-image/vite-plugin.
  * They are an export of the post's HTML module, so they load with it,
  * and stay out of the store like the covers (app/content/covers.ts).
  */
 const GALLERIES = byFolder(
-  import.meta.glob<Record<string, GalleryPhoto[]>>(
-    '@content/posts/*/index.md',
-    { import: 'galleries' },
-  ),
+  import.meta.glob<GalleryPhoto[]>('@content/posts/*/index.md', {
+    import: 'gallery',
+  }),
 );
 
-/** Its gallery on its page in a view */
-export async function galleryOf(
-  id: string,
-  view: string,
-): Promise<GalleryPhoto[]> {
-  return (await GALLERIES.get(id)?.())?.[view] ?? [];
+export async function galleryOf(id: string): Promise<GalleryPhoto[]> {
+  return (await GALLERIES.get(id)?.()) ?? [];
 }

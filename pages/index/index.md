@@ -1,10 +1,8 @@
 ---
 # The site's home (/): every adventure as the theme lists them, each card
-# opening its page.
+# opening its post.
 ---
 
 ```view
-view: adventures
-links:
-  title: ../adventure/index.md
+view: index
 ```

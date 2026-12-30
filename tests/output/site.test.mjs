@@ -9,21 +9,16 @@ import { dirname, join, resolve } from 'node:path';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import {
-  detailPagesOf,
-  homeViewOf,
-  isListed,
-  pagesOf,
-  readAll,
-} from '../../lib/content.mjs';
+import { homeViewOf, isListed, pagesOf, readAll } from '../../lib/content.mjs';
+import { POST } from '../../lib/links.mjs';
 import { readSite } from '../../lib/site.mjs';
 import {
-  ADVENTURE,
   coverFile,
   galleryFiles,
-  isIn,
   mapFiles,
   OWN,
+  postViewOf,
+  readPostViews,
   readViews,
 } from '../../lib/views.mjs';
 
@@ -32,6 +27,7 @@ const root = resolve(process.env.BLOG_CONTENT ?? '.');
 const dist = resolve(process.env.BLOG_OUT ?? 'dist');
 const site = readSite(root);
 const views = readViews(root);
+const postViews = readPostViews(root);
 
 const escape = (text) =>
   String(text)
@@ -84,9 +80,14 @@ test('the address opens the home, a list of the newest posts but the unlisted on
 
 for (const post of posts) {
   test(`post ${post.id}`, () => {
-    const html = page(`/${ADVENTURE}/${post.id}`);
+    const html = page(`/${POST}/${post.id}`);
 
     assert.equal(titleOf(html), escape(`${post.title} - ${site.title}`));
+    assert.match(
+      html,
+      new RegExp(`<link rel="canonical" href="[^"]*/${POST}/${post.id}">`),
+      'its address',
+    );
     assert.match(html, /class="prose/);
     // Photos are resized (lib/vite-plugin-blog.mjs, app/content/photo.ts)
     assert.doesNotMatch(html, /<img[^>]*src="\.\//, 'unbundled photo');
@@ -95,7 +96,7 @@ for (const post of posts) {
     }
     assert.match(html, /<meta property="og:title"/);
     // Link previews: the cover's 960 px AVIF, its views' cover:
-    if (coverFile(views.get(ADVENTURE), dirname(post.path))) {
+    if (coverFile(postViewOf(postViews, post, post.path), dirname(post.path))) {
       assert.match(
         html,
         /<meta property="og:image" content="[^"]+-960w-[^"]+\.avif"/,
@@ -112,7 +113,10 @@ for (const post of posts) {
 
     // Its view's gallery:, each photo a link to its largest AVIF
     // (1440 px, or less for a smaller original)
-    const gallery = galleryFiles(views.get(ADVENTURE), dirname(post.path));
+    const gallery = galleryFiles(
+      postViewOf(postViews, post, post.path),
+      dirname(post.path),
+    );
     const links = html.match(/<a [^>]*data-test-gallery-photo[^>]*>/g) ?? [];
 
     assert.equal(links.length, gallery.length, 'gallery photos');
@@ -127,25 +131,6 @@ for (const post of posts) {
   });
 }
 
-// A post's page on each page of a detail view (/race/<id>): the whole
-// post, the view's facts, its adventure page the canonical one
-for (const [id, view] of detailPagesOf(root)) {
-  for (const post of posts.filter((one) => isIn(view, one))) {
-    test(`${id}/${post.id}`, () => {
-      const html = page(`/${id}/${post.id}`);
-
-      assert.equal(titleOf(html), escape(`${post.title} - ${site.title}`));
-      assert.match(
-        html,
-        new RegExp(
-          `<link rel="canonical" href="[^"]*/${ADVENTURE}/${post.id}">`,
-        ),
-        'its adventure page is the canonical one',
-      );
-    });
-  }
-}
-
 test('drafts are left out', () => {
   const rss = readFileSync(join(dist, 'rss.xml'), 'utf8');
 
@@ -153,7 +138,7 @@ test('drafts are left out', () => {
     (post) => post.published === false,
   )) {
     assert.ok(
-      !existsSync(join(dist, ADVENTURE, draft.id)),
+      !existsSync(join(dist, POST, draft.id)),
       `${draft.id} prerendered`,
     );
     assert.ok(!rss.includes(`/${draft.id}<`), `${draft.id} in the feed`);
@@ -161,10 +146,8 @@ test('drafts are left out', () => {
 });
 
 // Core's pages too, the home at / (lib/content.mjs)
-const details = detailPagesOf(root);
-
 for (const { id, title, source } of pagesOf(root).filter(
-  (page) => page.id !== 'index' && !details.has(page.id),
+  (page) => page.id !== 'index',
 )) {
   test(`page ${id}`, () => {
     const html = page(`/page/${id}`);
@@ -194,7 +177,7 @@ test('the RSS feed has every listed post: its title, excerpt, cover and link, no
 
   for (const post of posts)
     assert.equal(
-      rss.includes(`/${ADVENTURE}/${post.id}</link>`),
+      rss.includes(`/${POST}/${post.id}</link>`),
       listed.includes(post),
       post.id,
     );
@@ -216,7 +199,7 @@ test('the RSS feed has every listed post: its title, excerpt, cover and link, no
 
 test('every link and file of the site is under its base path', () => {
   // On https://blog.example.com/trips the site is everything under /trips/
-  for (const url of ['/', `/${ADVENTURE}/${posts[0].id}`, '/404']) {
+  for (const url of ['/', `/${POST}/${posts[0].id}`, '/404']) {
     const html =
       url === '/404' ? readFileSync(join(dist, '404.html'), 'utf8') : page(url);
     const paths = [
@@ -243,7 +226,7 @@ test("the stylesheet has Frontile's classes, for the mobile menu", () => {
 });
 
 test('every map is OpenStreetMap, worldwide: no swisstopo left', () => {
-  const pages = posts.map(({ id }) => page(`/${ADVENTURE}/${id}`)).join('');
+  const pages = posts.map(({ id }) => page(`/${POST}/${id}`)).join('');
 
   // A post's own text may name or link swisstopo; no route opens on it
   assert.doesNotMatch(pages, /geo\.admin\.ch\/[^"]*layers=/);
@@ -255,10 +238,13 @@ test('every map is OpenStreetMap, worldwide: no swisstopo left', () => {
 
 test("a post's routes are its map", () => {
   for (const post of posts) {
-    const own = mapFiles(views.get(ADVENTURE), dirname(post.path));
+    const own = mapFiles(
+      postViewOf(postViews, post, post.path),
+      dirname(post.path),
+    );
 
     assert.equal(
-      page(`/${ADVENTURE}/${post.id}`).includes('data-test-route'),
+      page(`/${POST}/${post.id}`).includes('data-test-route'),
       own.length > 0,
       `${post.id}: a map only with routes`,
     );
@@ -280,7 +266,7 @@ test('the site installs as an app, with icons that exist', () => {
     assert.ok(existsSync(join(dist, icon.src)), icon.src);
 
   // Every page, not only the front page: a post can be the first one opened
-  for (const html of [page('/'), page(`/${ADVENTURE}/${posts[0].id}`)]) {
+  for (const html of [page('/'), page(`/${POST}/${posts[0].id}`)]) {
     assert.ok(
       html.includes(
         `<link rel="manifest" href="${site.base}manifest.webmanifest">`,
@@ -302,7 +288,7 @@ test('the service worker precaches every prerendered page', () => {
   const sw = readFileSync(join(dist, 'sw.js'), 'utf8');
 
   for (const post of posts)
-    assert.ok(sw.includes(`url:"${ADVENTURE}/${post.id}/index.html"`), post.id);
+    assert.ok(sw.includes(`url:"${POST}/${post.id}/index.html"`), post.id);
 
   assert.doesNotMatch(sw, /\.woff2"/, 'precaches fonts the site does not use');
   assert.doesNotMatch(sw, /url:"gpx\//);

@@ -22,7 +22,7 @@ export class SectionName extends Component {
     const route = this.router.currentRoute;
 
     return route && 'attributes' in route
-      ? (route.attributes as { post?: unknown; page?: Page | string } | null)
+      ? (route.attributes as { post?: unknown; page?: Page } | null)
       : undefined;
   }
 
@@ -30,7 +30,7 @@ export class SectionName extends Component {
   get pageName() {
     const page = this.model?.page;
 
-    if (!page || typeof page === 'string') return undefined;
+    if (!page) return undefined;
 
     return menuLabel(page.id) ?? page.title;
   }
@@ -38,7 +38,7 @@ export class SectionName extends Component {
   get isPosts() {
     const name = this.router.currentRouteName;
 
-    return name === 'index' || (name === 'detail' && !!this.model?.post);
+    return name === 'index' || (name === 'post' && !!this.model?.post);
   }
 
   <template>

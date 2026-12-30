@@ -7,8 +7,6 @@ Every race:
 
 ```view
 view: races-all
-links:
-  title: ../race/index.md
 tab: all
 ```
 

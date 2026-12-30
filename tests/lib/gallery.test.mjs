@@ -10,10 +10,10 @@ import {
   photoName,
   photosTimes,
 } from '../../lib/gallery.mjs';
-import { coverFile, galleryFiles, readViews } from '../../lib/views.mjs';
+import { coverFile, galleryFiles, readPostViews } from '../../lib/views.mjs';
 
-// Core's views (views/adventure.yaml): its gallery: and cover:
-const adventure = readViews('/nowhere').get('adventure');
+// Core's post view (views/posts/index.yaml): its gallery: and cover:
+const view = readPostViews('/nowhere').get('index');
 
 function post(...files) {
   const dir = mkdtempSync(join(tmpdir(), 'cowtent-gallery-'));
@@ -30,8 +30,8 @@ const named = (files) =>
 test('no gallery folder, no gallery and no cover', () => {
   const dir = mkdtempSync(join(tmpdir(), 'cowtent-'));
 
-  assert.deepEqual(galleryFiles(adventure, dir), []);
-  assert.equal(coverFile(adventure, dir), undefined);
+  assert.deepEqual(galleryFiles(view, dir), []);
+  assert.equal(coverFile(view, dir), undefined);
 });
 
 test("core's gallery: the file names are the captions, numbered ones in order", () => {
@@ -45,7 +45,7 @@ test("core's gallery: the file names are the captions, numbered ones in order", 
     '.DS_Store',
   );
 
-  assert.deepEqual(named(galleryFiles(adventure, dir)), [
+  assert.deepEqual(named(galleryFiles(view, dir)), [
     { file: 'gallery/01 - The start.jpeg', order: 1, description: 'The start' },
     {
       file: 'gallery/3 - Half-way - up.jpg',
@@ -69,7 +69,7 @@ test("core's gallery: the file names are the captions, numbered ones in order", 
 test("core's cover: the gallery's photo named cover, its alt text after it", () => {
   assert.deepEqual(
     named([
-      coverFile(adventure, post('01 - The start.jpg', 'Cover - The ridge.JPG')),
+      coverFile(view, post('01 - The start.jpg', 'Cover - The ridge.JPG')),
     ]),
     [
       {
@@ -79,8 +79,8 @@ test("core's cover: the gallery's photo named cover, its alt text after it", () 
       },
     ],
   );
-  assert.equal(coverFile(adventure, post('cover.png')).description, '');
-  assert.equal(coverFile(adventure, post('01 - The start.jpg')), undefined);
+  assert.equal(coverFile(view, post('cover.png')).description, '');
+  assert.equal(coverFile(view, post('01 - The start.jpg')), undefined);
 });
 
 test('a photo without a number goes where it was taken among the others', () => {

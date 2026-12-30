@@ -7,7 +7,6 @@ import { CommandDialog } from 'frontile/collections';
 import { t } from 'ember-intl';
 
 import { FormattedDate } from './formatted-date.gts';
-import { postOn } from '../content/links.ts';
 import { search } from '../content/search.ts';
 
 import type { TOC } from '@ember/component/template-only';
@@ -70,7 +69,7 @@ export class SearchButton extends Component<{
  * The search, once on every page: a box over the page (Frontile's
  * CommandDialog), opened by a SearchButton, Cmd+K (Ctrl+K) or /. It looks
  * through every listed post (lib/search.mjs), loaded the first time it
- * opens; a result opens the post's page, /adventure/<id>.
+ * opens; a result opens the post's page, /post/<id>.
  */
 export class SearchDialog extends Component {
   @service declare search: SearchService;
@@ -84,7 +83,7 @@ export class SearchDialog extends Component {
 
   open = (id: string) => {
     this.search.close();
-    void this.router.transitionTo('detail', ...postOn(undefined, id));
+    void this.router.transitionTo('post', id);
   };
 
   <template>

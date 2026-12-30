@@ -9,16 +9,16 @@ export interface Cover {
 }
 
 /**
- * The cover photos, resized by @responsive-image/vite-plugin: a post's in
- * each view with a cover: (lib/views.mjs), a page's next to its index.md
+ * The cover photos, resized by @responsive-image/vite-plugin: a post's by
+ * its view's cover: (lib/views.mjs), a page's next to its index.md
  * (lib/cover.mjs). They stay out of the store: an image is a set of URLs
  * plus functions, not data to cache.
  */
 const COVERS = {
   posts: byFolder(
-    import.meta.glob<Record<string, Cover>>('@content/posts/*/index.md', {
+    import.meta.glob<Cover | undefined>('@content/posts/*/index.md', {
       query: '?meta',
-      import: 'covers',
+      import: 'cover',
       eager: true,
     }),
   ),
@@ -31,8 +31,6 @@ const COVERS = {
   ),
 };
 
-/** A post's cover in a view */
-export const postCover = (id: string, view?: string) =>
-  view === undefined ? undefined : COVERS.posts.get(id)?.[view];
+export const postCover = (id: string) => COVERS.posts.get(id);
 
 export const pageCover = (id: string) => COVERS.pages.get(id);
