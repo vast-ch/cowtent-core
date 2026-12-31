@@ -77,6 +77,8 @@ export interface Facts {
     parts: Part[];
     stars?: number;
     filter?: { key: string; values: string[] };
+    /** Where it is on its field's colour scale, 0 to 1 (scale:) */
+    scale?: number;
   }[];
 }
 

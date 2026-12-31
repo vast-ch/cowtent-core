@@ -1,8 +1,6 @@
 import { waitForPromise } from '@ember/test-waiters';
 
-import site from 'virtual:blog-site';
-
-import { scaleColour } from '../../lib/table-format.mjs';
+import { resolvedScaleColours } from './scale-colour.ts';
 import { ATTRIBUTION, nearView, TILES } from './route-map.ts';
 
 import type { GeoJSONSource, MapLayerMouseEvent } from 'maplibre-gl';
@@ -71,23 +69,14 @@ export async function pinsMap(
 
   // A pin's colour the table's at its place on the scale (smart-table.gts),
   // read as the page has it: MapLibre takes no CSS variables
-  const probe = document.createElement('span');
-
-  container.append(probe);
-
-  const colourOf = (scale: number | undefined) => {
-    if (scale === undefined) return '#ffffff';
-
-    probe.style.color = scaleColour(
-      scale,
-      site.scaleColours.length > 0 ? site.scaleColours : undefined,
-    );
-
-    return getComputedStyle(probe).color;
-  };
-  const coloured = pins.map((pin) => ({ ...pin, colour: colourOf(pin.scale) }));
-
-  probe.remove();
+  const colours = resolvedScaleColours(
+    container,
+    pins.map((pin) => pin.scale ?? 0),
+  );
+  const coloured = pins.map((pin, index) => ({
+    ...pin,
+    colour: pin.scale === undefined ? '#ffffff' : colours[index]!,
+  }));
 
   // The pins of the posts shown, all of them without
   const featuresOf = (shown: Set<string> | undefined) => ({

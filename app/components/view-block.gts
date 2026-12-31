@@ -9,6 +9,7 @@ import { SmartTable } from './smart-table.gts';
 import type { TOC } from '@ember/component/template-only';
 import type { Pin } from '../content/pins-map.ts';
 import type { Chart, GraphData } from '../content/table-graph.ts';
+import type { ScatterData } from '../content/scatter-graph.ts';
 import type { TableData } from './smart-table.gts';
 
 /**
@@ -25,7 +26,7 @@ export type ViewData =
       perPage?: number;
       data: TableData;
     }
-  | { as: 'graph'; graph: GraphData; locale: string }
+  | { as: 'bar-graph'; graph: GraphData; locale: string }
   /** A map: a list's Filter and tabs over its posts' pins */
   | {
       as: 'map';
@@ -34,15 +35,32 @@ export type ViewData =
       perPage?: undefined;
       data: TableData;
       pins: Pin[];
+    }
+  /** A scatter graph: a list's Filter and tabs over its posts' dots */
+  | {
+      as: 'scatter-graph';
+      sort: boolean;
+      filter: boolean;
+      perPage?: undefined;
+      data: TableData;
+      scatter: ScatterData;
+      locale: string;
     };
 
 const isList = (view: ViewData) => view.as === 'list';
 
-// A list's, a table's or a map's (its Filter), undefined for a graph
-const tableOf = (view: ViewData) => (view.as === 'graph' ? undefined : view);
+// A list's, a table's, a map's or a scatter graph's (its Filter),
+// undefined for a bar graph
+const tableOf = (view: ViewData) =>
+  view.as === 'bar-graph' ? undefined : view;
 
-// A graph's, undefined for the others
-const graphOf = (view: ViewData) => (view.as === 'graph' ? view : undefined);
+// A bar graph's, undefined for the others
+const graphOf = (view: ViewData) =>
+  view.as === 'bar-graph' ? view : undefined;
+
+// A scatter graph's dots, undefined for the others
+const scatterOf = (view: ViewData) =>
+  view.as === 'scatter-graph' ? view.scatter : undefined;
 
 // A map's pins, undefined for the others
 const pinsOf = (view: ViewData) => (view.as === 'map' ? view.pins : undefined);
@@ -65,8 +83,8 @@ const bars = modifier(
 /**
  * A ```view block in a post or page, where it's written (its template,
  * lib/template.mjs): its posts as the theme lists them, a table to sort
- * and filter (SmartTable), a graph, or a map of their places (PinsMap in
- * a SmartTable, for its Filter);
+ * and filter (SmartTable), a bar graph, a scatter graph (ScatterGraph in
+ * a SmartTable, for its Filter) or a map of their places (PinsMap, likewise);
  * or a Markdown table marked sort or
  * filter (lib/table.mjs), a SmartTable too.
  */
@@ -79,6 +97,7 @@ export const ViewBlock: TOC<{ Args: { view: ViewData } }> = <template>
         @filter={{table.filter}}
         @list={{isList table}}
         @pins={{pinsOf table}}
+        @scatter={{scatterOf table}}
         @perPage={{table.perPage}}
         @words={{hash
           filter=(t "post.table.filter")

@@ -48,7 +48,7 @@ const raceLists = {
     filter: ['rating', 'distance', 'ascent', 'gradient', 'duration'],
   },
   stats: {
-    as: 'graph',
+    as: 'bar-graph',
     group: 'year',
     sort: 'year',
     graphs: ['count', 'distance', 'ascent'],
@@ -387,10 +387,10 @@ test('a view grouped by a column has a row a value, with the totals', () => {
   assert.equal(columns[4].total, 'sum');
 });
 
-test("as: graph is the charts' data, no table", () => {
+test("as: bar-graph is the charts' data, no table", () => {
   const view = table('view: stats');
 
-  assert.equal(view.as, 'graph');
+  assert.equal(view.as, 'bar-graph');
 
   const { labels, charts } = view.graph;
 
@@ -403,16 +403,17 @@ test("as: graph is the charts' data, no table", () => {
     'what it says to a screen reader',
   );
   assert.throws(
-    () => readView('g', { as: 'graph', graphs: ['distance'] }),
-    /as: graph draws a group:/,
+    () => readView('g', { as: 'bar-graph', graphs: ['distance'] }),
+    /as: bar-graph draws a group:/,
   );
   assert.throws(
-    () => readView('g', { as: 'graph', group: 'year', columns: ['distance'] }),
-    /as: graph has graphs:/,
+    () =>
+      readView('g', { as: 'bar-graph', group: 'year', columns: ['distance'] }),
+    /as: bar-graph has graphs:/,
   );
   assert.throws(
     () => readView('g', { as: 'chart', columns: ['distance'] }),
-    /as: is table \(the default\), graph, list or map, got "chart"/,
+    /as: is table \(the default\), list, map, bar-graph or scatter-graph, got "chart"/,
   );
 });
 
@@ -1046,5 +1047,90 @@ test("a map's colour: is its pins' place on that field's scale, the table's", ()
         'view: year-by-year\ntabs: null\nas: map\npins: [points]\ncolour: title',
       ),
     /colour: title has no scale:/,
+  );
+});
+
+test('as: scatter-graph is a dot a post, at its x: and y:, coloured by its colour:', () => {
+  const race = (id, date, distance, duration) => ({
+    id,
+    path: `posts/${id}/index.md`,
+    title: id,
+    date,
+    tags: ['race'],
+    distance,
+    ascent: distance * 50,
+    ...(duration && { duration }),
+  });
+  const scatter = (more) =>
+    table(
+      `view: year-by-year\ntabs: null\nas: scatter-graph\nx: gradient\ny: pace\n${more}`,
+      templates,
+      {
+        posts: [
+          race('a', '2024-05-01', 10, '1:00'),
+          race('b', '2025-05-01', 20, '3:00'),
+          race('c', '2025-06-01', 30),
+        ],
+      },
+    );
+  const view = scatter('size: distance\ncolour: year');
+
+  assert.equal(view.as, 'scatter-graph');
+  assert.ok(view.data.rows.length > 0, 'its Filter and tabs, a list');
+
+  const { x, y, size, points, groups, label } = view.scatter;
+
+  assert.deepEqual(
+    points.map(({ post, x, y, size, group }) => [post, x, y, size, group]),
+    [
+      ['b', 5, 9, 20, 1],
+      ['a', 5, 6, 10, 0],
+    ],
+    'only the posts with both, in its sort:, a year a group',
+  );
+  assert.deepEqual(groups, ['2024', '2025'], 'the years with a dot, in order');
+  assert.equal(x.title, 'Gradient');
+  assert.equal(y.format.format, 'pace');
+  assert.equal(y.reverse, undefined);
+  assert.equal(
+    scatter('').scatter.x.reverse,
+    undefined,
+    'an axis the lowest first',
+  );
+  assert.equal(size.title, 'Distance');
+  assert.match(
+    label,
+    /^Pace \/ Gradient: b 5\.0 %, 9:00 \/km; a 5\.0 %, 6:00 \/km$/,
+  );
+  assert.deepEqual(
+    scatter('colour: distance').scatter.points.map((point) => point.scale),
+    [0.5, 0],
+    'a field with a scale: as its table colours it, over every post',
+  );
+  assert.equal(scatter('').scatter.groups, undefined, 'without colour:, none');
+  assert.throws(
+    () =>
+      readSpec(
+        'view: year-by-year\ntabs: null\nas: scatter-graph\nx: gradient',
+      ),
+    /as: scatter-graph has x: and y:/,
+  );
+  assert.throws(
+    () =>
+      readSpec(
+        'view: year-by-year\ntabs: null\nas: scatter-graph\nx: title\ny: pace',
+      ),
+    /x: title is no number/,
+  );
+  assert.throws(
+    () => readSpec('view: year-by-year\ntabs: null\nx: gradient'),
+    /x: is for a scatter graph/,
+  );
+  assert.equal(
+    table(
+      'view: year-by-year\ntabs: null\nas: scatter-graph\nx: gradient\ny: -pace',
+    ).scatter.y.reverse,
+    true,
+    'with a -, the other way round: the fastest at the top',
   );
 });

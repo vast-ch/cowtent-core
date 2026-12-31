@@ -5,6 +5,7 @@ import { t } from 'ember-intl';
 
 import { sectionModels, sectionRoute } from '../content/sections.ts';
 import { pickOne } from '../content/table-filter.ts';
+import { scaleStyle } from '../content/scale-colour.ts';
 import { Inline } from './inline.gts';
 import { Stars } from './stars.gts';
 
@@ -47,7 +48,14 @@ export const Facts: TOC<{
                     >{{#if row.stars}}<Stars
                           @rating={{row.stars}}
                         />{{else}}{{value}}{{/if}}</LinkTo>{{/each}}
-                {{/let}}{{else}}<Inline @parts={{row.parts}} />{{/if}}</td>
+                {{/let}}{{else if
+                (scaleStyle row.scale)
+              }}{{! Its table's colour (lib/facts.mjs) }}<span
+                  class="facts-scale -mx-1.5 rounded-md px-1.5 py-0.5 text-stone-900"
+                  style={{scaleStyle row.scale}}
+                ><Inline @parts={{row.parts}} /></span>{{else}}<Inline
+                  @parts={{row.parts}}
+                />{{/if}}</td>
           </tr>
         {{/each}}
       </tbody>

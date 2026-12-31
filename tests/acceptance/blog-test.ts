@@ -1355,7 +1355,7 @@ module('Acceptance | blog', function (hooks) {
     );
   });
 
-  test('a table of posts as: graph is a bar chart a column', async function (assert) {
+  test('a table of posts as: bar-graph is a bar chart a column', async function (assert) {
     await visit('/racing/stats');
     await waitFor('.table-graph canvas', { timeout: 5000 });
 
@@ -1383,6 +1383,23 @@ module('Acceptance | blog', function (hooks) {
     await click('[data-test-explore] a[href="/about-me"]');
     assert.strictEqual(currentURL(), '/about-me');
     assert.dom('.table-graph').doesNotExist();
+  });
+
+  test('a list as: scatter-graph is a dot a post, with its Filter and tabs', async function (assert) {
+    await visit('/racing/pace');
+    await waitFor('.scatter-graph canvas', { timeout: 5000 });
+
+    assert.dom('[data-test-scatter-graph]').exists();
+    assert
+      .dom('.scatter-graph canvas')
+      .hasAttribute('role', 'img')
+      .hasAttribute('aria-label', /^Pace \/ Gradient: /, 'its axes and dots');
+    assert.dom('[role="tab"]').exists('its tabs');
+    assert.dom('table').doesNotExist('its dots, no rows');
+
+    // Away from it: the graph cleared with the page
+    await click('[data-test-explore] a[href="/about-me"]');
+    assert.dom('.scatter-graph').doesNotExist();
   });
 
   test('show the source: the Markdown next to the post, scrolled together', async function (assert) {

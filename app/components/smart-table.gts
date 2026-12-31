@@ -4,25 +4,20 @@ import { cached, tracked } from '@glimmer/tracking';
 import { fn, hash } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { LinkTo } from '@ember/routing';
-import { htmlSafe } from '@ember/template';
 
 import { Pagination, Table, Tabs, ToggleButton } from 'frontile';
 import { modifier } from 'ember-modifier';
-import site from 'virtual:blog-site';
 
 import { Inline } from './inline.gts';
 import { Stars } from './stars.gts';
 import { PinsMap } from './pins-map.gts';
+import { ScatterGraph } from './scatter-graph.gts';
 import { ThemePostList } from './themed.gts';
 import { themeColour } from '../content/theme-colours.ts';
+import { scaleStyle } from '../content/scale-colour.ts';
 import { allPosts } from '../content/requests.ts';
 import { readPicks, writePicks, type Picks } from '../content/table-filter.ts';
-import {
-  formatNumber,
-  scaleColour,
-  SEPARATOR,
-  totalOf,
-} from '../../lib/table-format.mjs';
+import { formatNumber, SEPARATOR, totalOf } from '../../lib/table-format.mjs';
 import {
   filterOf,
   kindOf,
@@ -33,6 +28,7 @@ import {
 
 import type { NumberFormat } from '../../lib/table-format.mjs';
 import type { Pin } from '../content/pins-map.ts';
+import type { ScatterData } from '../content/scatter-graph.ts';
 import type { Filter, Kind, Picked } from '../content/smart-table.ts';
 import type { SortItem } from 'frontile';
 import type Owner from '@ember/owner';
@@ -165,6 +161,8 @@ export class SmartTable extends Component<{
     perPage?: number;
     /** A map's pins, drawn in place of the rows: those of the rows shown */
     pins?: Pin[];
+    /** A scatter graph's dots, drawn in place of the rows: likewise */
+    scatter?: ScatterData;
     words: TableWords;
   };
 }> {
@@ -181,7 +179,7 @@ export class SmartTable extends Component<{
     }
   }
 
-  /** The posts of the rows shown, by their id (a map's pins) */
+  /** The posts of the rows shown, by their id (a map's pins, a graph's dots) */
   get shownPosts(): string[] {
     return this.items.map((item) => String(item['post']));
   }
@@ -712,6 +710,12 @@ export class SmartTable extends Component<{
 
       {{#if @pins}}
         <PinsMap @pins={{@pins}} @shown={{this.shownPosts}} />
+      {{else if @scatter}}
+        <ScatterGraph
+          @scatter={{@scatter}}
+          @locale={{@words.locale}}
+          @shown={{this.shownPosts}}
+        />
       {{else if @list}}
         <div class="mt-6">
           {{#if this.posts.length}}
@@ -794,14 +798,7 @@ const valuesOf = (filter: Filter) =>
 const scaleOf = (row: { data: Item }, column: { key: string }) => {
   const scale = row.data[`s${column.key.slice(1)}`];
 
-  return scale === undefined
-    ? undefined
-    : htmlSafe(
-        `background-color: ${scaleColour(
-          Number(scale),
-          site.scaleColours.length > 0 ? site.scaleColours : undefined,
-        )}`,
-      );
+  return scaleStyle(scale === undefined ? undefined : Number(scale));
 };
 // A rating's stars, 1 to 5, else undefined
 const ratingOf = (row: { data: Item }, column: { key: string }) => {

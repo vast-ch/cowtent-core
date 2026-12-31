@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.35.0 - 2026-12-31
+
+- **A post's facts have their table's colours:** a number with a
+  `scale:` (distance, ascent, gradient, duration, top...) is coloured
+  where it is among the posts of its folder's first list, as that table
+  colours it, worked out at build time.
+- **`as: scatter-graph`:** a dot a post, across at its `x:`, up at its
+  `y:` (`y: -pace` the other way round, the fastest at the top), as big
+  as its `size:`; `colour:` a field with a `scale:` (its
+  table's colours) or any other (a theme colour a value, with a legend:
+  `colour: year`). The tabs and Filter of a table, a click on a dot
+  opening its post.
+- **`as: graph` is `as: bar-graph`**, next to `as: scatter-graph`.
+
 ## v0.34.0 - 2026-12-31
 
 - **The folders of `posts/` are the site:** each is an entry of the

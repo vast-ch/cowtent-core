@@ -14,7 +14,19 @@ export interface Chart {
 }
 
 /**
- * One chart of a table of posts with as: graph (lib/views.mjs), a bar a
+ * An axis's numbers in their format, whole (100 km); times in hours, the
+ * axis's title saying so (Time [h])
+ */
+export const tickOf =
+  (format: NumberFormat, locale: string) => (value: number) =>
+    format.format === 'pace' || format.format === 'stars'
+      ? formatNumber(value, format, locale)
+      : format.format === 'duration'
+        ? formatNumber(value / 60, {}, locale)
+        : formatNumber(value, { pattern: format.pattern }, locale);
+
+/**
+ * One chart of a table of posts with as: bar-graph (lib/views.mjs), a bar a
  * label, drawn by Chart.js on `canvas` (app/components/view-block.gts):
  * the `index`th theme colour, its grid the canvas's own colour, its
  * words its frame's
@@ -53,14 +65,7 @@ export async function barChart(
     text;
   // A bar's own value, as a table has it: 27.1 km, 6:45:49
   const formatted = (value: number) => formatNumber(value, format, locale);
-  // The axis in whole numbers in their format (100 km); times in hours,
-  // in the title
-  const tick = (value: number) =>
-    format.format === 'pace' || format.format === 'stars'
-      ? formatted(value)
-      : format.format === 'duration'
-        ? formatNumber(value / 60, {}, locale)
-        : formatNumber(value, { pattern: format.pattern }, locale);
+  const tick = tickOf(format, locale);
 
   const chart = new Chart(canvas, {
     type: 'bar',

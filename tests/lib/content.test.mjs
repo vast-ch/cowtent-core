@@ -84,7 +84,7 @@ test("a folder without view.yaml is core's posts/view.yaml's; with one, its own 
     'posts/01 - Adventures/2024-06-01-a/index.md': post('A'),
     'posts/02 - Races/2024-06-01-r/index.md': post('R'),
     'posts/02 - Races/view.yaml':
-      'lists:\n  year-by-year:\n    width: full\n    as: table\n    columns: [title]\n  stats:\n    as: graph\n    group: year\n    graphs: [distance]\n',
+      'lists:\n  year-by-year:\n    width: full\n    as: table\n    columns: [title]\n  stats:\n    as: bar-graph\n    group: year\n    graphs: [distance]\n',
     'posts/03 - Hikes/2024-06-01-h/index.md': post('H'),
     'posts/03 - Hikes/view.yaml':
       'lists:\n  map:\n    title: On the map\n    as: table\n    columns: [title]\n',
@@ -141,7 +141,7 @@ test('the menu: a folder with one list its link, with more a heading over a link
     'posts/01 - Adventures/2024-06-01-a/index.md': post('A'),
     'posts/02 - Races/2024-06-01-r/index.md': post('R'),
     'posts/02 - Races/view.yaml':
-      'lists:\n  year-by-year:\n    width: full\n    as: table\n    columns: [title]\n  stats:\n    as: graph\n    group: year\n    graphs: [distance]\n',
+      'lists:\n  year-by-year:\n    width: full\n    as: table\n    columns: [title]\n  stats:\n    as: bar-graph\n    group: year\n    graphs: [distance]\n',
     'posts/03 - About me/index.md': '---\ntitle: Me\n---\n',
   });
   const sections = readSections(dir);
