@@ -1,0 +1,27 @@
+# The files of a post its page shows, each set by its name: a view's
+# post: names them (map: map-files). A post's files whose paths in its
+# folder match its match:, a regular expression (flags: i for any case),
+# each named by its groups: (?<order>…) a number that puts them in order,
+# (?<description>…) what it's called, without one its name without its
+# extension.
+
+# The routes on its map: the GPX files in the post's routes folder, each
+# named by its description, a number first to put them in order
+# (routes/01 - Up the ridge.gpx)
+map-files:
+  match: '^routes/(?:(?<order>\d+) - )?(?<description>.+)\.gpx$'
+
+# Its gallery, under the map: the photos in the post's gallery folder,
+# each named by its caption, a number first to put them in order
+# (gallery/01 - The view.jpg); the cover and the others without a number
+# where they were taken among them
+gallery-files:
+  match: '^gallery/(?:(?<order>\d+) - |cover - )?(?<description>.+)\.(?:avif|jpe?g|png|webp)$'
+  flags: i
+
+# Its cover, above the facts, on its card in a list, in the feed and in
+# link previews: the photo in the post's gallery folder named cover, its
+# alt text after " - " (gallery/cover - The ridge.jpg)
+cover-files:
+  match: '^gallery/cover(?: - (?<description>.+))?\.(?:avif|jpe?g|png|webp)$'
+  flags: i

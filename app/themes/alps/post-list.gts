@@ -7,6 +7,7 @@ import { PostTags } from '../../components/post-tags.gts';
 
 import type { TOC } from '@ember/component/template-only';
 import type { Post } from '../../content/schemas.ts';
+import { postModels } from '../../content/sections.ts';
 
 const SIZES = '(min-width: 1024px) 24rem, (min-width: 640px) 40vw, 100vw';
 
@@ -43,8 +44,8 @@ export const PostList: TOC<{
           />
           <h2 class="mt-2 font-display text-2xl font-semibold text-stone-900">
             <LinkTo
-              @route="post"
-              @model={{post.id}}
+              @route="item"
+              @models={{postModels post.id}}
               class="hover:text-colour-1-700"
             >{{post.title}}</LinkTo>
           </h2>

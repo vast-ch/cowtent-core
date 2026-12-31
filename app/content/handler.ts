@@ -9,8 +9,7 @@ import { schemas } from './schemas.ts';
  *
  *   GET /posts                 all posts, newest first
  *   GET /posts/<id>            one post
- *   GET /pages/<id>            one page
- *   GET /pages/index           the home, pages/index/index.md
+ *   GET /pages/<id>            one page, posts/<folder>/index.md
  *
  * The front matter of every file is bundled; the story of a post or page
  * is its component (app/content/body.ts).
@@ -21,24 +20,16 @@ type Meta = { id: string; [key: string]: unknown };
 // Vite reads the glob options statically: they have to be written out each time
 // A draft's meta is null in a build (lib/vite-plugin-blog.mjs)
 const META = {
-  posts: import.meta.glob<Meta | null>('@content/posts/*/index.md', {
+  posts: import.meta.glob<Meta | null>('@content/posts/*/*/index.md', {
     query: '?meta',
     import: 'default',
     eager: true,
   }),
-  // Core's first, so that the blog's own of the same id take their place
-  pages: {
-    ...import.meta.glob<Meta | null>('/pages/*/index.md', {
-      query: '?meta',
-      import: 'default',
-      eager: true,
-    }),
-    ...import.meta.glob<Meta | null>('@content/pages/*/index.md', {
-      query: '?meta',
-      import: 'default',
-      eager: true,
-    }),
-  },
+  pages: import.meta.glob<Meta | null>('@content/posts/*/index.md', {
+    query: '?meta',
+    import: 'default',
+    eager: true,
+  }),
 };
 
 const TYPES = {
@@ -60,11 +51,10 @@ const INDEX = {
   pages: byId('pages'),
 };
 
-// The front page's: a post with listed: false only has its own page
-// (lib/content.mjs)
+// Every post, the newest first: the cards of a folder's lists, and the
+// newer and older post under each (listed ones only, app/routes/item.ts)
 const POSTS = [...INDEX.posts.values()]
   .map(({ meta }) => meta)
-  .filter((meta) => meta.listed !== false)
   .sort((a, b) => String(b.date).localeCompare(String(a.date)));
 
 /**

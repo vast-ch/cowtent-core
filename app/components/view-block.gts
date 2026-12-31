@@ -7,6 +7,7 @@ import { barChart } from '../content/table-graph.ts';
 import { SmartTable } from './smart-table.gts';
 
 import type { TOC } from '@ember/component/template-only';
+import type { Pin } from '../content/pins-map.ts';
 import type { Chart, GraphData } from '../content/table-graph.ts';
 import type { TableData } from './smart-table.gts';
 
@@ -24,15 +25,27 @@ export type ViewData =
       perPage?: number;
       data: TableData;
     }
-  | { as: 'graph'; graph: GraphData; locale: string };
+  | { as: 'graph'; graph: GraphData; locale: string }
+  /** A map: a list's Filter and tabs over its posts' pins */
+  | {
+      as: 'map';
+      sort: boolean;
+      filter: boolean;
+      perPage?: undefined;
+      data: TableData;
+      pins: Pin[];
+    };
 
 const isList = (view: ViewData) => view.as === 'list';
 
-// A list's or a table's, undefined for a graph
+// A list's, a table's or a map's (its Filter), undefined for a graph
 const tableOf = (view: ViewData) => (view.as === 'graph' ? undefined : view);
 
-// A graph's, undefined for a list or a table
+// A graph's, undefined for the others
 const graphOf = (view: ViewData) => (view.as === 'graph' ? view : undefined);
+
+// A map's pins, undefined for the others
+const pinsOf = (view: ViewData) => (view.as === 'map' ? view.pins : undefined);
 
 // Its bars, drawn by Chart.js in the browser only: the prerender draws no
 // canvas
@@ -52,7 +65,9 @@ const bars = modifier(
 /**
  * A ```view block in a post or page, where it's written (its template,
  * lib/template.mjs): its posts as the theme lists them, a table to sort
- * and filter (SmartTable), or a graph; or a Markdown table marked sort or
+ * and filter (SmartTable), a graph, or a map of their places (PinsMap in
+ * a SmartTable, for its Filter);
+ * or a Markdown table marked sort or
  * filter (lib/table.mjs), a SmartTable too.
  */
 export const ViewBlock: TOC<{ Args: { view: ViewData } }> = <template>
@@ -63,6 +78,7 @@ export const ViewBlock: TOC<{ Args: { view: ViewData } }> = <template>
         @sort={{table.sort}}
         @filter={{table.filter}}
         @list={{isList table}}
+        @pins={{pinsOf table}}
         @perPage={{table.perPage}}
         @words={{hash
           filter=(t "post.table.filter")

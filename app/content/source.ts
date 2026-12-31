@@ -6,7 +6,7 @@ import { byFolder } from './by-folder.ts';
  * (lib/vite-plugin-blog.mjs).
  */
 const SOURCES = byFolder(
-  import.meta.glob<string>('@content/posts/*/index.md', {
+  import.meta.glob<string>('@content/posts/*/*/index.md', {
     query: '?source',
     import: 'default',
   }),

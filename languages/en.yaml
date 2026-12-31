@@ -12,8 +12,6 @@ tags: {}
 
 # Around every page: the header, the footer
 layout:
-  # Over the mountains in the alps theme, on the front page and the posts
-  section-posts: Adventures
   by: by
   homepage: Homepage
   rss-feed: RSS feed
@@ -44,9 +42,9 @@ search:
 # The filters made from the facts of the posts, under Filters
 filters:
   rating: Rating
-  ascent: Altitude gain
+  ascent: Ascent
   distance: Distance
-  time: Time
+  duration: Duration
   gradient: Gradient
   # The stars of a rating
   rating-stars: "{value}"
@@ -55,8 +53,8 @@ filters:
   ascent-over: "> {value} m"
   distance-under: "< {value} km"
   distance-over: "> {value} km"
-  time-under: "< {value} h"
-  time-over: "> {value} h"
+  duration-under: "< {value} h"
+  duration-over: "> {value} h"
   gradient-under: "< {value} %"
   gradient-over: "> {value} %"
 
@@ -163,15 +161,21 @@ themes:
   basecamp: Basecamp
   night: Night
 
-# The home's title (pages/index/index.md)
-pages:
-  index:
-    title: Adventures
+# How the fields' values read (format: in site/facts.yaml): {a} the first
+# value, {b} the second... (top(top, position, finishers)),
+# in ICU MessageFormat, as ember-intl's: a number as its skeleton says,
+# {a, number, ::.0} with a digit after the point
+formats:
+  km: "{a, number, ::.0} km"
+  m: "{a, number, ::precision-integer} m"
+  percent: "{a, number, ::.0} %"
+  per-km: "{a} /km"
+  top: "{a, number, ::precision-integer} % ({b} of {c})"
 
-# The words of the fields (site/data.yaml): a column's heading, a
-# filter's and a fact's label. Every view's here, one view's own under
-# views.<view>.data.
-data:
+# The words of the fields (site/facts.yaml): a column's heading, a
+# filter's and a fact's label. Every view's here, one list's own under
+# lists.<list>.data.
+facts:
   title: Adventure
   date: Date
   tags: Tags
@@ -181,35 +185,36 @@ data:
   fun: Fun scale
   rating: Rating
   distance: Distance
-  ascent: Altitude gain
+  ascent: Ascent
   gradient: Gradient
-  time: Time
   location: Location
   points: Points
   duration: Duration
   references: References
   year: Year
-  races: Races
-  type: Type
+  count: Count
   price: Price
   pace: Pace
   winner: Winner
   position: Position
   starters: Starters
-  percentile: Top
-  category-position: Cat. position
-  category-starters: Cat. starters
+  top: Top
+  category-position: Category position
+  category-starters: Category starters
+  category-finishers: Category finishers
+  category-top: Category top
   finishers: Finishers
+  dnf-rate: DNF rate
 
-# One view's own words, where they're not every view's: views/lists/<name>
-# under lists:, views/posts/<name> under posts:
-views:
-  lists:
-    races-all:
-      data:
-        title: Race
-        location: Where
-        ascent: Ascent
-    races-statistics:
-      data:
-        ascent: Ascent
+# One list's own words, where they're not every view's, by the list's
+# name in its view's lists: (its view.yaml): its title in the menu
+# (unless the view gives it one) and its fields'
+lists:
+  year-by-year:
+    title: Year by year
+    facts:
+      title: Race
+  stats:
+    title: Stats
+    facts:
+      count: Races

@@ -4,48 +4,29 @@ import { service } from '@ember/service';
 import { t } from 'ember-intl';
 
 import type RouterService from '@ember/routing/router-service';
-import { menuLabel } from '../content/menu.ts';
-
-import type { Page } from '../content/schemas.ts';
+import type { Section } from 'virtual:blog-site';
 
 /**
  * Where on the blog the page is, for the top of the page in the alps
- * theme: "Adventures" for the posts, a page's label in the menu (or its
- * own title when the menu doesn't have it), "Not found".
+ * theme: the name of the folder of posts/ its list, post or page is in,
+ * "Not found" for none.
  */
 export class SectionName extends Component {
   @service declare router: RouterService;
 
-  // The model of the post or page route (app/routes/), null for one
-  // that doesn't exist
-  get model() {
+  // The folder of the model of the route (app/routes/), none for an
+  // address with nothing at it
+  get section() {
     const route = this.router.currentRoute;
 
     return route && 'attributes' in route
-      ? (route.attributes as { post?: unknown; page?: Page } | null)
+      ? (route.attributes as { section?: Section } | null)?.section
       : undefined;
   }
 
-  // As the menu names the page: "About me" over a page titled with a name
-  get pageName() {
-    const page = this.model?.page;
-
-    if (!page) return undefined;
-
-    return menuLabel(page.id) ?? page.title;
-  }
-
-  get isPosts() {
-    const name = this.router.currentRouteName;
-
-    return name === 'index' || (name === 'post' && !!this.model?.post);
-  }
-
   <template>
-    {{#if this.isPosts}}
-      {{t "layout.section-posts"}}
-    {{else if this.model.page}}
-      {{this.pageName}}
+    {{#if this.section}}
+      {{this.section.label}}
     {{else}}
       {{t "not-found.title"}}
     {{/if}}

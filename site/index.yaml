@@ -21,6 +21,10 @@ url: ""
 # "Send me a note" under posts
 email: ""
 
+# What the home (/) shows: a folder of posts/ by its address (races for
+# "02 - Races"); without it, the first folder
+# home: races
+
 # The words around the posts, and the tags' names: languages/en.yaml
 language: en
 
@@ -37,6 +41,6 @@ show-source: false
 # buttons), colour-2, ...
 colours: []
 
-# The colour scale of tables of posts (scale: in views/*.yaml), two or more:
+# The colour scale of tables of posts (scale: in a view), two or more:
 # the lowest value's, ..., the highest's, evenly spread in between
 scale-colours: []

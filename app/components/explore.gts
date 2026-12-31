@@ -1,4 +1,3 @@
-import { array } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { LinkTo } from '@ember/routing';
 
@@ -13,11 +12,10 @@ import type { MenuItem } from 'virtual:blog-site';
 const RSS = `${import.meta.env.BASE_URL}rss.xml`;
 
 const noop = () => {};
-// A page's link has its id; the home's (page: index) none
-const isPage = (item: MenuItem) => item.route === 'page';
 
 /**
- * Entries of the menu: a link, or a heading (no link) over its own
+ * Entries of the menu, a folder of posts/ each (lib/vite-plugin-blog.mjs
+ * menuOf): a link, or a heading (no link) over its own
  * entries, indented under it. The link of the page shown is underlined
  * (Ember gives it the class active), and its heading coloured.
  */
@@ -43,7 +41,7 @@ const MenuItems: TOC<{
         <span class="text-colour-1-600" aria-hidden="true">→</span>
         <LinkTo
           @route={{item.route}}
-          @models={{if (isPage item) (array item.id) (array)}}
+          @models={{item.models}}
           class="hover:text-colour-1-700 [&.active]:text-colour-1-700 [&.active]:underline [&.active]:decoration-2 [&.active]:underline-offset-4"
           {{on "click" (if @onNavigate @onNavigate noop)}}
         >{{item.label}}</LinkTo>

@@ -1,9 +1,25 @@
 // The blog's site/index.yaml, read at build time (lib/site.mjs, lib/vite-plugin-blog.mjs)
 declare module 'virtual:blog-site' {
-  /** An entry of the menu: a link to a page, or a heading over items */
+  /**
+   * An entry of the menu: a link, its route and models (the home, a
+   * folder's first list or page, another list), or a heading over items
+   */
   export type MenuItem =
-    | { label: string; route: string; id: string; items?: undefined }
-    | { label: string; items: MenuItem[]; route?: undefined; id?: undefined };
+    | { label: string; route: string; models: string[]; items?: undefined }
+    | {
+        label: string;
+        items: MenuItem[];
+        route?: undefined;
+        models?: undefined;
+      };
+
+  /** A folder of posts/: a page, or a folder of posts with its lists */
+  export type Section = {
+    id: string;
+    label: string;
+    page: boolean;
+    lists: { name: string; title: string; width?: string }[];
+  };
 
   const site: {
     title: string;
@@ -15,6 +31,12 @@ declare module 'virtual:blog-site' {
     email: string;
     colour: string;
     navigation: MenuItem[];
+    /** The folder the home shows, its id */
+    home: string;
+    /** The folders of posts/, in the menu's order */
+    sections: Section[];
+    /** Each post's folder, by the post's id */
+    postSections: Record<string, string>;
     language: string;
     theme: string;
     themes: string[];
@@ -36,6 +58,14 @@ declare module 'virtual:blog-site' {
 declare module 'virtual:blog-limits' {
   const limits: Record<string, number[]>;
   export default limits;
+}
+
+// Each list's posts by its folder and name (races/stats), loaded when its
+// page opens (lib/vite-plugin-blog.mjs): the data of a ViewBlock
+declare module 'virtual:blog-lists' {
+  // ViewData (app/components/view-block.gts), undefined for no such list
+  const lists: Record<string, () => Promise<{ default: unknown }>>;
+  export default lists;
 }
 
 // The sidebar photo, site/cover - <alt text>.jpg; undefined without one

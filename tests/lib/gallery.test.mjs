@@ -10,10 +10,21 @@ import {
   photoName,
   photosTimes,
 } from '../../lib/gallery.mjs';
-import { coverFile, galleryFiles, readPostViews } from '../../lib/views.mjs';
+import {
+  coverFile,
+  galleryFiles,
+  readView,
+  coreView,
+} from '../../lib/views.mjs';
 
-// Core's post view (views/posts/index.yaml): its gallery: and cover:
-const view = readPostViews('/nowhere').get('index');
+// Core's post: (posts/view.yaml)
+const view = readView(
+  'post',
+  coreView().raw.post,
+  'posts/view.yaml',
+  undefined,
+  'posts',
+);
 
 function post(...files) {
   const dir = mkdtempSync(join(tmpdir(), 'cowtent-gallery-'));
@@ -101,7 +112,7 @@ test('a ? or # in a name is an error that names the file', () => {
 test("a photo's GPS is where it was taken, none without", async () => {
   const photos = join(
     import.meta.dirname,
-    '../fixtures/content/posts/2023-08-04-a-scramble/gallery',
+    '../fixtures/content/posts/01 - Adventures/2023-08-04-a-scramble/gallery',
   );
 
   assert.deepEqual(

@@ -14,8 +14,6 @@ tags: {}
 
 # Auf jeder Seite: Kopf und Fuss
 layout:
-  # Over the mountains in the alps theme, on the front page and the posts
-  section-posts: Abenteuer
   by: von
   homepage: Startseite
   rss-feed: RSS-Feed
@@ -46,9 +44,9 @@ search:
 # Die Filter aus den Fakten der Beiträge, unter Filter
 filters:
   rating: Bewertung
-  ascent: Höhenmeter
+  ascent: Aufstieg
   distance: Distanz
-  time: Zeit
+  duration: Dauer
   gradient: Steigung
   # Die Sterne einer Bewertung
   rating-stars: "{value}"
@@ -57,8 +55,8 @@ filters:
   ascent-over: "> {value} m"
   distance-under: "< {value} km"
   distance-over: "> {value} km"
-  time-under: "< {value} h"
-  time-over: "> {value} h"
+  duration-under: "< {value} h"
+  duration-over: "> {value} h"
   gradient-under: "< {value} %"
   gradient-over: "> {value} %"
 
@@ -165,15 +163,21 @@ themes:
   basecamp: Basislager
   night: Nacht
 
-# Der Titel der Startseite (pages/index/index.md)
-pages:
-  index:
-    title: Abenteuer
+# Wie die Werte der Felder lauten (format: in site/facts.yaml): {a} der
+# erste Wert, {b} der zweite... (top(top, position, finishers)),
+# in ICU MessageFormat wie bei ember-intl: eine Zahl wie ihr Skelett
+# sagt, {a, number, ::.0} mit einer Stelle nach dem Komma
+formats:
+  km: "{a, number, ::.0} km"
+  m: "{a, number, ::precision-integer} m"
+  percent: "{a, number, ::.0} %"
+  per-km: "{a} /km"
+  top: "{a, number, ::precision-integer} % ({b} von {c})"
 
-# Die Wörter der Felder (site/data.yaml): die Überschrift einer Spalte,
+# Die Wörter der Felder (site/facts.yaml): die Überschrift einer Spalte,
 # der Name eines Filters und eines Fakts. Die aller Ansichten hier, die
-# einer Ansicht unter views.<view>.data.
-data:
+# einer Liste unter lists.<Liste>.data.
+facts:
   title: Abenteuer
   date: Datum
   tags: Tags
@@ -183,35 +187,36 @@ data:
   fun: Spass-Skala
   rating: Bewertung
   distance: Distanz
-  ascent: Höhenmeter
+  ascent: Aufstieg
   gradient: Steigung
-  time: Zeit
   location: Ort
   points: Wegpunkte
   duration: Dauer
   references: Referenzen
   year: Jahr
-  races: Läufe
-  type: Art
+  count: Anzahl
   price: Preis
   pace: Pace
   winner: Sieger
   position: Rang
   starters: Gestartet
-  percentile: Top
-  category-position: Kat.-Rang
-  category-starters: Kat. gestartet
+  top: Top
+  category-position: Kategorie-Rang
+  category-starters: Kategorie gestartet
+  category-finishers: Kategorie im Ziel
+  category-top: Kategorie-Top
   finishers: Im Ziel
+  dnf-rate: Ausfallquote
 
-# Die eigenen Wörter einer Ansicht, wo sie nicht die aller sind:
-# views/lists/<Name> unter lists:, views/posts/<Name> unter posts:
-views:
-  lists:
-    races-all:
-      data:
-        title: Lauf
-        location: Wo
-        ascent: Aufstieg
-    races-statistics:
-      data:
-        ascent: Aufstieg
+# Die eigenen Wörter einer Liste, wo sie nicht die aller sind, nach dem
+# Namen der Liste in lists: ihrer Ansicht (ihre view.yaml): ihr Titel
+# im Menü (ausser die Ansicht gibt ihr einen) und die ihrer Felder
+lists:
+  year-by-year:
+    title: Jahr für Jahr
+    facts:
+      title: Lauf
+  stats:
+    title: Statistik
+    facts:
+      count: Läufe

@@ -59,7 +59,7 @@ test('the track keeps the elevation of the points that have one', () => {
   );
 });
 
-test("files(): a post's files by a regular expression on their paths, its named groups each's", () => {
+test("filesOf: a post's files by a regular expression on their paths, its named groups each's", () => {
   const dir = mkdtempSync(join(tmpdir(), 'cowtent-routes-'));
 
   mkdirSync(join(dir, 'routes'));

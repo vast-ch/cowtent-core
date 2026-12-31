@@ -53,15 +53,14 @@ export async function barChart(
     text;
   // A bar's own value, as a table has it: 27.1 km, 6:45:49
   const formatted = (value: number) => formatNumber(value, format, locale);
-  // The axis in whole numbers, its unit in the title: hours for times
+  // The axis in whole numbers in their format (100 km); times in hours,
+  // in the title
   const tick = (value: number) =>
     format.format === 'pace' || format.format === 'stars'
       ? formatted(value)
-      : formatNumber(
-          format.format === 'duration' ? value / 60 : value,
-          { decimals: 0 },
-          locale,
-        );
+      : format.format === 'duration'
+        ? formatNumber(value / 60, {}, locale)
+        : formatNumber(value, { pattern: format.pattern }, locale);
 
   const chart = new Chart(canvas, {
     type: 'bar',

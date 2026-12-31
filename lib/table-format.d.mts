@@ -1,7 +1,7 @@
 export interface NumberFormat {
   format?: 'number' | 'duration' | 'pace' | 'stars';
-  unit?: string;
-  decimals?: number;
+  /** Its field's format from the language files: "{a, number, ::.0} km" */
+  pattern?: string;
 }
 
 export function formatNumber(
@@ -21,3 +21,9 @@ export const SCALE_COLOURS: string[];
 
 export function scaleColour(where: number, colours?: string[]): string;
 export const SEPARATOR: string;
+
+export function withPattern(
+  pattern: string | undefined,
+  values: (string | number | undefined)[],
+  locale?: string,
+): string | undefined;

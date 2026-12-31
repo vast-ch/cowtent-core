@@ -13,6 +13,7 @@ import type { TOC } from '@ember/component/template-only';
 import type RouterService from '@ember/routing/router-service';
 import type { Part, Result } from '../content/search.ts';
 import type SearchService from '../services/search.ts';
+import { postModels } from '../content/sections.ts';
 
 // The magnifying glass
 const Icon: TOC<{ Element: SVGElement }> = <template>
@@ -69,7 +70,7 @@ export class SearchButton extends Component<{
  * The search, once on every page: a box over the page (Frontile's
  * CommandDialog), opened by a SearchButton, Cmd+K (Ctrl+K) or /. It looks
  * through every listed post (lib/search.mjs), loaded the first time it
- * opens; a result opens the post's page, /post/<id>.
+ * opens; a result opens the post's page, /<folder>/<id>.
  */
 export class SearchDialog extends Component {
   @service declare search: SearchService;
@@ -83,7 +84,7 @@ export class SearchDialog extends Component {
 
   open = (id: string) => {
     this.search.close();
-    void this.router.transitionTo('post', id);
+    void this.router.transitionTo('item', ...postModels(id));
   };
 
   <template>

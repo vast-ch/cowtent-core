@@ -1,0 +1,36 @@
+# The view under every blog's posts/: a post's page (post:) and the lists
+# of a folder's posts (lists:). A view.yaml in a blog's posts/ or a folder
+# of it takes what it doesn't say from the one under it, down to here:
+# its post: key by key, its lists: whole.
+
+# A post's page, its facts first (site/facts.yaml)
+post:
+  # Its files on the map, in the gallery and as the cover (site/files.yaml)
+  map: map-files
+  gallery: gallery-files
+  cover: cover-files
+
+# The lists of its posts, each a page in the menu, by its name: one is
+# the folder's own link (/<folder>), more a heading over a link each, the
+# first at /<folder>, the others at /<folder>/<name>.
+lists:
+  # Every post of the folder, as the theme lists them, newest first, each
+  # card opening its post
+  all:
+    as: list
+    sort: -date
+    # 12 posts a page, a pager under them to the others (?page=2)
+    per-page: 12
+
+    # The Filter over them, the tags and a row each of these fields
+    # (site/facts.yaml): their words, or ranges of a number like < 20 km
+    filter:
+      - country
+      - region
+      - grade
+      - fun
+      - rating
+      - distance
+      - ascent
+      - gradient
+      - duration

@@ -1,14 +1,20 @@
+import { join } from 'node:path';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { factsOf } from '../../lib/facts.mjs';
 import { readLanguage } from '../../lib/language.mjs';
 import { textOf } from '../../lib/links.mjs';
-import { readPostViews, readView, readViews } from '../../lib/views.mjs';
+import { fieldsOf, readSections, readView } from '../../lib/views.mjs';
 
 const language = readLanguage('/nowhere', 'en');
-const home = readViews('/nowhere').get('index');
-const post = readPostViews('/nowhere').get('index');
+// Core's view (posts/view.yaml), of a folder without its own
+const [
+  {
+    post,
+    lists: [home],
+  },
+] = readSections(join(import.meta.dirname, '../fixtures/content'));
 const facts = (meta, view = post) =>
   factsOf(
     view,
@@ -41,11 +47,11 @@ test("a post's page shows its date, every key of its front matter in its order b
       ['Date', '15 Jul 2023'],
       ['Location', 'Grindelwald'],
       ['Distance', '53.0 km'],
-      ['Altitude gain', '2783 m'],
+      ['Ascent', '2,783 m'],
       ['Duration', '9:09:32'],
       ['Position', '289'],
       ['Winner', '4:48:26'],
-      ['Cat. position', '48'],
+      ['Category position', '48'],
       ['Parking', 'Grimsel'],
       ['Gradient', '5.2 %'],
       ['Pace', '10:22 /km'],
@@ -182,13 +188,119 @@ test('the numbers for the sidebar, as written', () => {
 });
 
 test('only the words the home filters by link to it', () => {
-  const [type, rating] = facts({
+  const [location, rating] = facts({
     tags: ['race'],
-    type: 'Trail',
+    location: 'Zermatt',
     rating: 4,
-  }).rows.filter((row) => ['type', 'rating'].includes(row.key));
+  }).rows.filter((row) => ['location', 'rating'].includes(row.key));
 
-  assert.equal(type.filter, undefined, 'the front page has no type');
-  assert.deepEqual(type.parts, ['Trail']);
+  assert.equal(location.filter, undefined, 'the front page has no location');
+  assert.deepEqual(location.parts, ['Zermatt']);
   assert.deepEqual(rating.filter, { key: 'rating', values: ['★★★★☆'] });
+});
+
+test("a field's format: can read more fields, which are no rows of their own", () => {
+  // The racing folder, top's format: in core's site/facts.yaml
+  const racing = readSections(
+    join(import.meta.dirname, '../fixtures/content'),
+  ).find((section) => section.id === 'racing').post;
+  const race = { title: 'Sky', date: '2025-08-22', distance: 27 };
+
+  assert.ok(racing.gallery, "index's gallery");
+  assert.deepEqual(
+    rows({ ...race, position: 50, finishers: 200 }, racing),
+    [
+      ['Date', '22 Aug 2025'],
+      ['Distance', '27.0 km'],
+      ['Top', '25 % (50 of 200)'],
+    ],
+    'where it came, in one fact where the top is',
+  );
+  assert.deepEqual(
+    rows({ ...race, position: 50 }, racing),
+    [
+      ['Date', '22 Aug 2025'],
+      ['Distance', '27.0 km'],
+      ['Position', '50'],
+    ],
+    'without finishers, no top: the position as usual',
+  );
+});
+
+test("a fact that can't be worked out, or read in its format, is none", () => {
+  const listed = readView(
+    'post',
+    { facts: ['date', 'top', 'pace'] },
+    'views/x.yaml',
+    undefined,
+    'posts',
+  );
+
+  assert.deepEqual(
+    rows({ title: 'Sky', date: '2025-08-22', position: 50 }, listed),
+    [['Date', '22 Aug 2025']],
+    'no finishers, no time: no top, no pace',
+  );
+});
+
+test('a text field in its format reads other fields; with one missing, none', () => {
+  const view = readView(
+    'post',
+    { facts: ['date', 'place', 'country', 'location'] },
+    'views/x.yaml',
+    fieldsOf({
+      title: { type: 'title' },
+      date: { type: 'date' },
+      country: { type: 'text' },
+      region: { type: 'text' },
+      location: { type: 'text' },
+      place: {
+        key: 'country',
+        type: 'text',
+        format: 'place(country, region, location)',
+      },
+    }),
+    'posts',
+  );
+  const words = {
+    ...language,
+    messages: {
+      ...language.messages,
+      'formats.place': '{a} - {b} - {c}',
+      'facts.place': 'Place',
+    },
+  };
+  const placed = (meta) =>
+    factsOf(
+      view,
+      view.settings,
+      {
+        id: 'a',
+        title: 'Sky',
+        date: '2025-08-22',
+        country: 'Switzerland',
+        ...meta,
+      },
+      'posts/a/index.md',
+      words,
+      home,
+    ).rows.map(({ label, parts }) => [label, textOf(parts)]);
+
+  assert.deepEqual(
+    placed({ region: 'Valais', location: 'Zermatt' }),
+    [
+      ['Date', '22 Aug 2025'],
+      ['Place', 'Switzerland - Valais - Zermatt'],
+    ],
+    'the fields it reads are no facts of their own',
+  );
+  assert.deepEqual(
+    placed({ location: 'Belfast' }),
+    [
+      ['Date', '22 Aug 2025'],
+      ['Country', 'Switzerland'],
+      ['Location', 'Belfast'],
+    ],
+    'no region: no place, the others as they are',
+  );
 });

@@ -3,6 +3,7 @@ import { LinkTo } from '@ember/routing';
 
 import { t } from 'ember-intl';
 
+import { sectionModels, sectionRoute } from '../content/sections.ts';
 import { pickOne } from '../content/table-filter.ts';
 import { Inline } from './inline.gts';
 import { Stars } from './stars.gts';
@@ -17,11 +18,15 @@ const TD =
 
 /**
  * A post's facts as a table, before the story: its front matter drawn by
- * its view (views/posts/), formatted at build time (lib/facts.mjs); values may
+ * its folder's view (lib/views.mjs), formatted at build time (lib/facts.mjs); values may
  * hold links.
  */
 export const Facts: TOC<{
-  Args: { facts?: FactsData };
+  Args: {
+    facts?: FactsData;
+    /** The post's folder, whose first list a value links to, filtered */
+    section: string;
+  };
 }> = <template>
   <section class="mb-12" aria-labelledby="facts-title" data-test-facts>
     <h2 id="facts-title" class="section-heading">
@@ -33,9 +38,10 @@ export const Facts: TOC<{
           <tr data-test-fact={{row.label}}>
             <th scope="row" class={{TH}}>{{row.label}}</th>
             <td class={{TD}}>{{#if row.filter}}{{#let row.filter as |f|}}
-                  {{! Each a link to the home, picked }}
+                  {{! Each a link to its folder's first list, picked }}
                   {{#each f.values as |value index|}}{{if index ", "}}<LinkTo
-                      @route="index"
+                      @route={{sectionRoute @section}}
+                      @models={{sectionModels @section}}
                       @query={{hash filter=(pickOne f.key value)}}
                       data-test-fact-filter={{f.key}}
                     >{{#if row.stars}}<Stars

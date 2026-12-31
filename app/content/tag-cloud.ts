@@ -5,7 +5,7 @@ import { FILTER_GROUPS, factKey, factLimit, tagsOf } from './fact-tags.ts';
 import type { PostMeta } from './fact-tags.ts';
 
 // A draft's meta is null in a build (lib/vite-plugin-blog.mjs)
-const POSTS = import.meta.glob<PostMeta | null>('@content/posts/*/index.md', {
+const POSTS = import.meta.glob<PostMeta | null>('@content/posts/*/*/index.md', {
   query: '?meta',
   import: 'default',
   eager: true,
@@ -158,7 +158,7 @@ export const TAG_GROUPS = groupsOf(
 );
 
 /**
- * The groups that come from the facts: Rating, Altitude gain, Distance,
+ * The groups that come from the facts: Rating, Ascent, Distance,
  * Time, Gradient (app/content/fact-tags.ts).
  */
 export const FILTER_GROUPS_USED = groupsOf(
