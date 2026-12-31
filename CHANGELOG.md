@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.36.0 - 2026-12-31
 
 - **A list's name is in the language files only:** `lists.<name>.title`,
   else its name in words (`pace-vs-gradient` is "Pace vs gradient"). A
