@@ -7,7 +7,8 @@
   where it is among the posts of its folder's first list, as that table
   colours it, worked out at build time.
 - **`as: scatter-graph`:** a dot a post, across at its `x:`, up at its
-  `y:`, as big as its `size:`; `colour:` a field with a `scale:` (its
+  `y:` (`y: -pace` the other way round, the fastest at the top), as big
+  as its `size:`; `colour:` a field with a `scale:` (its
   table's colours) or any other (a theme colour a value, with a legend:
   `colour: year`). The tabs and Filter of a table, a click on a dot
   opening its post.

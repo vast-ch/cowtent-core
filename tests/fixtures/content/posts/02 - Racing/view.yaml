@@ -65,6 +65,6 @@ lists:
     filter:
       - distance
     x: gradient
-    y: pace
+    y: -pace
     size: distance
     colour: year

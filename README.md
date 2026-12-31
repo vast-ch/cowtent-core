@@ -389,7 +389,9 @@ formats:
   graph), each chart in the next of the theme's colours (colour-1,
   colour-2...), its grid a faint line of the text's colour.
 - `as: scatter-graph` draws a dot a post: across at its `x:`, up at its
-  `y:` (two number fields, `x: gradient`, `y: pace`), as big as its
+  `y:` (two number fields, `x: gradient`, `y: pace`; with a `-` before
+  one, its axis the other way round: `y: -pace`, the fastest at the
+  top), as big as its
   `size:` (optional, `size: distance`). `colour:` (optional) names a
   field with a `scale:`, each dot in its table's colour, or any other
   field, each of its values the next of the theme's colours, named in a

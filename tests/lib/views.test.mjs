@@ -1091,6 +1091,12 @@ test('as: scatter-graph is a dot a post, at its x: and y:, coloured by its colou
   assert.deepEqual(groups, ['2024', '2025'], 'the years with a dot, in order');
   assert.equal(x.title, 'Gradient');
   assert.equal(y.format.format, 'pace');
+  assert.equal(y.reverse, undefined);
+  assert.equal(
+    scatter('').scatter.x.reverse,
+    undefined,
+    'an axis the lowest first',
+  );
   assert.equal(size.title, 'Distance');
   assert.match(
     label,
@@ -1119,5 +1125,12 @@ test('as: scatter-graph is a dot a post, at its x: and y:, coloured by its colou
   assert.throws(
     () => readSpec('view: year-by-year\ntabs: null\nx: gradient'),
     /x: is for a scatter graph/,
+  );
+  assert.equal(
+    table(
+      'view: year-by-year\ntabs: null\nas: scatter-graph\nx: gradient\ny: -pace',
+    ).scatter.y.reverse,
+    true,
+    'with a -, the other way round: the fastest at the top',
   );
 });

@@ -5,6 +5,8 @@ import { tickOf } from './table-graph.ts';
 interface Axis {
   title: string;
   format: NumberFormat;
+  /** The highest first: at the bottom, or on the left (y: -pace) */
+  reverse?: boolean;
 }
 
 /** A dot: a post, at its x and y, as big as its size, its colour's */
@@ -120,6 +122,7 @@ export async function scatterGraph(
   const dotOf = (set: number, index: number) => inSet(sets[set]!)[index]!;
   const value = (axis: Axis, n: number) => formatNumber(n, axis.format, locale);
   const scale = (axis: Axis) => ({
+    reverse: axis.reverse ?? false,
     title: { display: true, text: axis.title, color: text },
     grid: { color: grid },
     border: { display: false },
