@@ -19,9 +19,10 @@
 # and on a post's page the
 # fields it reads are no facts of their own. When one of them has no
 # value, neither has the field. Without a format, a number reads whole.
-# total: is what a table's footer and a graph's bars show of it: sum,
-# avg, min, max or count. scale: up colours a table's column from green
-# at its lowest to red at its highest (down: the other way).
+# total: is what a table's footer and a bar graph's bars show of it: sum,
+# avg, min, max or count. scale: up colours a table's column, and a
+# post's fact, from green at its lowest to red at its highest (down: the
+# other way).
 #
 # key: reads it from another key, the first there of a list
 # (key: [price, fee]); compute: works it out from the other

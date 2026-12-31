@@ -5,7 +5,12 @@ import assert from 'node:assert/strict';
 import { factsOf } from '../../lib/facts.mjs';
 import { readLanguage } from '../../lib/language.mjs';
 import { textOf } from '../../lib/links.mjs';
-import { fieldsOf, readSections, readView } from '../../lib/views.mjs';
+import {
+  fieldsOf,
+  readSections,
+  readView,
+  scalesOf,
+} from '../../lib/views.mjs';
 
 const language = readLanguage('/nowhere', 'en');
 // Core's view (posts/view.yaml), of a folder without its own
@@ -302,5 +307,45 @@ test('a text field in its format reads other fields; with one missing, none', ()
       ['Location', 'Belfast'],
     ],
     'no region: no place, the others as they are',
+  );
+});
+
+test("a number with a scale: has its table's colour, among the home's posts", () => {
+  const posts = [10, 20, 30].map((distance, index) => ({
+    id: `p${index}`,
+    path: `posts/p${index}/index.md`,
+    title: `P${index}`,
+    date: `2025-0${index + 1}-01`,
+    distance,
+  }));
+  const scales = scalesOf(home, posts);
+  const scaled = (meta) =>
+    factsOf(
+      post,
+      post.settings,
+      { id: 'a', date: '2025-01-01', ...meta },
+      'posts/a/index.md',
+      language,
+      home,
+      scales,
+    ).rows.map(({ key, scale }) => [key, scale]);
+
+  assert.deepEqual(scaled({ distance: 20 }), [
+    ['date', undefined],
+    ['distance', 0.5],
+  ]);
+  assert.deepEqual(
+    scaled({ distance: 10, location: 'Zermatt' }),
+    [
+      ['date', undefined],
+      ['distance', 0],
+      ['location', undefined],
+    ],
+    'the lowest 0, a text none',
+  );
+  assert.equal(
+    facts({ distance: 20 }).rows.find(({ key }) => key === 'distance').scale,
+    undefined,
+    'without scales, no colour',
   );
 });

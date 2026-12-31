@@ -224,8 +224,9 @@ starter's Adventures, is core's. A view has two parts:
 2. **`lists:`**, ways of showing the folder's posts, each by a name. Which
    are its rows (`where:`; without it every post of the folder), which
    of their fields it shows (`columns:`) and filters by (`filter:`), and
-   how it draws them: a table (`as: table`), bar charts (`as: graph`) or
-   the theme's list of posts (`as: list`). A title opens its post.
+   how it draws them: a table (`as: table`), the theme's list of posts
+   (`as: list`), a map (`as: map`), bar charts (`as: bar-graph`) or a
+   scatter graph (`as: scatter-graph`). A title opens its post.
 
 A folder with one list is a link in the menu, its list at `/<folder>`.
 With more, it's a heading over a link each: the first at `/<folder>`,
@@ -324,7 +325,7 @@ formats:
 - A list (under `lists:`, its name a word) picks its folder's posts
   with `where:` (`where: { country: Norway }`, by their fields). Without
   `where:`, every post of its folder is a row, `listed: false` too.
-- `columns:` is the fields a table shows, in order; `graphs:` a graph's,
+- `columns:` is the fields a table shows, in order; `graphs:` a bar graph's,
   a chart each; `filter:` the fields of its Filter (below). A list has no
   columns: only its `filter:`.
 - A view's `post:` has `facts:`, the rows of the fact box (above), and
@@ -375,7 +376,7 @@ formats:
   (`sort: -date`; without it by the date, the oldest first, else by the
   title), or makes a row a value of a field with the others' totals
   (`group: year`; a count only if its columns have one, like `count`).
-- `as: graph` draws a grouped view as a bar chart a field of its
+- `as: bar-graph` draws a grouped view as a bar chart a field of its
   `graphs:` instead of a
   table: full width, the groups along the bottom (the years), each bar
   the group's total by the field's `total:` (`sum` adds up, `avg` the
@@ -387,6 +388,17 @@ formats:
   canvas (`app/content/table-graph.ts`, loaded only on a page with a
   graph), each chart in the next of the theme's colours (colour-1,
   colour-2...), its grid a faint line of the text's colour.
+- `as: scatter-graph` draws a dot a post: across at its `x:`, up at its
+  `y:` (two number fields, `x: gradient`, `y: pace`), as big as its
+  `size:` (optional, `size: distance`). `colour:` (optional) names a
+  field with a `scale:`, each dot in its table's colour, or any other
+  field, each of its values the next of the theme's colours, named in a
+  legend under it (`colour: year`; a click there hides a year). A dot's
+  title and values show under the mouse, a click opens its post. Its
+  `tabs:` and `filter:` are a table's, the dots of the rows shown on the
+  same graph. The build writes its dots (`scatterOf` in lib/views.mjs);
+  Chart.js draws them in the browser (`app/content/scatter-graph.ts`),
+  only the posts with both an x and a y.
 - `as: map` pins its posts' places on a map, the posts' own map's tiles:
   `pins:` is a list of `type: points` fields, `points` each of its places,
   `points[0]` only the first, `points[-1]` the last. A place with a
@@ -456,7 +468,8 @@ lists:
   column from green at its lowest value of every post to red at its
   highest (`down` the other way round). `scale-colours:` in site/index.yaml
   puts two or more colours in their place, the lowest's first, spread
-  evenly.
+  evenly. A post's facts have the same colours, worked out at build time
+  among the posts of its folder's first list.
 - Every value is checked at build time against its field, in every list
   its post is a row of, and a mistake says which post and key:
   `position must be a plain number, got "third"`.

@@ -41,7 +41,7 @@ lists:
 
   stats:
     width: full
-    as: graph
+    as: bar-graph
     group: year
     sort: year
     graphs:
@@ -56,3 +56,15 @@ lists:
     per-page: 2
     filter:
       - country
+
+  pace:
+    title: Pace vs gradient
+    width: full
+    as: scatter-graph
+    tabs: -year
+    filter:
+      - distance
+    x: gradient
+    y: pace
+    size: distance
+    colour: year
