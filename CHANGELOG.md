@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.36.0 - 2026-12-31
+
+- **A list's name is in the language files only:** `lists.<name>.title`,
+  else its name in words (`pace-vs-gradient` is "Pace vs gradient"). A
+  list has no `title:` in its view.
+
 ## v0.35.0 - 2026-12-31
 
 - **A post's facts have their table's colours:** a number with a

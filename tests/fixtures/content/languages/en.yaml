@@ -8,3 +8,12 @@ tags:
 
 not-found:
   heading: Lost in the fog
+
+# The lists' names in the menu, those that don't read right as their names
+lists:
+  totals:
+    title: By year
+  paged:
+    title: A page at a time
+  pace:
+    title: Pace vs gradient

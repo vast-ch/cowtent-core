@@ -174,7 +174,7 @@ formats:
 
 # The words of the fields (site/facts.yaml): a column's heading, a
 # filter's and a fact's label. Every view's here, one list's own under
-# lists.<list>.data.
+# lists.<list>.facts.
 facts:
   title: Adventure
   date: Date

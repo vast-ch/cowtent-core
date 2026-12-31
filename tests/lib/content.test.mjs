@@ -87,7 +87,7 @@ test("a folder without view.yaml is core's posts/view.yaml's; with one, its own 
       'lists:\n  year-by-year:\n    width: full\n    as: table\n    columns: [title]\n  stats:\n    as: bar-graph\n    group: year\n    graphs: [distance]\n',
     'posts/03 - Hikes/2024-06-01-h/index.md': post('H'),
     'posts/03 - Hikes/view.yaml':
-      'lists:\n  map:\n    title: On the map\n    as: table\n    columns: [title]\n',
+      'lists:\n  map:\n    as: table\n    columns: [title]\n',
   });
   const [adventures, races, hikes] = readSections(dir);
 
@@ -102,8 +102,8 @@ test("a folder without view.yaml is core's posts/view.yaml's; with one, its own 
   assert.equal(races.lists[0].width, 'full');
   // Its post: is index's, its lists: its own
   assert.deepEqual(
-    hikes.lists.map((list) => [list.name, list.title]),
-    [['map', 'On the map']],
+    hikes.lists.map((list) => list.name),
+    ['map'],
   );
   assert.ok(hikes.post.map, "index's map:");
 });
