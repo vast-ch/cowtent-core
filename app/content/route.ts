@@ -5,7 +5,7 @@ export interface PostRoute {
   track: [number, number, number?][];
   /** The file's URL, to download it */
   gpx: string;
-  /** What it's called, from its file's name (files(), lib/route.mjs) */
+  /** What it's called, from its file's name (site/files.yaml, lib/route.mjs) */
   description: string;
 }
 
@@ -15,7 +15,7 @@ export interface PostRoute {
  * (app/content/gallery.ts)
  */
 const MAPS = byFolder(
-  import.meta.glob<PostRoute[]>('@content/posts/*/index.md', {
+  import.meta.glob<PostRoute[]>('@content/posts/*/*/index.md', {
     import: 'routes',
   }),
 );

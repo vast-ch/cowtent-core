@@ -1,26 +1,21 @@
 import Route from '@ember/routing/route';
 import { service } from '@ember/service';
 
-import { findPage } from '../content/requests.ts';
-import { bodyOf } from '../content/body.ts';
+import site from 'virtual:blog-site';
+
 import { orNotFound } from '../content/not-found.ts';
+import { sectionModel } from '../content/section-model.ts';
 
 import type Store from '../services/store.ts';
 
 /**
- * The site's address: the home, the page pages/index/index.md
+ * The site's address: the folder of posts/ site/index.yaml's home: names,
+ * else the first, its first list or its page
  */
 export default class IndexRoute extends Route {
   @service declare store: Store;
 
   async model() {
-    return orNotFound(async () => {
-      const [{ content }, body] = await Promise.all([
-        this.store.request(findPage('index')),
-        bodyOf('pages', 'index'),
-      ]);
-
-      return { page: content.data, body };
-    });
+    return orNotFound(() => sectionModel(this.store, site.home));
   }
 }

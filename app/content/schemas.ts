@@ -15,10 +15,14 @@ export const PostSchema = withDefaults({
   type: 'post',
   fields: [
     { kind: 'field', name: 'title' },
+    // The folder of posts/ it's in, its id (lib/content.mjs)
+    { kind: 'field', name: 'section' },
     { kind: 'field', name: 'date' },
     { kind: 'field', name: 'excerpt' },
     // false for a draft, which only the dev server has (lib/content.mjs)
     { kind: 'field', name: 'published' },
+    // false for one in no feed, search or tags, nor newer or older
+    { kind: 'field', name: 'listed' },
     // Made from the front matter: the numbers, points and rows (lib/facts.mjs)
     { kind: 'field', name: 'facts' },
     // Ids like munro or rating/4-stars, named in translations/
@@ -66,7 +70,7 @@ export interface Facts {
   duration?: string;
   /** The table to show: labels are text, values their parts (lib/links.mjs) */
   // A stars row has them, for Stars; a filtered one, what it picks in the
-  // front page's filter (app/content/table-filter.ts)
+  // filter of its folder's first list (app/content/table-filter.ts)
   rows: {
     key: string;
     label: string;
@@ -79,10 +83,13 @@ export interface Facts {
 export interface Post {
   [Type]: 'post';
   id: string;
+  /** The folder of posts/ it's in, its id */
+  section: string;
   title: string;
   date: string;
   excerpt: string;
   published?: boolean;
+  listed?: boolean;
   facts?: Facts;
   tags?: string[];
   /** xs, sm, md, lg, xl or full, Frontile's sizes (lib/width.mjs) */

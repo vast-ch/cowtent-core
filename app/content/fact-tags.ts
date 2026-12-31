@@ -17,7 +17,7 @@ export type PostMeta = {
 const LIMITS = new Map(Object.entries(limits));
 
 const FACT_TAG =
-  /^(ascent|distance|time|gradient)\/(under|over)-([\d.]+)(?:m|km|h|pct)$/;
+  /^(ascent|distance|duration|gradient)\/(under|over)-([\d.]+)(?:m|km|h|pct)$/;
 
 /**
  * The interval a post is in, one a group. Above the last limit but one is
@@ -52,7 +52,7 @@ export const FILTER_GROUPS = [
   'rating',
   'ascent',
   'distance',
-  'time',
+  'duration',
   'gradient',
 ];
 

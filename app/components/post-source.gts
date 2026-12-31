@@ -219,7 +219,7 @@ export class PostSource extends Component<{
           <h1 class="font-display text-3xl font-semibold">{{@post.title}}</h1>
           <div class="mt-8">
             {{#if @facts}}
-              <Facts @facts={{@facts}} />
+              <Facts @facts={{@facts}} @section={{@post.section}} />
             {{/if}}
             {{#if @body}}
               <Prose @body={{@body}} />

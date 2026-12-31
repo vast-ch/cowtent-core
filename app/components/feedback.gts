@@ -4,6 +4,7 @@ import site, { language } from 'virtual:blog-site';
 
 import type { TOC } from '@ember/component/template-only';
 import type { Post } from '../content/schemas.ts';
+import { postPath } from '../content/sections.ts';
 
 // RFC 6068: line breaks in a mailto: body are CRLF
 const BREAK = '\r\n';
@@ -28,7 +29,7 @@ export const mailto = (post: Pick<Post, 'id' | 'title'>) => {
     '',
     text('post.feedback.intro', {
       title: post.title,
-      url: `${site.host}/post/${post.id}`,
+      url: `${site.host}${postPath(post.id)}`,
     }),
     '',
     text('post.feedback.placeholder'),

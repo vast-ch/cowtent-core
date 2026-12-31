@@ -20,12 +20,12 @@ import type Store from '../../app/services/store.ts';
 // These run the real app against the dummy posts in tests/fixtures/content/
 // (vite.config.mjs): four published ones, two races that are only rows of
 // the races table (listed: false) and a draft
-const SCRAMBLE = '/post/2023-08-04-a-scramble';
+const SCRAMBLE = '/adventures/2023-08-04-a-scramble';
 
 module('Acceptance | blog', function (hooks) {
   setupApplicationTest(hooks);
 
-  test('the index lists the posts, newest first', async function (assert) {
+  test("the index lists the first folder's posts, newest first", async function (assert) {
     await visit('/');
 
     const ids = [...document.querySelectorAll('[data-test-post]')].map(
@@ -34,7 +34,6 @@ module('Acceptance | blog', function (hooks) {
 
     assert.deepEqual(ids, [
       '2023-08-04-a-scramble',
-      '2022-07-03-big-skyrace',
       '2021-06-02-second-munro',
       '2020-05-01-first-munro',
     ]);
@@ -46,7 +45,7 @@ module('Acceptance | blog', function (hooks) {
     assert.dom('h1').hasText('T6: A scramble');
     assert.dom('.prose p').exists();
     assert
-      .dom('.prose a[href="/post/2020-05-01-first-munro"]')
+      .dom('.prose a[href="/adventures/2020-05-01-first-munro"]')
       .exists('a link to ../<id>/index.md is the post URL');
     assert
       .dom('[data-test-facts] a[data-test-fact-filter="rating"]')
@@ -105,13 +104,13 @@ module('Acceptance | blog', function (hooks) {
     assert.dom('[data-test-tag-group="season"]').hasText('Season');
     assert.dom('[data-test-cloud-tag="season/winter"]').hasText('Winter');
 
-    await visit('/post/2022-07-03-big-skyrace');
+    await visit('/racing/2022-07-03-big-skyrace');
 
     assert.dom('a[href="/?tags=trail-running"]').hasText('Trail Running');
   });
 
   test('a code block shows the name of its file', async function (assert) {
-    await visit('/post/2023-08-04-a-scramble');
+    await visit('/adventures/2023-08-04-a-scramble');
 
     assert.dom('figure.code-file figcaption').hasText('gear.yaml');
     assert.dom('figure.code-file pre code').hasText('spikes: true');
@@ -141,7 +140,7 @@ module('Acceptance | blog', function (hooks) {
 
     assert.dom('[data-test-post]').exists({ count: 2 });
 
-    await visit('/post/2023-08-04-a-scramble');
+    await visit('/adventures/2023-08-04-a-scramble');
 
     assert
       .dom('[data-test-fact="Rating"] a')
@@ -204,11 +203,11 @@ module('Acceptance | blog', function (hooks) {
 
   test('the address opens the home, a list a tag filters', async function (assert) {
     await visit('/');
-    assert.strictEqual(currentURL(), '/', 'pages/index/index.md, no redirect');
-    assert.dom('h1').hasText('Adventures', 'its label');
+    assert.strictEqual(currentURL(), '/', 'the first folder, no redirect');
+    assert.dom('h1').hasText('Adventures', "its folder's name");
 
     await waitFor('[data-test-post]');
-    assert.dom('[data-test-post]').exists({ count: 4 });
+    assert.dom('[data-test-post]').exists({ count: 3 });
     assert.dom('table').isNotVisible('drawn as a list, not a table');
 
     await click('.smart-table-toggle');
@@ -218,10 +217,10 @@ module('Acceptance | blog', function (hooks) {
     assert.dom(tags).exists('a filter for each column of the view');
     await click(
       [...document.querySelectorAll(`${tags} .smart-table-choice`)].find(
-        (choice) => choice.textContent.trim() === 'Munro',
+        (choice) => choice.textContent.trim() === 'Shoes',
       )!,
     );
-    assert.dom('[data-test-post]').exists({ count: 3 });
+    assert.dom('[data-test-post]').exists({ count: 1 });
   });
 
   test("the facts' words filter the adventures; a choice that leaves nothing is struck through", async function (assert) {
@@ -242,17 +241,17 @@ module('Acceptance | blog', function (hooks) {
           '.smart-table-filter[aria-label="Country"] .smart-table-choice',
         ),
       ].map((one) => one.textContent.trim()),
-      ['Norway', 'Scotland', 'Switzerland'],
+      ['Scotland', 'Switzerland'],
       'country: in the facts, a filter of its own',
     );
 
     await click(choice('Country', 'Scotland'));
     assert.dom('[data-test-post]').exists({ count: 2 });
     assert
-      .dom(choice('Tags', 'Running'))
-      .hasClass('line-through', 'no Scottish post is a run');
+      .dom(choice('Tags', 'Shoes'))
+      .hasClass('line-through', 'no Scottish post is about shoes');
     assert
-      .dom(choice('Country', 'Norway'))
+      .dom(choice('Country', 'Switzerland'))
       .doesNotHaveClass('line-through', "its own column's others stay");
   });
 
@@ -274,13 +273,13 @@ module('Acceptance | blog', function (hooks) {
       "by the column's id",
     );
 
-    await visit('/about');
+    await visit('/about-me');
     await visit('/?filter=country%3AScotland%3Btags%3AMunro');
     await waitFor('[data-test-post]');
     assert
       .dom('[data-test-post]')
       .exists({ count: 2 }, 'a link opens with its picks');
-    assert.dom('.smart-table-count').hasText('2 of 4');
+    assert.dom('.smart-table-count').hasText('2 of 3');
     assert.deepEqual(
       [...document.querySelectorAll('.smart-table-picked')].map((pill) =>
         pill.textContent.replace('×', '').trim(),
@@ -300,28 +299,36 @@ module('Acceptance | blog', function (hooks) {
     assert.strictEqual(currentURL(), '/');
   });
 
-  test("a post's tags and facts' words open the adventures, filtered by them", async function (assert) {
+  test("a post's tags and facts' words open its folder's first list, filtered by them", async function (assert) {
     await visit('/');
 
-    const card = '[data-test-post="2022-07-03-big-skyrace"]';
+    const card = '[data-test-post="2023-08-04-a-scramble"]';
 
     await waitFor(card);
-    await click(`${card} [data-test-post-tag="running"]`);
-    assert.strictEqual(currentURL(), '/?filter=tags%3ARunning');
+    await click(`${card} [data-test-post-tag="shoes"]`);
+    assert.strictEqual(currentURL(), '/?filter=tags%3AShoes');
     await waitFor('[data-test-post]');
-    assert.dom('.smart-table-count').hasText('1 of 4');
+    assert.dom('.smart-table-count').hasText('1 of 3');
 
-    await visit('/post/2022-07-03-big-skyrace');
-    await click('[data-test-post-tag="running"]');
+    await visit(SCRAMBLE);
+    await click('[data-test-post-tag="shoes"]');
     assert.strictEqual(
       currentURL(),
-      '/?filter=tags%3ARunning',
+      '/?filter=tags%3AShoes',
       'the same from the post itself',
     );
 
-    await visit('/post/2022-07-03-big-skyrace');
+    await visit(SCRAMBLE);
     await click('[data-test-fact-filter="country"]');
-    assert.strictEqual(currentURL(), '/?filter=country%3ANorway');
+    assert.strictEqual(currentURL(), '/?filter=country%3ASwitzerland');
+
+    await visit('/racing/2022-07-03-big-skyrace');
+    await click('[data-test-post-tag="running"]');
+    assert.strictEqual(
+      currentURL(),
+      '/racing?filter=tags%3ARunning',
+      "a race's, the races'",
+    );
   });
 
   // The sidebar's filters, off while the filters move into the pages
@@ -330,7 +337,7 @@ module('Acceptance | blog', function (hooks) {
     // The dummy posts have 1100 m, 1750 m and 2500 m of ascent
     await visit('/');
 
-    assert.dom('[data-test-tag-group="ascent"]').hasText('Altitude gain');
+    assert.dom('[data-test-tag-group="ascent"]').hasText('Ascent');
     assert
       .dom('[data-test-cloud-tag="ascent/under-1500m"]')
       .hasText('< 1500 m');
@@ -365,9 +372,9 @@ module('Acceptance | blog', function (hooks) {
 
     assert.dom('[data-test-mobile-nav]').exists();
 
-    await click('[data-test-mobile-nav] a[href="/page/about"]');
+    await click('[data-test-mobile-nav] a[href="/about-me"]');
 
-    assert.strictEqual(currentURL(), '/page/about');
+    assert.strictEqual(currentURL(), '/about-me');
     assert.dom('[data-test-mobile-nav]').doesNotExist('a link closes it');
   });
 
@@ -396,9 +403,9 @@ module('Acceptance | blog', function (hooks) {
 
   test('the menu links to the pages of site/index.yaml', async function (assert) {
     await visit('/');
-    await click('[data-test-explore] a[href="/page/about"]');
+    await click('[data-test-explore] a[href="/about-me"]');
 
-    assert.strictEqual(currentURL(), '/page/about');
+    assert.strictEqual(currentURL(), '/about-me');
     assert.dom('h1').hasText('Test Writer');
   });
 
@@ -409,10 +416,8 @@ module('Acceptance | blog', function (hooks) {
       .dom('[data-test-explore] [data-menu-heading]')
       .hasText('Racing')
       .doesNotHaveAttribute('href');
-    await click(
-      '[data-test-explore] [data-menu-group] a[href="/page/races-all"]',
-    );
-    assert.strictEqual(currentURL(), '/page/races-all');
+    await click('[data-test-explore] [data-menu-group] a[href="/racing"]');
+    assert.strictEqual(currentURL(), '/racing');
   });
 
   // The sidebar's filters, off while the filters move into the pages
@@ -439,7 +444,7 @@ module('Acceptance | blog', function (hooks) {
     assert.strictEqual(url.searchParams.get('subject'), 'T6: A scramble');
     assert.strictEqual(
       url.searchParams.get('body'),
-      'Hi Test,\r\n\r\nI read your article "T6: A scramble" (https://blog.example.com/trips/post/2023-08-04-a-scramble) and I wanted to say:\r\n\r\n[fill in your text here]\r\n',
+      'Hi Test,\r\n\r\nI read your article "T6: A scramble" (https://blog.example.com/trips/adventures/2023-08-04-a-scramble) and I wanted to say:\r\n\r\n[fill in your text here]\r\n',
     );
   });
 
@@ -459,7 +464,7 @@ module('Acceptance | blog', function (hooks) {
     await visit('/');
     await click('[data-test-post="2020-05-01-first-munro"] h2 a');
 
-    assert.strictEqual(currentURL(), '/post/2020-05-01-first-munro');
+    assert.strictEqual(currentURL(), '/adventures/2020-05-01-first-munro');
     assert.dom('h1').hasText('The first Munro');
   });
 
@@ -467,10 +472,10 @@ module('Acceptance | blog', function (hooks) {
     await visit(SCRAMBLE);
     assert.dom('img[data-test-cover]').hasAttribute('alt', 'Hands on the rock');
 
-    await visit('/post/2020-05-01-first-munro');
+    await visit('/adventures/2020-05-01-first-munro');
     assert.dom('img[data-test-cover]').hasAttribute('alt', '');
 
-    await visit('/post/2024-09-05-a-draft');
+    await visit('/adventures/2024-09-05-a-draft');
     assert.dom('img[data-test-cover]').doesNotExist('no photo, no cover');
   });
 
@@ -522,7 +527,7 @@ module('Acceptance | blog', function (hooks) {
     await visit(SCRAMBLE);
 
     assert.dom('[data-test-facts]').exists();
-    assert.dom('[data-test-fact="Altitude gain"] td').hasText('1750 m');
+    assert.dom('[data-test-fact="Ascent"] td').hasText('1,750 m');
     assert.dom('[data-test-fact="Duration"] td').hasText('5:36:00');
     assert
       .dom('[data-test-fact="Points"]')
@@ -555,7 +560,10 @@ module('Acceptance | blog', function (hooks) {
       .filter((post) => (post.facts?.ascent ?? 0) > 2000)
       .map((post) => post.id);
 
-    assert.deepEqual(bigClimbs, ['2022-07-03-big-skyrace']);
+    assert.deepEqual(bigClimbs, [
+      '2024-09-21-an-unlisted-ultra',
+      '2022-07-03-big-skyrace',
+    ]);
   });
 
   test('the alps theme names the section over the mountains', async function (assert) {
@@ -565,7 +573,7 @@ module('Acceptance | blog', function (hooks) {
     await visit(SCRAMBLE);
     assert.dom('[data-test-section]').hasText('Adventures', 'a post');
 
-    await visit('/page/about');
+    await visit('/about-me');
     assert
       .dom('[data-test-section]')
       .hasText('About me', "a page's label in the menu, not its title");
@@ -577,7 +585,7 @@ module('Acceptance | blog', function (hooks) {
   });
 
   test('the alps theme keeps the title of a post or page under the band', async function (assert) {
-    for (const url of [SCRAMBLE, '/page/about']) {
+    for (const url of [SCRAMBLE, '/about-me']) {
       await visit(url);
 
       assert.strictEqual(
@@ -888,7 +896,7 @@ module('Acceptance | blog', function (hooks) {
   });
 
   test('a post without routes has no map', async function (assert) {
-    await visit('/post/2020-05-01-first-munro');
+    await visit('/adventures/2020-05-01-first-munro');
 
     assert.dom('[data-test-route]').doesNotExist();
   });
@@ -938,7 +946,7 @@ module('Acceptance | blog', function (hooks) {
       .dom('[data-test-cloud-tag="tip"]')
       .doesNotExist('its tags are not in the cloud');
 
-    await visit('/post/2024-09-05-a-draft');
+    await visit('/adventures/2024-09-05-a-draft');
 
     assert.dom('[data-test-not-found]').exists();
   });
@@ -1039,21 +1047,21 @@ module('Acceptance | blog', function (hooks) {
   });
 
   test('a table of posts opens a post in the app, no page loaded anew', async function (assert) {
-    await visit('/page/races-all');
+    await visit('/racing');
 
     const link = [
       ...document.querySelectorAll<HTMLAnchorElement>('.smart-table td a'),
-    ].find((a) => a.getAttribute('href') === '/post/2022-07-03-big-skyrace')!;
+    ].find((a) => a.getAttribute('href') === '/racing/2022-07-03-big-skyrace')!;
 
     assert.ok(link, 'the race is a link');
     await click(link);
-    assert.strictEqual(currentURL(), '/post/2022-07-03-big-skyrace');
+    assert.strictEqual(currentURL(), '/racing/2022-07-03-big-skyrace');
   });
 
   test('a link in the text to another post opens it in the app', async function (assert) {
     await visit(SCRAMBLE);
-    await click('.prose a[href="/post/2020-05-01-first-munro"]');
-    assert.strictEqual(currentURL(), '/post/2020-05-01-first-munro');
+    await click('.prose a[href="/adventures/2020-05-01-first-munro"]');
+    assert.strictEqual(currentURL(), '/adventures/2020-05-01-first-munro');
   });
 
   test('a link in the text to an address of the blog opens it in the app', async function (assert) {
@@ -1081,12 +1089,12 @@ module('Acceptance | blog', function (hooks) {
       .dom('[data-test-fact="Warm-up"] td')
       .hasText('The day before, the first Munro', 'its words, no HTML');
     await click('[data-test-fact="Warm-up"] a');
-    assert.strictEqual(currentURL(), '/post/2020-05-01-first-munro');
+    assert.strictEqual(currentURL(), '/adventures/2020-05-01-first-munro');
   });
 
   test('a marked table comes back once after another page', async function (assert) {
     await visit(SCRAMBLE);
-    await visit('/page/about');
+    await visit('/about-me');
     assert.dom('.smart-table').doesNotExist();
 
     await visit(SCRAMBLE);
@@ -1100,51 +1108,56 @@ module('Acceptance | blog', function (hooks) {
     await waitFor('[data-test-post]');
     assert.dom('[data-test-post="2027-06-12-a-planned-trail"]').doesNotExist();
 
-    await visit('/post/2027-06-12-a-planned-trail');
+    await visit('/racing/2027-06-12-a-planned-trail');
 
     assert.dom('h1').hasText('A planned trail');
     assert
-      .dom('[data-test-fact="Type"] td')
-      .hasText('Trail', 'its front matter is its facts, the race ones too');
+      .dom('[data-test-fact="Country"] td')
+      .hasText('Italy', 'its front matter is its facts, the race ones too');
   });
 
   test("a race's title opens its post: every key its facts, what's worked out from them too", async function (assert) {
-    await visit('/page/races-all?filter=year%3Aall');
+    await visit('/racing');
     assert
-      .dom('a[href$="/post/2022-07-03-big-skyrace"]')
+      .dom('a[href$="/racing/2022-07-03-big-skyrace"]')
       .exists('its title links there');
 
-    await visit('/post/2022-07-03-big-skyrace');
+    await visit('/racing/2022-07-03-big-skyrace');
 
     assert.dom('h1').hasText('A big skyrace');
     assert
       .dom('[data-test-fact]:first-child')
       .hasAttribute('data-test-fact', 'Date', 'its date the first fact');
     assert.dom('[data-test-fact="Country"]').exists('every key');
-    assert.dom('[data-test-fact="Top"] td').hasText('25 %', 'a computed field');
+    assert
+      .dom('[data-test-fact="Top"] td')
+      .hasText('25 % (50 of 200)', 'a computed field, in its format');
+    assert
+      .dom('[data-test-fact="Position"]')
+      .doesNotExist('shown in the top, no row of its own');
     assert
       .dom('[data-test-fact="Year"]')
       .doesNotExist("none of the post's own keys");
   });
 
   test('a table of posts with tabs: a tab a year, the newest first', async function (assert) {
-    await visit('/page/races-all');
+    await visit('/racing');
 
-    // Every race, tabs: -year (views/races-all.yaml)
+    // Every race, tabs: -year (the racing folder's view.yaml)
     const all = document.querySelectorAll('.smart-table')[0]!;
 
     assert.deepEqual(
       [...all.querySelectorAll('.smart-table-tab')].map((tab) =>
         tab.textContent.trim(),
       ),
-      ['2027', '2024', '2022', 'All'],
-      'a tab a year, then every row',
+      ['All', '2027', '2024', '2022'],
+      'every row, then a tab a year',
     );
     assert.dom('th', all).doesNotIncludeText('Year');
   });
 
   test('the tab is in the address, a pick of its column', async function (assert) {
-    await visit('/page/races-all');
+    await visit('/racing');
 
     const tab = (name: string) =>
       [...document.querySelectorAll('.smart-table-tab')].find(
@@ -1152,28 +1165,24 @@ module('Acceptance | blog', function (hooks) {
       )!;
 
     await click(tab('2024'));
-    assert.strictEqual(currentURL(), '/page/races-all?filter=year%3A2024');
+    assert.strictEqual(currentURL(), '/racing?filter=year%3A2024');
 
     await click(tab('All'));
-    assert.strictEqual(
-      currentURL(),
-      '/page/races-all?filter=year%3Aall',
-      'all of them, as tab: all says it',
-    );
+    assert.strictEqual(currentURL(), '/racing', 'all of them, where it opens');
 
-    await visit('/about');
-    await visit('/page/races-all?filter=year%3A2022');
+    await visit('/about-me');
+    await visit('/racing?filter=year%3A2022');
     assert
       .dom(tab('2022'))
       .hasAttribute('aria-selected', 'true', 'a link opens on its tab');
   });
 
   test('a table of posts sorts, filters and totals the rows shown', async function (assert) {
-    await visit('/page/races-all');
+    await visit('/racing');
 
-    assert.dom('.smart-table').exists({ count: 2 }, 'a table a block');
+    assert.dom('.smart-table').exists({ count: 1 }, 'a table a list');
 
-    // Every race, opening on its All tab (tab: all)
+    // Every race, opening on its All tab
     const table = () => document.querySelectorAll('.smart-table')[0]!;
     const names = () =>
       [...table().querySelectorAll('tbody tr')].map((row) =>
@@ -1183,7 +1192,7 @@ module('Acceptance | blog', function (hooks) {
       [...table().querySelectorAll('th')].find(
         (th) => th.textContent.trim() === name,
       )!;
-    // Distance is the 6th column of the races view (views/races-all.yaml)
+    // Distance is the 6th column of the races view (the racing folder's view.yaml)
     const distance = () =>
       table().querySelector('tfoot [data-key="c5"]')!.textContent.trim();
 
@@ -1194,7 +1203,7 @@ module('Acceptance | blog', function (hooks) {
     );
     assert
       .dom('tbody tr:first-child td a', table())
-      .hasAttribute('href', '/post/2027-06-12-a-planned-trail', 'its post');
+      .hasAttribute('href', '/racing/2027-06-12-a-planned-trail', 'its post');
     assert.strictEqual(distance(), '142.0 km', 'the total of every row');
     const align = (selector: string) =>
       getComputedStyle(table().querySelector(selector)!).textAlign;
@@ -1250,25 +1259,25 @@ module('Acceptance | blog', function (hooks) {
 
     assert.deepEqual(
       distanceRanges.map((choice) => choice.textContent.trim()),
-      ['< 50 km', '> 50 km'],
+      ['< 50.0 km', '> 50.0 km'],
       'a number filters by ranges, as the sidebar does',
     );
     await click(distanceRanges[1]!);
     assert.deepEqual(names(), ['An unlisted ultra'], 'over 50 km');
     await click(distanceRanges[1]!);
 
-    const type = [
+    const country = [
       ...table().querySelectorAll(
         '.smart-table-filter[data-column="3"] .smart-table-choice',
       ),
     ];
 
     assert.deepEqual(
-      type.map((choice) => choice.textContent.trim()),
-      ['Sky race', 'Trail', 'Ultra'],
+      country.map((choice) => choice.textContent.trim()),
+      ['Italy', 'Norway', 'Sweden'],
     );
 
-    await click(type[2]!);
+    await click(country[2]!);
     assert.deepEqual(names(), ['An unlisted ultra']);
     assert.strictEqual(distance(), '100.0 km', 'the total of the rows shown');
 
@@ -1290,16 +1299,16 @@ module('Acceptance | blog', function (hooks) {
   });
 
   test('a page titled as the band names it has its title only for screen readers', async function (assert) {
-    await visit('/page/about');
+    await visit('/about-me');
     assert
       .dom('article > h1')
       .doesNotHaveAttribute('data-section-name', 'Test Writer, under About me');
 
-    await visit('/page/races-all');
+    await visit('/');
     assert
       .dom('article > h1')
       .hasAttribute('data-section-name')
-      .hasText('Races');
+      .hasText('Adventures');
     assert.strictEqual(
       (find('article > h1') as HTMLElement).offsetWidth,
       1,
@@ -1308,17 +1317,17 @@ module('Acceptance | blog', function (hooks) {
   });
 
   test('a page as wide as its width:, else md', async function (assert) {
-    await visit('/post/2022-07-03-big-skyrace');
+    await visit('/racing/2022-07-03-big-skyrace');
 
     assert.dom('article').hasClass('max-w-4xl', 'no width:, md');
     assert.dom('article').hasAttribute('data-page-width', 'md');
 
-    await visit('/page/about');
+    await visit('/about-me');
 
     assert.dom('article').hasClass('max-w-2xl', 'width: xs, narrow');
     assert.dom('article').hasAttribute('data-page-width', 'xs');
 
-    await visit('/page/races-all');
+    await visit('/racing');
 
     assert.dom('article').hasClass('max-w-none', 'width: full');
     assert.dom('article').hasAttribute('data-page-width', 'full');
@@ -1330,24 +1339,24 @@ module('Acceptance | blog', function (hooks) {
   });
 
   test('a table of posts grouped by year has a row a year', async function (assert) {
-    await visit('/page/races-all');
+    await visit('/racing/totals');
 
-    const years = document.querySelectorAll('.smart-table')[1]!;
+    const years = document.querySelector('.smart-table')!;
 
     assert.deepEqual(
       [...years.querySelectorAll('tbody tr')].map((row) =>
         [...row.querySelectorAll('td')].map((td) => td.textContent.trim()),
       ),
       [
-        ['2022', '1', '', '2500 m'],
-        ['2024', '1', '100.0 km', '4000 m'],
-        ['2027', '1', '42.0 km', '1700 m'],
+        ['2022', '1', '', '2,500 m'],
+        ['2024', '1', '100.0 km', '4,000 m'],
+        ['2027', '1', '42.0 km', '1,700 m'],
       ],
     );
   });
 
   test('a table of posts as: graph is a bar chart a column', async function (assert) {
-    await visit('/page/races-all');
+    await visit('/racing/stats');
     await waitFor('.table-graph canvas', { timeout: 5000 });
 
     const graph = document.querySelector('.table-graph')!;
@@ -1356,8 +1365,8 @@ module('Acceptance | blog', function (hooks) {
       [...graph.querySelectorAll('figcaption')].map((caption) =>
         caption.textContent.trim(),
       ),
-      ['Races', 'Distance [km]', 'Ascent [m]'],
-      'a chart a column, its unit in brackets in its title',
+      ['Races', 'Distance', 'Ascent'],
+      'a chart a column, its title',
     );
     assert.strictEqual(graph.querySelectorAll('canvas').length, 3);
     assert
@@ -1365,14 +1374,14 @@ module('Acceptance | blog', function (hooks) {
       .hasAttribute('role', 'img')
       .hasAttribute(
         'aria-label',
-        'Distance [km]: 2024 100.0 km, 2027 42.0 km',
+        'Distance: 2024 100.0 km, 2027 42.0 km',
         'a year without a distance is left out',
       );
     assert.dom('table[data-graph]').doesNotExist('no table to replace');
 
     // Away from it: the graph cleared with the page
-    await click('[data-test-explore] a[href="/page/about"]');
-    assert.strictEqual(currentURL(), '/page/about');
+    await click('[data-test-explore] a[href="/about-me"]');
+    assert.strictEqual(currentURL(), '/about-me');
     assert.dom('.table-graph').doesNotExist();
   });
 
@@ -1407,7 +1416,7 @@ module('Acceptance | blog', function (hooks) {
   });
 
   test('the search: a key opens it, a result opens its post', async function (assert) {
-    await visit('/page/about');
+    await visit('/about-me');
     await triggerKeyEvent(document.body, 'keydown', '/');
     await waitFor('[data-test-search] input');
 
@@ -1470,25 +1479,21 @@ module('Acceptance | blog', function (hooks) {
         element.getAttribute('data-test-post'),
       );
 
-    await visit('/page/paged');
+    await visit('/racing/paged');
     assert.deepEqual(
       ids(),
-      [
-        '2023-08-04-a-scramble',
-        '2022-07-03-big-skyrace',
-        '2021-06-02-second-munro',
-      ],
-      'per-page: 3',
+      ['2027-06-12-a-planned-trail', '2024-09-21-an-unlisted-ultra'],
+      'per-page: 2',
     );
 
     await click('.smart-table-pages [aria-label="Page 2"]');
-    assert.strictEqual(currentURL(), '/page/paged?page=2');
-    assert.deepEqual(ids(), ['2020-05-01-first-munro']);
+    assert.strictEqual(currentURL(), '/racing/paged?page=2');
+    assert.deepEqual(ids(), ['2022-07-03-big-skyrace']);
 
-    await visit('/page/paged?page=9');
+    await visit('/racing/paged?page=9');
     assert.deepEqual(
       ids(),
-      ['2020-05-01-first-munro'],
+      ['2022-07-03-big-skyrace'],
       'past the last page, the last',
     );
 
@@ -1502,7 +1507,7 @@ module('Acceptance | blog', function (hooks) {
 
   test('fewer posts than a page: all of them, no pager', async function (assert) {
     await visit('/');
-    assert.dom('[data-test-post]').exists({ count: 4 });
+    assert.dom('[data-test-post]').exists({ count: 3 });
     assert.dom('.smart-table-pages').doesNotExist();
   });
 });

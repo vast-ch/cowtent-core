@@ -121,41 +121,18 @@ test("without site/index.yaml every setting is core's", () => {
 
   assert.equal(settings.title, 'My outdoor blog');
   assert.equal(settings.language, 'en');
-  assert.deepEqual(settings.navigation, []);
-});
-
-test('the menu: links to pages, and headings over entries of their own', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'cowtent-site-'));
-
-  mkdirSync(join(dir, 'site'));
-  writeFileSync(
-    join(dir, 'site', 'menu.yaml'),
-    '- { label: Home, page: index }\n- label: Races\n  items:\n    - { label: Year by year, page: races-all }\n',
-  );
-
-  assert.deepEqual(readSite(dir).navigation, [
-    { label: 'Home', route: 'index', id: 'index' },
-    {
-      label: 'Races',
-      items: [{ label: 'Year by year', route: 'page', id: 'races-all' }],
-    },
-  ]);
+  assert.equal(settings.home, undefined);
 });
 
 test('site/<name>.yaml is the key <name> of site/index.yaml', () => {
   const dir = mkdtempSync(join(tmpdir(), 'cowtent-site-'));
 
   mkdirSync(join(dir, 'site'));
-  writeFileSync(
-    join(dir, 'site', 'index.yaml'),
-    'menu:\n  - { label: Home, page: index }\n',
-  );
+  writeFileSync(join(dir, 'site', 'index.yaml'), 'home: races\n');
   writeFileSync(join(dir, 'site', 'theme.yaml'), 'night\n');
 
   const settings = readSite(dir);
 
   assert.equal(settings.theme, 'night');
-  assert.deepEqual(settings.navigation, [
-    { label: 'Home', route: 'index', id: 'index' },
-  ]);
+  assert.equal(settings.home, 'races');
 });

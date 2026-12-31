@@ -2,7 +2,7 @@
 
 The platform of an outdoor blog (proof of concept), extracted from
 adventuring-misa. A blog is a separate repo (`../cowtent-starter`) with
-`site/`, `languages/`, `posts/`, `pages/`, `views/` that depends on this package and
+`site/`, `languages/` and `posts/` that depends on this package and
 runs `cowtent build` (`bin/cowtent.mjs`).
 
 **No compatibility layers, ever.** When a shape changes (a file, a key, an
@@ -79,13 +79,12 @@ would do without it.
   search (`app/components/search.gts`, Frontile's CommandDialog) the
   first time it opens, indexed by MiniSearch then (typos, word starts,
   ranking; `app/content/search.ts` marks the words it matched); a result
-  opens `/post/<id>`.
+  opens `/<folder>/<id>`.
 - A post's or page's story is a component: the plugin writes its
   `index.md.gjs` (`renderTemplate` in `lib/markdown.mjs`, `lib/template.mjs`),
-  a template Embroider compiles like any other. HTML stays HTML; a ```view
-  block, or a Markdown table marked `sort`/`filter`, is `<ViewBlock>` with
-  its data from the build (`viewDataOf` in `lib/views.mjs`); a link to a
-  post or page is `<LinkTo>`. The prerender renders those components and
+  a template Embroider compiles like any other. HTML stays HTML; a
+  Markdown table marked `sort`/`filter` is `<ViewBlock>` with its data
+  from the build; a link to a post or page is `<LinkTo>`. The prerender renders those components and
   the browser takes them over (rehydration): nothing is found in the page
   and swapped. Another component in the text is one more line in
   `lib/template.mjs`.
@@ -103,15 +102,23 @@ would do without it.
   up to seven, the first colour-1): `lib/colours.mjs` makes their shades,
   served as `virtual:blog-colours.css`, bundled
   after `app.css` (`app/app.ts`).
-- Views are two folders: `views/lists/` (tables, graphs, the theme's
-  cards: `readViews`), shown by a page's ```view block (`index` without
-  `view:`), and `views/posts/` (`readPostViews`), a post's page. Every
-  post has one page, the route `post` at `/post/<id>` (`POST` in
-  `lib/links.mjs`), drawn by `views/posts/index.yaml` or the one its
-  `view:` names (`postViewOf`).
-- A post's cover, gallery and routes are its post view's `cover:`,
-  `gallery:` and `map:`, worked out by `files()` (`lib/route.mjs`,
-  `lib/views.mjs`): core's view takes its `gallery/` folder (the cover
+- The folders of `posts/` are the site (`foldersOf` in `lib/content.mjs`,
+  `readSections` in `lib/views.mjs`): a menu entry each, by the number
+  their name starts with, `01 - Adventures` at `/adventures`
+  (`lib/section-name.mjs`, shared with the app); a folder with its own
+  `index.md` a page. The home is the first, or `home:` of site/index.yaml.
+  Routes: `section` (`/<folder>`, its first list or its page) and `item`
+  (`/<folder>/<name>`, another list or a post); `app/content/sections.ts`
+  makes a post's or a list's route and models. A folder's view is its
+  `view.yaml` over its parent folder's, up to `posts/`, over core's
+  `posts/view.yaml` (`viewOf`), a post's own folder's too (`postViewOf`):
+  `post:` (a post's page) and
+  `lists:` (each a menu link, its data the module
+  `virtual:blog-list/<folder>/<name>`, `viewDataOf`). The menu is
+  `menuOf`.
+- A post's cover, gallery and routes are its view's `post:` `cover:`,
+  `gallery:` and `map:`, each a set of `site/files.yaml` by name
+  (`readFileSets`, `lib/route.mjs`): core's view takes its `gallery/` folder (the cover
   the photo named `cover - <alt>` in it, unnumbered photos placed by
   their capture time, `galleryOrder` in `lib/gallery.mjs`) and its
   `routes/` folder,

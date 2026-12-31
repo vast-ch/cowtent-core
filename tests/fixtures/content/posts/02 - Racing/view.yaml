@@ -1,0 +1,58 @@
+# The races: each one's page like any post's, and four lists: every race
+# in a table, opening on all of them; a row a year; the graphs; the
+# theme's list, two a page
+
+lists:
+  year-by-year:
+    width: full
+    as: table
+    sort: -date
+    tabs: -year
+    columns:
+      - title
+      - date
+      - rating
+      - country
+      - location
+      - distance
+      - ascent
+      - gradient
+      - price
+      - duration
+      - pace
+      - top
+    filter:
+      - rating
+      - country
+      - distance
+      - ascent
+      - gradient
+      - duration
+
+  totals:
+    title: By year
+    as: table
+    group: year
+    columns:
+      - year
+      - count
+      - distance
+      - ascent
+
+  stats:
+    width: full
+    as: graph
+    group: year
+    sort: year
+    graphs:
+      - count
+      - distance
+      - ascent
+
+  paged:
+    title: A page at a time
+    as: list
+    sort: -date
+    per-page: 2
+    filter:
+      - country

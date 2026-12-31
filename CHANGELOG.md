@@ -1,5 +1,66 @@
 # Changelog
 
+## v0.34.0 - 2026-12-31
+
+- **The folders of `posts/` are the site:** each is an entry of the
+  menu, ordered by the number its name starts with, named by the rest:
+  `posts/01 - Adventures/` is Adventures at `/adventures`, its posts at
+  `/adventures/<post id>`. A folder with its own `index.md` is a page
+  (`posts/03 - About me/`, `/about-me`). The home (`/`) is the first
+  folder, or the one `home:` in `site/index.yaml` names. There are no
+  `pages/`, no `site/menu.yaml` and no `view` blocks in the Markdown.
+- **Views are `view.yaml` files in `posts/`:** any folder of `posts/`
+  can have one, over its parent folder's, up to `posts/view.yaml`, over
+  core's `posts/view.yaml` (core's `posts/` is under the blog's). Each is
+  over the one under it: its `post:` key by key, its `lists:` whole. A
+  post's page uses the nearest one, its own folder's too. There is no
+  `views/` and no `extends:`: a folder of races writes its lists out.
+- **A view:** `post:`, how a post's page looks (map, gallery, cover,
+  facts), and `lists:`, the ways of showing the folder's posts, each by
+  a name: one list is the folder's link in the menu, more a heading over
+  a link each. A list shows every post of its folder, `listed: false`
+  too; its words are `lists.<name>` in the language files. A post's tags
+  and facts link to its folder's first list, and its newer and older
+  posts are its folder's.
+- **A map of the posts, `as: map`:** pins the places of each post
+  (`pins: [points]`, or one of each, `points[0]`, `points[-1]`), each
+  opening its post, its name in the tooltip. `colour: distance` (any
+  field with a `scale:`) colours them as a table does. The Filter and
+  tabs as a table's or a list's, the map kept as they change; its pan
+  and zoom in the address (`?lat=…&lng=…&zoom=…`), so it's where it was
+  when you come back.
+- **The fields are `site/facts.yaml`,** their words under `facts:` in
+  the language files.
+- **A field's `format:`** in place of `unit:` and `decimals:`: a
+  format's name in the language files (`formats:`), in ICU MessageFormat
+  as ember-intl's (`km` is "{a, number, ::.0} km"). It can read more
+  fields: `top(top, position, finishers)` is "18 % (34 of 190)", the
+  fields it reads no facts of their own. A text field can have one too:
+  `where(country, region, location)` as "{a} - {b} - {c}". When it reads
+  a field without a value, or a field can't be worked out, there's no
+  value: no fact, an empty cell. Graph titles have no unit, their axis
+  reads by the format.
+- **One field a thing:** `time` is `duration` (Duration everywhere),
+  `races` is `count`, and there's no `type`: a
+  race's kind is a tag. Ascent and Location read the same in every list.
+- **Top, not percentile:** the percent of the finishers you were in
+  (position / finishers), as results lists count; `category-top` the
+  same in the category (`category-finishers`, new); `dnf-rate` the
+  percent of the starters that didn't finish. Category position and
+  Category starters say Category in full.
+- **`site/files.yaml`:** a view's `map:`, `gallery:` and `cover:` name
+  a set of a post's files (`map-files`, `gallery-files`, `cover-files`:
+  a regular expression `match:` and its `flags:`); a blog's own sets add
+  to core's or take their place. `files()` is gone from the expressions.
+- A graph's charts are its `graphs:`, not `columns:`.
+- Every list's Filter has the tags, so a post's tags always link to a
+  filter that works, and a table filters by fields it doesn't show:
+  `filter:` and `columns:` are independent.
+- A list with `tabs:` opens on All, every row, its first tab; there's
+  no `tab:`.
+- Links between posts are files, resolved from the file they're in:
+  `../../02%20-%20Races/<post id>/index.md` for another folder's.
+
 ## v0.33.0 - 2026-12-30
 
 - **Search:** a Search button in every theme, Cmd+K (Ctrl+K) or `/`

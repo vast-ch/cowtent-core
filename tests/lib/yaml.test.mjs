@@ -5,7 +5,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { namesIn, readYaml } from '../../lib/yaml.mjs';
-import { readViews } from '../../lib/views.mjs';
 import { readLanguage } from '../../lib/language.mjs';
 
 const folder = (files) => {
@@ -37,12 +36,13 @@ test('<name>.yaml or <name>/index.yaml, each <name>/<key>.yaml its key', () => {
 
 test('a view and a language can be folders too', () => {
   const blog = folder({
-    'views/lists/hikes/index.yaml': 'as: table\n',
-    'views/lists/hikes/columns.yaml': '- title\n- distance\n',
+    'posts/Hikes/view.yaml': 'post: {}\n',
+    'posts/Hikes/view/lists.yaml':
+      'all:\n  as: table\n  columns: [title, distance]\n',
     'languages/en/tags.yaml': 'alp: Alp\n',
   });
 
-  assert.deepEqual(readViews(blog).get('hikes').settings.columns, [
+  assert.deepEqual(readYaml(join(blog, 'posts/Hikes/view')).lists.all.columns, [
     'title',
     'distance',
   ]);

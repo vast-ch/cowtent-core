@@ -11,6 +11,7 @@ import { emberSsg } from 'vite-ember-ssr/vite-plugin';
 import { VitePWA } from 'vite-plugin-pwa';
 
 import { listRoutes } from './lib/content.mjs';
+import { readSections } from './lib/views.mjs';
 import { readLanguage } from './lib/language.mjs';
 import { readSite } from './lib/site.mjs';
 import { prepareForHosts } from './lib/host.mjs';
@@ -19,7 +20,7 @@ import { blog, faviconOf } from './lib/vite-plugin-blog.mjs';
 // The test build runs in the browser only, nothing to prerender
 const isTest = process.env.EMBER_ENV === 'test';
 
-// The blog: a folder with site/index.yaml, posts/ and pages/ (bin/blog.mjs passes
+// The blog: a folder with site/index.yaml and posts/ (bin/blog.mjs passes
 // the one it runs in). The tests run against a few dummy posts that only
 // change with the tests. The app imports the Markdown as @content/…
 const content = isTest
@@ -170,7 +171,7 @@ export default defineConfig({
     // stops or restarts, and would then prerender over dist/
     !isTest &&
       emberSsg({
-        routes: listRoutes(content),
+        routes: listRoutes(content, site, readSections(content)),
         // Relative to the root, as the plugin expects
         outDir: relative(import.meta.dirname, outDir),
       }).map((plugin) => ({

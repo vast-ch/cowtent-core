@@ -66,7 +66,7 @@ const TagLink: TOC<{
  * itself to the `tags` query parameter, or takes itself out, and the
  * front page lists the posts that have all of them. Tags in a group
  * (country/norway) are under its name, after the cloud. Under Filters,
- * the ones from the facts: Rating, Altitude gain, Distance, Time, Gradient.
+ * the ones from the facts: Rating, Ascent, Distance, Duration, Gradient.
  */
 export class TagFilter extends Component<{ Element: HTMLElement }> {
   @service declare router: RouterService;

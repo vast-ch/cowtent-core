@@ -28,7 +28,7 @@ test('a value is in the range of its limit, the top one open', () => {
 });
 
 test('the ranges are named in order, the open one last', () => {
-  assert.deepEqual(rangeNames([10, 20, 50], 'km'), [
+  assert.deepEqual(rangeNames([10, 20, 50], '{a} km'), [
     '< 10 km',
     '< 20 km',
     '> 20 km',

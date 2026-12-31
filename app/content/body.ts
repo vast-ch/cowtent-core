@@ -1,4 +1,4 @@
-import { byFolder } from './by-folder.ts';
+import { byFolder, byPage } from './by-folder.ts';
 
 import type { ComponentLike } from '@glint/template';
 
@@ -11,20 +11,15 @@ type Loader = () => Promise<ComponentLike | undefined>;
 
 const BODIES = {
   posts: byFolder(
+    import.meta.glob<ComponentLike | undefined>('@content/posts/*/*/index.md', {
+      import: 'default',
+    }),
+  ),
+  pages: byPage<Loader>(
     import.meta.glob<ComponentLike | undefined>('@content/posts/*/index.md', {
       import: 'default',
     }),
   ),
-  // Core's first, so that the blog's own of the same id take their place
-  pages: byFolder<Loader>({
-    ...import.meta.glob<ComponentLike | undefined>('/pages/*/index.md', {
-      import: 'default',
-    }),
-    ...import.meta.glob<ComponentLike | undefined>(
-      '@content/pages/*/index.md',
-      { import: 'default' },
-    ),
-  }),
 };
 
 export function bodyOf(collection: keyof typeof BODIES, id: string) {

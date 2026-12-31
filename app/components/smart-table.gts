@@ -10,9 +10,9 @@ import { Pagination, Table, Tabs, ToggleButton } from 'frontile';
 import { modifier } from 'ember-modifier';
 import site from 'virtual:blog-site';
 
-import { tabOf } from '../../lib/expression.mjs';
 import { Inline } from './inline.gts';
 import { Stars } from './stars.gts';
+import { PinsMap } from './pins-map.gts';
 import { ThemePostList } from './themed.gts';
 import { themeColour } from '../content/theme-colours.ts';
 import { allPosts } from '../content/requests.ts';
@@ -32,6 +32,7 @@ import {
 } from '../content/smart-table.ts';
 
 import type { NumberFormat } from '../../lib/table-format.mjs';
+import type { Pin } from '../content/pins-map.ts';
 import type { Filter, Kind, Picked } from '../content/smart-table.ts';
 import type { SortItem } from 'frontile';
 import type Owner from '@ember/owner';
@@ -39,6 +40,7 @@ import type { Post } from '../content/schemas.ts';
 import type { Part } from './inline.gts';
 import type Store from '../services/store.ts';
 import type RouterService from '@ember/routing/router-service';
+import { postModels } from '../content/sections.ts';
 
 /**
  * What a table of posts (lib/views.mjs) says about a column on its
@@ -53,10 +55,12 @@ export interface ColumnData {
   /** sum, avg, min, max or count, of the rows shown */
   total?: string;
   format?: NumberFormat['format'];
-  unit?: string;
-  decimals?: number;
+  /** Its field's format from the language files, "{a} km" */
+  pattern?: string;
   /** Its ranges to filter by, in order (< 10 km … > 50 km), from the build */
   ranges?: string[];
+  /** Only filtered by, not shown (the tags of a table without them) */
+  hidden?: boolean;
   /** Several values a cell (tags), filtered by each */
   multiple?: boolean;
   /** Its cells open their row's post (the title's) */
@@ -70,14 +74,12 @@ export interface TableData {
   columns?: ColumnData[];
   /**
    * A tab a value of a column, like a spreadsheet's sheets (a table of
-   * posts with tabs:): their order, the column's name, the one it opens on
-   * (its name, `all` the one with every row, or an expression:
-   * `year(today())` this year's, lib/expression.mjs)
+   * posts with tabs:): their order and the column's name; All, every
+   * row, comes first and is the one it opens on
    */
   tabs?: {
     values: string[];
     label: string;
-    initial?: string;
     /** Its column's id, its key in the address (?filter=year:2019) */
     id?: string;
   };
@@ -161,6 +163,8 @@ export class SmartTable extends Component<{
     list?: boolean;
     /** A list's: its posts a page at a time, this many a page (per-page:) */
     perPage?: number;
+    /** A map's pins, drawn in place of the rows: those of the rows shown */
+    pins?: Pin[];
     words: TableWords;
   };
 }> {
@@ -175,6 +179,11 @@ export class SmartTable extends Component<{
         this.allPosts = content.data;
       });
     }
+  }
+
+  /** The posts of the rows shown, by their id (a map's pins) */
+  get shownPosts(): string[] {
+    return this.items.map((item) => String(item['post']));
   }
 
   /** The posts of the rows shown, in their order (as: list) */
@@ -245,44 +254,34 @@ export class SmartTable extends Component<{
       .then(() => this.element?.scrollIntoView({ block: 'start' }));
   };
 
-  /** The tabs, then the one with every row */
+  /** The one with every row, then the tabs */
   get tabs() {
     const tabs = this.args.data.tabs;
 
-    return tabs ? [...tabs.values, ALL] : undefined;
+    return tabs ? [ALL, ...tabs.values] : undefined;
   }
 
-  /** The tab's key in the address, ?filter=year:2019 (year:all, all of them) */
+  /** The tab's key in the address, ?filter=year:2019 */
   get tabKey() {
     const tabs = this.args.data.tabs;
 
     return tabs ? (tabs.id ?? tabs.label) : undefined;
   }
 
-  /** The tab shown: the address's, else the one it opens on */
+  /** The tab shown: the address's, else All */
   get tab() {
     const tabs = this.args.data.tabs;
+    const picked = tabs ? this.picks.get(this.tabKey!)?.[0] : undefined;
 
-    if (!tabs) return ALL;
-
-    const picked = this.picks.get(this.tabKey!)?.[0];
-
-    if (picked === 'all') return ALL;
-    if (picked !== undefined && tabs.values.includes(picked)) return picked;
-    if (tabs.initial === 'all') return ALL;
-
-    // Worked out here, on the reader's day: year(today()) is this year
-    const wanted = tabs.initial === undefined ? undefined : tabOf(tabs.initial);
-
-    return wanted !== undefined && tabs.values.includes(wanted)
-      ? wanted
-      : (tabs.values[0] ?? ALL);
+    return picked !== undefined && tabs!.values.includes(picked) ? picked : ALL;
   }
 
   pickTab = (tab: string) => {
     const picks = new Map(this.picks);
 
-    picks.set(this.tabKey!, [tab === ALL ? 'all' : tab]);
+    // All is where it opens: nothing of it in the address
+    if (tab === ALL) picks.delete(this.tabKey!);
+    else picks.set(this.tabKey!, [tab]);
     this.savePicks(picks);
   };
 
@@ -414,11 +413,11 @@ export class SmartTable extends Component<{
   }
 
   get columns() {
-    return this.args.data.headers.map((name, column) => ({
-      key: keyOf(column),
-      name,
-      isSortable: this.args.sort,
-    }));
+    return this.args.data.headers.flatMap((name, column) =>
+      this.columnData(column)?.hidden
+        ? []
+        : [{ key: keyOf(column), name, isSortable: this.args.sort }],
+    );
   }
 
   get items(): Item[] {
@@ -492,7 +491,9 @@ export class SmartTable extends Component<{
 
     const shown = this.items.map((item) => this.keys[Number(item.index)]!);
 
-    return columns.map((column, index) => {
+    return columns.flatMap((column, index) => {
+      if (column.hidden) return [];
+
       const name = column.total
         ? formatNumber(
             totalOf(
@@ -510,14 +511,17 @@ export class SmartTable extends Component<{
           ? this.args.words.total
           : '';
 
-      return { key: keyOf(index), name };
+      return [{ key: keyOf(index), name }];
     });
   }
 
-  /** The post a cell opens, when its column links (the title), else undefined */
+  /**
+   * The post a cell opens, its folder and id, when its column links (the
+   * title), else undefined
+   */
   linkOf = (row: { data: Item }, column: { key: string }) =>
-    this.columnData(Number(column.key.slice(1)))?.link
-      ? row.data.post
+    this.columnData(Number(column.key.slice(1)))?.link && row.data.post
+      ? postModels(row.data.post)
       : undefined;
 
   /** A cell's parts: its text, emphasis and links (lib/links.mjs) */
@@ -706,7 +710,9 @@ export class SmartTable extends Component<{
         {{/if}}
       {{/if}}
 
-      {{#if @list}}
+      {{#if @pins}}
+        <PinsMap @pins={{@pins}} @shown={{this.shownPosts}} />
+      {{else if @list}}
         <div class="mt-6">
           {{#if this.posts.length}}
             <ThemePostList @posts={{this.pagePosts}} />
@@ -755,8 +761,8 @@ export class SmartTable extends Component<{
                 <Stars @rating={{rating}} />
               {{else if (this.linkOf c.row c.column)}}
                 <LinkTo
-                  @route="post"
-                  @model={{this.linkOf c.row c.column}}
+                  @route="item"
+                  @models={{this.linkOf c.row c.column}}
                 ><Inline @parts={{this.partsOf c.row c.column}} /></LinkTo>
               {{else if scale}}
                 {{! The colour scale: green the lowest of its column, red the

@@ -4,7 +4,7 @@ import type { ImageData } from '@responsive-image/core';
 
 export interface GalleryPhoto {
   photo: ImageData;
-  /** From the photo's file name, also its alt text (files(), lib/views.mjs) */
+  /** From the photo's file name, also its alt text (site/files.yaml, lib/views.mjs) */
   caption: string;
   /** [lat, lon] from its GPS, for its pin on the route's map */
   position: [number, number] | null;
@@ -24,7 +24,7 @@ export interface GalleryPhoto {
  * and stay out of the store like the covers (app/content/covers.ts).
  */
 const GALLERIES = byFolder(
-  import.meta.glob<GalleryPhoto[]>('@content/posts/*/index.md', {
+  import.meta.glob<GalleryPhoto[]>('@content/posts/*/*/index.md', {
     import: 'gallery',
   }),
 );

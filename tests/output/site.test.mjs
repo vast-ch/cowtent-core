@@ -1,5 +1,5 @@
-// Checks the production build of a blog (cowtent build): every post and
-// page was prerendered with its content, and the feed exists.
+// Checks the production build of a blog (cowtent build): every list,
+// post and page was prerendered with its content, and the feed exists.
 //
 // Runs at the end of cowtent build, against the blog it built.
 
@@ -9,24 +9,22 @@ import { dirname, join, resolve } from 'node:path';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { homeViewOf, isListed, pagesOf, readAll } from '../../lib/content.mjs';
-import { POST } from '../../lib/links.mjs';
+import { homeOf, isListed, readAll } from '../../lib/content.mjs';
 import { readSite } from '../../lib/site.mjs';
 import {
   coverFile,
   galleryFiles,
   mapFiles,
-  postViewOf,
-  readPostViews,
-  readViews,
+  readSections,
+  sectionOfPost,
 } from '../../lib/views.mjs';
 
 const root = resolve(process.env.BLOG_CONTENT ?? '.');
 // Where `cowtent build` writes it (bin/cowtent.mjs): dist where it was run
 const dist = resolve(process.env.BLOG_OUT ?? 'dist');
 const site = readSite(root);
-const views = readViews(root);
-const postViews = readPostViews(root);
+const sections = readSections(root);
+const home = homeOf(site, sections);
 
 const escape = (text) =>
   String(text)
@@ -48,20 +46,34 @@ function titleOf(html) {
 }
 
 const posts = readAll(root, 'posts');
-// listed: false has its page, but isn't on the front page or in the feed
+// listed: false has its page, but isn't in the feed
 const listed = posts.filter((post) => isListed(post, post.path));
+// Its page's address, and its folder's view
+const path = (post) => `/${post.section}/${post.id}`;
+const viewOf = (post) => sectionOfPost(sections, post).post;
 
-test('the address opens the home, a list of the newest posts but the unlisted ones', () => {
+test("the address opens the home, its folder's first list", () => {
   const html = page('/');
+  const section = sections.find((one) => one.id === home);
 
-  assert.match(html, /data-page-width="md"/, 'md, the default');
+  if (section.page) return;
+
+  const list = section.lists[0];
+  const own = posts.filter((post) => post.section === home);
+
+  assert.match(
+    html,
+    new RegExp(`data-page-width="${list.width ?? 'md'}"`),
+    'its width, md the default',
+  );
+  if (list.settings.as !== 'list') return;
 
   // The list's cards of its first page, prerendered (as: list,
   // app/components/view-block.gts): the newest, as many as its per-page:
-  const perPage = homeViewOf(root, views)?.settings['per-page'];
-  const first = [...listed]
+  const perPage = list.settings['per-page'];
+  const first = [...own]
     .sort((a, b) => String(b.date).localeCompare(String(a.date)))
-    .slice(0, perPage ?? listed.length);
+    .slice(0, perPage ?? own.length);
 
   for (const post of posts) {
     assert.equal(
@@ -72,19 +84,19 @@ test('the address opens the home, a list of the newest posts but the unlisted on
   }
   assert.equal(
     /smart-table-pages/.test(html),
-    first.length < listed.length,
+    first.length < own.length,
     'a pager when there are more',
   );
 });
 
 for (const post of posts) {
   test(`post ${post.id}`, () => {
-    const html = page(`/${POST}/${post.id}`);
+    const html = page(path(post));
 
     assert.equal(titleOf(html), escape(`${post.title} - ${site.title}`));
     assert.match(
       html,
-      new RegExp(`<link rel="canonical" href="[^"]*/${POST}/${post.id}">`),
+      new RegExp(`<link rel="canonical" href="[^"]*${path(post)}">`),
       'its address',
     );
     assert.match(html, /class="prose/);
@@ -94,8 +106,8 @@ for (const post of posts) {
       assert.match(html, /srcset="[^"]*480w/, 'photos without srcset');
     }
     assert.match(html, /<meta property="og:title"/);
-    // Link previews: the cover's 960 px AVIF, its views' cover:
-    if (coverFile(postViewOf(postViews, post, post.path), dirname(post.path))) {
+    // Link previews: the cover's 960 px AVIF, its view's cover:
+    if (coverFile(viewOf(post), dirname(post.path))) {
       assert.match(
         html,
         /<meta property="og:image" content="[^"]+-960w-[^"]+\.avif"/,
@@ -108,10 +120,7 @@ for (const post of posts) {
 
     // Its view's gallery:, each photo a link to its largest AVIF
     // (1440 px, or less for a smaller original)
-    const gallery = galleryFiles(
-      postViewOf(postViews, post, post.path),
-      dirname(post.path),
-    );
+    const gallery = galleryFiles(viewOf(post), dirname(post.path));
     const links = html.match(/<a [^>]*data-test-gallery-photo[^>]*>/g) ?? [];
 
     assert.equal(links.length, gallery.length, 'gallery photos');
@@ -133,38 +142,55 @@ test('drafts are left out', () => {
     (post) => post.published === false,
   )) {
     assert.ok(
-      !existsSync(join(dist, POST, draft.id)),
+      !existsSync(join(dist, draft.section, draft.id)),
       `${draft.id} prerendered`,
     );
     assert.ok(!rss.includes(`/${draft.id}<`), `${draft.id} in the feed`);
   }
 });
 
-// Core's pages too, the home at / (lib/content.mjs)
-for (const { id, title, source } of pagesOf(root).filter(
-  (page) => page.id !== 'index',
-)) {
-  test(`page ${id}`, () => {
-    const html = page(`/page/${id}`);
+// Each folder's lists and its page, its first at /<folder>, the home's
+// at / (lib/content.mjs)
+for (const section of sections) {
+  const at = (name) =>
+    name === undefined || name === section.lists?.[0]?.name
+      ? section.id === home
+        ? '/'
+        : `/${section.id}`
+      : `/${section.id}/${name}`;
 
-    assert.equal(titleOf(html), escape(`${title} - ${site.title}`));
-
-    // Each ```view block is prerendered where it's written: a SmartTable,
-    // or a graph's place (app/components/view-block.gts)
-    assert.equal(
-      html.match(/class="smart-table |class="table-graph /g)?.length ?? 0,
-      source.match(/^```view\s*$/gm)?.length ?? 0,
-      'views of posts',
+  if (section.page) {
+    const [{ title }] = readAll(root, 'pages').filter(
+      (one) => one.id === section.id,
     );
-    // A graph's charts are prerendered, their titles; their bars are drawn
-    // in the browser
-    if (html.includes('class="table-graph '))
-      assert.match(
-        html,
-        /<figure[^>]*>\s*(?:<!--[^>]*-->\s*)*<figcaption[^>]*>(?:<!--[^>]*-->)*[^<]+[\s\S]*?<canvas/,
-        'each chart its title and canvas',
+
+    test(`page ${section.id}`, () => {
+      assert.equal(titleOf(page(at())), escape(`${title} - ${site.title}`));
+    });
+    continue;
+  }
+
+  for (const list of section.lists) {
+    test(`list ${section.id}/${list.name}`, () => {
+      const html = page(at(list.name));
+
+      // A SmartTable (a map's in one, for its Filter) or a graph's place
+      // (app/components/view-block.gts)
+      assert.equal(
+        html.match(/class="smart-table |class="table-graph /g)?.length ?? 0,
+        1,
+        'its posts',
       );
-  });
+      // A graph's charts are prerendered, their titles; their bars are
+      // drawn in the browser
+      if (html.includes('class="table-graph '))
+        assert.match(
+          html,
+          /<figure[^>]*>\s*(?:<!--[^>]*-->\s*)*<figcaption[^>]*>(?:<!--[^>]*-->)*[^<]+[\s\S]*?<canvas/,
+          'each chart its title and canvas',
+        );
+    });
+  }
 }
 
 test('the RSS feed has every listed post: its title, excerpt, cover and link, no story', () => {
@@ -172,7 +198,7 @@ test('the RSS feed has every listed post: its title, excerpt, cover and link, no
 
   for (const post of posts)
     assert.equal(
-      rss.includes(`/${POST}/${post.id}</link>`),
+      rss.includes(`${path(post)}</link>`),
       listed.includes(post),
       post.id,
     );
@@ -194,7 +220,7 @@ test('the RSS feed has every listed post: its title, excerpt, cover and link, no
 
 test('every link and file of the site is under its base path', () => {
   // On https://blog.example.com/trips the site is everything under /trips/
-  for (const url of ['/', `/${POST}/${posts[0].id}`, '/404']) {
+  for (const url of ['/', path(posts[0]), '/404']) {
     const html =
       url === '/404' ? readFileSync(join(dist, '404.html'), 'utf8') : page(url);
     const paths = [
@@ -221,7 +247,7 @@ test("the stylesheet has Frontile's classes, for the mobile menu", () => {
 });
 
 test('every map is OpenStreetMap, worldwide: no swisstopo left', () => {
-  const pages = posts.map(({ id }) => page(`/${POST}/${id}`)).join('');
+  const pages = posts.map((post) => page(path(post))).join('');
 
   // A post's own text may name or link swisstopo; no route opens on it
   assert.doesNotMatch(pages, /geo\.admin\.ch\/[^"]*layers=/);
@@ -233,13 +259,10 @@ test('every map is OpenStreetMap, worldwide: no swisstopo left', () => {
 
 test("a post's routes are its map", () => {
   for (const post of posts) {
-    const own = mapFiles(
-      postViewOf(postViews, post, post.path),
-      dirname(post.path),
-    );
+    const own = mapFiles(viewOf(post), dirname(post.path));
 
     assert.equal(
-      page(`/${POST}/${post.id}`).includes('data-test-route'),
+      page(path(post)).includes('data-test-route'),
       own.length > 0,
       `${post.id}: a map only with routes`,
     );
@@ -261,7 +284,7 @@ test('the site installs as an app, with icons that exist', () => {
     assert.ok(existsSync(join(dist, icon.src)), icon.src);
 
   // Every page, not only the front page: a post can be the first one opened
-  for (const html of [page('/'), page(`/${POST}/${posts[0].id}`)]) {
+  for (const html of [page('/'), page(path(posts[0]))]) {
     assert.ok(
       html.includes(
         `<link rel="manifest" href="${site.base}manifest.webmanifest">`,
@@ -283,7 +306,7 @@ test('the service worker precaches every prerendered page', () => {
   const sw = readFileSync(join(dist, 'sw.js'), 'utf8');
 
   for (const post of posts)
-    assert.ok(sw.includes(`url:"${POST}/${post.id}/index.html"`), post.id);
+    assert.ok(sw.includes(`url:"${path(post).slice(1)}/index.html"`), post.id);
 
   assert.doesNotMatch(sw, /\.woff2"/, 'precaches fonts the site does not use');
   assert.doesNotMatch(sw, /url:"gpx\//);
