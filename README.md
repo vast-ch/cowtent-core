@@ -230,10 +230,10 @@ starter's Adventures, is core's. A view has two parts:
 
 A folder with one list is a link in the menu, its list at `/<folder>`.
 With more, it's a heading over a link each: the first at `/<folder>`,
-the others at `/<folder>/<name>`. A list's `title:` is its name in the
-menu and its page's title, else its words in the language files
-(`lists.<name>.title`), else its name in words (`year-by-year` is "Year
-by year"). `width:` is its page's (see [Page width](#page-width)).
+the others at `/<folder>/<name>`. A list's name in the menu and its
+page's title are its words in the language files (`lists.<name>.title`),
+else its name in words (`year-by-year` is "Year by year"). `width:` is
+its page's (see [Page width](#page-width)).
 
 Core's `index` has every key of `post:` and one list, `all`: every post
 as the theme lists them, newest first, 12 a page. A folder of races

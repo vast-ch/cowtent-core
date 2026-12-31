@@ -30,7 +30,6 @@ lists:
       - duration
 
   totals:
-    title: By year
     as: table
     group: year
     columns:
@@ -50,7 +49,6 @@ lists:
       - ascent
 
   paged:
-    title: A page at a time
     as: list
     sort: -date
     per-page: 2
@@ -58,7 +56,6 @@ lists:
       - country
 
   pace:
-    title: Pace vs gradient
     width: full
     as: scatter-graph
     tabs: -year
